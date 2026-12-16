@@ -5,10 +5,8 @@ destino e a Vercel. Desde 22/09 o app esta no ar em
 `pulodogato-theta.vercel.app`; a HMO-157 acrescenta o dominio proprio
 `pulodogato.hmoraes.com.br` (passo 6).
 
-O caminho antigo (`deploy.sh` + `docker-compose` numa VPS, atras de
-`pulodogato.heliomoraes.dev`) **nunca chegou a subir**. Os arquivos continuam no
-repositorio, mas nao ha nada rodando por ali -- `pulodogato.heliomoraes.dev` nao
-resolve em DNS.
+O caminho antigo (deploy por `docker-compose` numa VPS) **nunca chegou a subir**
+e os scripts dele foram removidos do repositorio.
 
 ## Estado do repositorio
 
