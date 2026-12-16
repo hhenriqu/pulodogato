@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // EDITAR E EXCLUIR UMA CONTA PREVISTA DO CARTAO (HMO-460)
 // -----------------------------------------------------------------------------
-// Fase F3 da HMO-455. Helio respondeu "sim" a segunda pergunta do cartao de
+// Fase F3 da HMO-455. Igor respondeu "sim" a segunda pergunta do cartao de
 // decisao: "contas do cartao" INCLUI as contas previstas do cartao.
 //
 // O BURACO QUE ESTA FASE FECHA E O MAIS FECHADO DOS DOIS

@@ -78,17 +78,17 @@ END $$;
 -- =====================================================
 -- Fixture: a Casa de dois, que e o caso do relato
 -- =====================================================
--- Helio e Leticia dividem a Casa. Dois membros e de proposito: com dois, a
+-- Igor e Luciana dividem a Casa. Dois membros e de proposito: com dois, a
 -- divisao igual da 50/50, e 50/50 e visivelmente diferente de 70/30 -- o
 -- sintoma fica legivel na assercao. Com tres o arredondamento entraria na
 -- conversa e nao e disso que este arquivo trata.
 INSERT INTO auth.users (id, email) VALUES
-  ('aaaaaaaa-1900-0000-0000-00000000a001', 'helio@casa.local'),
-  ('bbbbbbbb-1900-0000-0000-00000000b001', 'leticia@casa.local');
+  ('aaaaaaaa-1900-0000-0000-00000000a001', 'igor@casa.local'),
+  ('bbbbbbbb-1900-0000-0000-00000000b001', 'luciana@casa.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
-  ('aaaaaaaa-1900-0000-0000-00000000a001', 'Helio',   FALSE),
-  ('bbbbbbbb-1900-0000-0000-00000000b001', 'Leticia', FALSE);
+  ('aaaaaaaa-1900-0000-0000-00000000a001', 'Igor',   FALSE),
+  ('bbbbbbbb-1900-0000-0000-00000000b001', 'Luciana', FALSE);
 
 -- `default_split_type = 'percentage'` no GRUPO: o relato e de quem configurou
 -- a divisao e viu partes iguais. Esta coluna nunca chegou a importar para o
@@ -101,7 +101,7 @@ INSERT INTO public.group_members (group_id, user_id, role, status) VALUES
   ('99999999-1900-0000-0000-000000000001', 'bbbbbbbb-1900-0000-0000-00000000b001', 'member', 'active');
 
 INSERT INTO public.financial_accounts (id, user_id, name, account_type, current_balance) VALUES
-  ('f1900000-0000-0000-0000-0000000000a1', 'aaaaaaaa-1900-0000-0000-00000000a001', 'Conta Helio', 'checking', 5000);
+  ('f1900000-0000-0000-0000-0000000000a1', 'aaaaaaaa-1900-0000-0000-00000000a001', 'Conta Igor', 'checking', 5000);
 
 -- =====================================================
 -- 1. De onde o app parte: o trigger ja deixou 50/50
@@ -275,8 +275,8 @@ SELECT pg_temp.expect_num('e as porcentagens somam 100',
 -- 6. A RLS: por que a ordem de escrita da rota teve que mudar
 -- =====================================================
 -- As secoes acima rodaram como superusuario, que fura a RLS. A divisao
--- combinada e lancada por QUALQUER membro, e a Leticia do relato nao e admin
--- do grupo -- quem criou a Casa foi o Helio. E a policy de DELETE de
+-- combinada e lancada por QUALQUER membro, e a Luciana do relato nao e admin
+-- do grupo -- quem criou a Casa foi o Igor. E a policy de DELETE de
 -- group_expense_splits exige is_group_admin:
 --
 --   group_expense_splits_delete  USING (EXISTS (... is_group_admin(gt.group_id)))
@@ -294,14 +294,14 @@ SELECT pg_temp.expect_num('e as porcentagens somam 100',
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'bbbbbbbb-1900-0000-0000-00000000b001';
 
-SELECT pg_temp.expect_text('a Leticia NAO e admin da Casa',
+SELECT pg_temp.expect_text('a Luciana NAO e admin da Casa',
   (SELECT CASE WHEN public.is_group_admin('99999999-1900-0000-0000-000000000001')
                THEN 'admin' ELSE 'membro comum' END), 'membro comum');
 
 -- ---------------------------------------------------------------
 -- 6a. A ORDEM ANTIGA, pela RLS dela: cobranca em dobro
 -- ---------------------------------------------------------------
--- Mercado de R$ 200 lancado pela Leticia COM group_id, como a rota fazia.
+-- Mercado de R$ 200 lancado pela Luciana COM group_id, como a rota fazia.
 INSERT INTO public.financial_transactions
   (id, user_id, service_id, category_id, group_id, description,
    amount, transaction_date, transaction_type, is_shared)
@@ -358,7 +358,7 @@ SELECT pg_temp.expect_num('e cobra R$ 400 de uma despesa de R$ 200',
 -- 1) a despesa nasce SEM group_id, entao refazer_rateio_do_grupo ve v_alvo
 --    NULL e nao cria rateio nenhum;
 -- 2) a rota cria a ligacao com o split_type ja certo (policy de INSERT pede
---    created_by = auth.uid() e ser membro -- as duas valem para a Leticia);
+--    created_by = auth.uid() e ser membro -- as duas valem para a Luciana);
 -- 3) insere as partes combinadas (o BEFORE INSERT devolve NEW intacto porque
 --    split_type <> 'equal');
 -- 4) so entao grava o group_id. O trigger de UPDATE roda, acha a ligacao que

@@ -400,7 +400,7 @@ export async function GET(request: NextRequest) {
     // app/api/scheduled-transactions/route.ts. E o `OR` logo abaixo que torna a
     // troca necessaria AQUI: ele traz a conta de grupo do outro membro para
     // estas telas de proposito, e ate agora o estado que a classificava era o
-    // do DONO -- o aluguel que o Helio pagou saia do previsto da Lais no mesmo
+    // do DONO -- o aluguel que o Igor pagou saia do previsto da Lara no mesmo
     // instante, sem que ela tivesse resolvido a parte dela.
     const { data: agendaCrua, error: erroAgenda } = await supabase
       .from("scheduled_transactions_effective")
@@ -597,7 +597,7 @@ export async function GET(request: NextRequest) {
      *
      * `notaDoCreditoAReceber` COLAPSA `CreditoAReceber` em tres numeros
      * (`total`, `quantos`, `grupos`) e as linhas morriam aqui. O efeito, medido
-     * na tela do Helio: o cartao «Previsto» dizia R$ 508,42 "de 2 pessoas em 1
+     * na tela do Igor: o cartao «Previsto» dizia R$ 508,42 "de 2 pessoas em 1
      * grupo" e a aba Receitas nao tinha, em lugar nenhum, QUEM sao as duas
      * pessoas nem QUAL e o grupo -- enquanto a aba DESPESAS lista os
      * destinatarios da parte simetrica desde a HMO-365 (`pra_quem_pagar`).
@@ -1006,10 +1006,10 @@ export async function GET(request: NextRequest) {
     }
 
     // ----------------------------------------------------------------
-    // 3d'. A PARCELA CHEIA DO MYBANK, FORA DO TOTAL -- decisao do Helio,
+    // 3d'. A PARCELA CHEIA DO MYBANK, FORA DO TOTAL -- decisao do Igor,
     //      07/11/2026 ("linha a pagar, total so com juros")
     // ----------------------------------------------------------------
-    // A Lais abria Despesas e nao via o que tem de pagar ao MyBank: a aba so
+    // A Lara abria Despesas e nao via o que tem de pagar ao MyBank: a aba so
     // mostra o JURO (RN021.6), e emprestimo sem juro nao aparecia em lugar
     // nenhum dela. A parcela cheia vem num campo PROPRIO, fora de `linhas` e
     // de `resumo`: o principal e transferencia (RN021.2), e somar aqui

@@ -57,9 +57,9 @@ const ROTA_FECHAMENTO = await import(
   `${RAIZ}/app/api/expense-groups/[groupId]/fechamento-do-periodo/route.js`
 );
 
-const HELIO = "11111111-1111-1111-1111-111111111111";
-const LAIS = "22222222-2222-2222-2222-222222222222";
-const LETICIA = "33333333-3333-3333-3333-333333333333";
+const IGOR = "11111111-1111-1111-1111-111111111111";
+const LARA = "22222222-2222-2222-2222-222222222222";
+const LUCIANA = "33333333-3333-3333-3333-333333333333";
 const CASA = "cccccccc-cccc-cccc-cccc-cccccccccccc";
 const FECHAMENTO = "f0f0f0f0-f0f0-f0f0-f0f0-f0f0f0f0f0f0";
 
@@ -80,40 +80,40 @@ const soma = (pares) =>
 // -----------------------------------------------------
 // 1. Quem paga quem
 // -----------------------------------------------------
-test("o exemplo da 068: a Leticia deve as duas, e paga cada uma pelo que ela tem a receber", () => {
-  // Depois da compensacao do teste do banco (S10b): Helio tem 200 a receber,
-  // Lais 120, Leticia duas contas a pagar de 200 e 120.
+test("o exemplo da 068: a Luciana deve as duas, e paga cada uma pelo que ela tem a receber", () => {
+  // Depois da compensacao do teste do banco (S10b): Igor tem 200 a receber,
+  // Lara 120, Luciana duas contas a pagar de 200 e 120.
   const contas = [
-    conta(HELIO, "income", 200),
-    conta(LAIS, "income", "120.00"),
-    conta(LETICIA, "expense", 200),
-    conta(LETICIA, "expense", "120.00", { closing_id: "outro-fechamento" }),
+    conta(IGOR, "income", 200),
+    conta(LARA, "income", "120.00"),
+    conta(LUCIANA, "expense", 200),
+    conta(LUCIANA, "expense", "120.00", { closing_id: "outro-fechamento" }),
   ];
 
   assert.deepEqual(emAbertoPorMembro(contas), [
-    { user_id: LETICIA, saldo: -320 },
-    { user_id: LAIS, saldo: 120 },
-    { user_id: HELIO, saldo: 200 },
+    { user_id: LUCIANA, saldo: -320 },
+    { user_id: LARA, saldo: 120 },
+    { user_id: IGOR, saldo: 200 },
   ]);
-  // Controle: sem somar as duas contas da Leticia, ela apareceria duas vezes e
+  // Controle: sem somar as duas contas da Luciana, ela apareceria duas vezes e
   // os pares seriam tres, um deles pagando so parte de uma conta.
   assert.deepEqual(paresDoAcerto(contas), [
-    { de_user_id: LETICIA, para_user_id: HELIO, valor: 200 },
-    { de_user_id: LETICIA, para_user_id: LAIS, valor: 120 },
+    { de_user_id: LUCIANA, para_user_id: IGOR, valor: 200 },
+    { de_user_id: LUCIANA, para_user_id: LARA, valor: 120 },
   ]);
 });
 
 test("os pares fecham no centavo: o que sai e exatamente o que entra", () => {
   // R$ 100 em tercos: 66,67 a receber, 33,34 e 33,33 a pagar.
   const contas = [
-    conta(HELIO, "income", "66.67"),
-    conta(LAIS, "expense", "33.34"),
-    conta(LETICIA, "expense", "33.33"),
+    conta(IGOR, "income", "66.67"),
+    conta(LARA, "expense", "33.34"),
+    conta(LUCIANA, "expense", "33.33"),
   ];
   const pares = paresDoAcerto(contas);
   assert.deepEqual(pares, [
-    { de_user_id: LAIS, para_user_id: HELIO, valor: 33.34 },
-    { de_user_id: LETICIA, para_user_id: HELIO, valor: 33.33 },
+    { de_user_id: LARA, para_user_id: IGOR, valor: 33.34 },
+    { de_user_id: LUCIANA, para_user_id: IGOR, valor: 33.33 },
   ]);
   // Controle: somando em float, 33.34 + 33.33 da 66.66999999999999.
   assert.equal(soma(pares), 66.67);
@@ -140,29 +140,29 @@ test("o maior devedor paga o maior credor, e N pessoas fecham em no maximo N - 1
 });
 
 test("quem tem os dois lados abertos entra pelo liquido, e nunca paga a si mesmo", () => {
-  // Banco sem a compensacao: o Helio deve 50 e tem 200 a receber.
+  // Banco sem a compensacao: o Igor deve 50 e tem 200 a receber.
   const contas = [
-    conta(HELIO, "expense", 50),
-    conta(HELIO, "income", 200),
-    conta(LAIS, "expense", 150),
+    conta(IGOR, "expense", 50),
+    conta(IGOR, "income", 200),
+    conta(LARA, "expense", 150),
   ];
   assert.deepEqual(emAbertoPorMembro(contas), [
-    { user_id: LAIS, saldo: -150 },
-    { user_id: HELIO, saldo: 150 },
+    { user_id: LARA, saldo: -150 },
+    { user_id: IGOR, saldo: 150 },
   ]);
   const pares = paresDoAcerto(contas);
-  assert.deepEqual(pares, [{ de_user_id: LAIS, para_user_id: HELIO, valor: 150 }]);
-  // Controle: tratando cada conta por si, sairia Helio -> Helio 50.
+  assert.deepEqual(pares, [{ de_user_id: LARA, para_user_id: IGOR, valor: 150 }]);
+  // Controle: tratando cada conta por si, sairia Igor -> Igor 50.
   assert.ok(pares.every((p) => p.de_user_id !== p.para_user_id));
 });
 
 test("conta quitada, de valor zero ou de tipo estranho nao entra; quem empata some", () => {
   const contas = [
-    conta(HELIO, "income", 0),
-    conta(LAIS, "expense", "0.00"),
-    conta(LETICIA, "transfer", 80),
-    conta(HELIO, "expense", 40),
-    conta(HELIO, "income", 40),
+    conta(IGOR, "income", 0),
+    conta(LARA, "expense", "0.00"),
+    conta(LUCIANA, "transfer", 80),
+    conta(IGOR, "expense", 40),
+    conta(IGOR, "income", 40),
   ];
   assert.deepEqual(emAbertoPorMembro(contas), []);
   assert.deepEqual(paresDoAcerto(contas), []);
@@ -173,12 +173,12 @@ test("se o que se deve e o que se recebe nao empatam, os pares param no menor", 
   // Nao deveria acontecer (a baixa e simetrica), e por isso mesmo a tela nao
   // pode inventar um Pix que nao quita conta nenhuma.
   const contas = [
-    conta(LAIS, "expense", 100),
-    conta(LETICIA, "expense", 40),
-    conta(HELIO, "income", 60),
+    conta(LARA, "expense", 100),
+    conta(LUCIANA, "expense", 40),
+    conta(IGOR, "income", 60),
   ];
   const pares = paresDoAcerto(contas);
-  assert.deepEqual(pares, [{ de_user_id: LAIS, para_user_id: HELIO, valor: 60 }]);
+  assert.deepEqual(pares, [{ de_user_id: LARA, para_user_id: IGOR, valor: 60 }]);
   assert.equal(soma(pares), 60);
 });
 
@@ -195,11 +195,11 @@ test("ehContaDoFechamento: so a conta que tem fechamento", () => {
 // -----------------------------------------------------
 const PREVISTA = "prevista-1";
 
-/** A conta "Pagamento ao grupo" da Lais, ou uma conta comum com os mesmos dados. */
+/** A conta "Pagamento ao grupo" da Lara, ou uma conta comum com os mesmos dados. */
 function prevista({ geradaPeloFechamento = true, status = "pending" } = {}) {
   return {
     id: PREVISTA,
-    user_id: LAIS,
+    user_id: LARA,
     description: "Pagamento ao grupo Casa",
     amount: 100,
     due_date: "2026-10-09",
@@ -216,9 +216,9 @@ function prevista({ geradaPeloFechamento = true, status = "pending" } = {}) {
   };
 }
 
-/** Chama um handler com o duble da Lais e devolve `{ status, corpo, escritas }`. */
+/** Chama um handler com o duble da Lara e devolve `{ status, corpo, escritas }`. */
 async function chamar(handler, { tabelas, corpo = {}, params }) {
-  const d = criarDuble({ user: { id: LAIS }, tabelas });
+  const d = criarDuble({ user: { id: LARA }, tabelas });
   globalThis.__dubleDeSupabase = { sessao: () => d.client };
   let resposta;
   try {
@@ -344,11 +344,11 @@ test("o vinculo le o fechamento da TABELA (a view nao tem a coluna) e recusa a c
 const ACERTO = "acerto-1";
 
 const doAcerto = ({ fechado }) => ({
-  group_settlements: [{ id: ACERTO, group_id: CASA, created_by: LAIS }],
+  group_settlements: [{ id: ACERTO, group_id: CASA, created_by: LARA }],
   group_closing_items: fechado
     ? [{ id: "item-1", closing_id: FECHAMENTO, settlement_id: ACERTO }]
     : [{ id: "item-2", closing_id: FECHAMENTO, settlement_id: "outro-acerto" }],
-  financial_transactions: [{ id: "perna-1", user_id: LAIS, notes: `acerto:${ACERTO}` }],
+  financial_transactions: [{ id: "perna-1", user_id: LARA, notes: `acerto:${ACERTO}` }],
 });
 
 test("o acerto que entrou no fechamento nao se desfaz, e a perna fica onde esta", async () => {
@@ -382,16 +382,16 @@ test("CONTROLE: o acerto que nao entrou (outro acerto entrou) apaga a perna e a 
 // -----------------------------------------------------
 function doFechamento({ contas = [], erro = null } = {}) {
   const d = criarDuble({
-    user: { id: LAIS },
+    user: { id: LARA },
     tabelas: {
-      group_members: [{ id: "m-lais", group_id: CASA, user_id: LAIS, status: "active" }],
+      group_members: [{ id: "m-lara", group_id: CASA, user_id: LARA, status: "active" }],
       // Sem dia de fechamento: a previa fica de fora e o que se mede e o em aberto.
       expense_groups: [{ id: CASA, closing_day: null }],
       group_closings: [],
       profiles: [
-        { id: HELIO, full_name: "Helio" },
-        { id: LAIS, full_name: "Lais" },
-        { id: LETICIA, full_name: "Leticia" },
+        { id: IGOR, full_name: "Igor" },
+        { id: LARA, full_name: "Lara" },
+        { id: LUCIANA, full_name: "Luciana" },
       ],
     },
   });
@@ -418,9 +418,9 @@ async function lerFechamento(opcoes) {
 test("o fechamento do periodo devolve o em aberto, os pares e o nome de quem aparece neles", async () => {
   const r = await lerFechamento({
     contas: [
-      conta(HELIO, "income", "200.00"),
-      conta(LAIS, "income", "120.00"),
-      conta(LETICIA, "expense", "320.00"),
+      conta(IGOR, "income", "200.00"),
+      conta(LARA, "income", "120.00"),
+      conta(LUCIANA, "expense", "320.00"),
     ],
   });
   assert.equal(r.status, 200);
@@ -428,17 +428,17 @@ test("o fechamento do periodo devolve o em aberto, os pares e o nome de quem apa
     { nome: "contas_em_aberto_do_grupo", args: { p_group_id: CASA } },
   ]);
   assert.deepEqual(r.corpo.em_aberto, [
-    { user_id: LETICIA, saldo: -320 },
-    { user_id: LAIS, saldo: 120 },
-    { user_id: HELIO, saldo: 200 },
+    { user_id: LUCIANA, saldo: -320 },
+    { user_id: LARA, saldo: 120 },
+    { user_id: IGOR, saldo: 200 },
   ]);
   assert.deepEqual(r.corpo.pares, [
-    { de_user_id: LETICIA, para_user_id: HELIO, valor: 200 },
-    { de_user_id: LETICIA, para_user_id: LAIS, valor: 120 },
+    { de_user_id: LUCIANA, para_user_id: IGOR, valor: 200 },
+    { de_user_id: LUCIANA, para_user_id: LARA, valor: 120 },
   ]);
   // Sem previa e sem fechamento gravado, so o em aberto traz os nomes.
-  assert.equal(r.corpo.nomes[HELIO], "Helio");
-  assert.equal(r.corpo.nomes[LETICIA], "Leticia");
+  assert.equal(r.corpo.nomes[IGOR], "Igor");
+  assert.equal(r.corpo.nomes[LUCIANA], "Luciana");
 });
 
 test("nada em aberto: listas vazias; a leitura que falha e 500, nao 'tudo quitado'", async () => {
@@ -461,7 +461,7 @@ const CORRENTE = "c0c0c0c0-0000-0000-0000-000000000001";
 const CARTAO = "c0c0c0c0-0000-0000-0000-000000000002";
 const POUPANCA = "c0c0c0c0-0000-0000-0000-000000000003";
 
-/** A ocorrencia de uma regra mensal "Corrente -> destino", da Lais. */
+/** A ocorrencia de uma regra mensal "Corrente -> destino", da Lara. */
 function transferenciaPrevista(destino) {
   const linha = {
     ...prevista({ geradaPeloFechamento: false }),
@@ -476,9 +476,9 @@ function transferenciaPrevista(destino) {
     financial_transactions: [],
     financial_services: [{ id: "servico-pessoal", name: "personal_finance" }],
     financial_accounts: [
-      { id: CORRENTE, user_id: LAIS, name: "Corrente", account_type: "checking" },
-      { id: CARTAO, user_id: LAIS, name: "Cartão", account_type: "credit_card" },
-      { id: POUPANCA, user_id: LAIS, name: "Poupança", account_type: "savings" },
+      { id: CORRENTE, user_id: LARA, name: "Corrente", account_type: "checking" },
+      { id: CARTAO, user_id: LARA, name: "Cartão", account_type: "credit_card" },
+      { id: POUPANCA, user_id: LARA, name: "Poupança", account_type: "savings" },
     ],
   };
 }

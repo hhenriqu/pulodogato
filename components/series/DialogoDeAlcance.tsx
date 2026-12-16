@@ -134,7 +134,7 @@ export function DialogoDeAlcance({
   const [base, setBase] = useState<BaseDoValorParcelado>("parcela");
   /**
    * "Entendo que os meses já recebidos também são apagados" -- a trava do
-   * "Todos os meses" na serie fixa. Pedido do Helio (22/11/2026): os dois
+   * "Todos os meses" na serie fixa. Pedido do Igor (22/11/2026): os dois
    * alcances que nao mexem no passado sao botoes comuns; o que apaga a serie
    * inteira, historico incluso, so destrava depois de a pessoa marcar isto.
    */

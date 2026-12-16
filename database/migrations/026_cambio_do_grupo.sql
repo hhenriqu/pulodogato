@@ -4,7 +4,7 @@
 -- compra GRAVADO no lancamento, e o acerto de contas convergindo para uma
 -- moeda so.
 --
--- As duas decisoes do Helio (interaction respondida em 2026-09-29T18:59Z):
+-- As duas decisoes do Igor (interaction respondida em 2026-09-29T18:59Z):
 --
 --   "completo"        -- moeda do grupo + cambio do dia gravado no lancamento,
 --                        e o acerto de contas converte tudo para uma moeda.

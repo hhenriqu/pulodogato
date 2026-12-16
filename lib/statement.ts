@@ -754,8 +754,8 @@ function tokensDoNome(texto: string): string[] {
 
 /**
  * O nome do titular casa quando TODOS os nomes dele aparecem na descricao.
- * Todos, e nao "nome e sobrenome": o irmao "Tiago ... de Moraes" e a prima
- * "Talita Moreira de Moraes" dividem sobrenomes com o titular, e um Pix para
+ * Todos, e nao "nome e sobrenome": o irmao "Tiago ... de Silva" e a prima
+ * "Talita Moreira de Silva" dividem sobrenomes com o titular, e um Pix para
  * eles e despesa de verdade. Nome com uma palavra so nao basta para afirmar
  * nada, e a funcao nao sugere.
  */

@@ -81,7 +81,7 @@ const { creditoAReceber, notaDoCreditoAReceber } = await import(
 );
 
 const EU = "11111111-0000-0000-0000-000000000001";
-const LETICIA = "22222222-0000-0000-0000-000000000002";
+const LUCIANA = "22222222-0000-0000-0000-000000000002";
 const CASA = "44444444-0000-0000-0000-000000000004";
 
 /** O mes do fixture. Cravado: nada aqui depende de "hoje". */
@@ -100,7 +100,7 @@ const PESOS = montarParticipantesPorGrupo([
   { group_id: CASA, user_id: EU, id: "m1", percentage: 70, status: "active" },
   {
     group_id: CASA,
-    user_id: LETICIA,
+    user_id: LUCIANA,
     id: "m2",
     percentage: 30,
     status: "active",
@@ -109,8 +109,8 @@ const PESOS = montarParticipantesPorGrupo([
 
 /** Os membros como `fecharMes` os pede -- o peso vem do mesmo 70/30. */
 const MEMBROS_DO_FECHAMENTO = [
-  { user_id: EU, full_name: "Helio", peso: 70 },
-  { user_id: LETICIA, full_name: "Leticia", peso: 30 },
+  { user_id: EU, full_name: "Igor", peso: 70 },
+  { user_id: LUCIANA, full_name: "Luciana", peso: 30 },
 ];
 
 /**
@@ -232,7 +232,7 @@ test("CONTROLE NEGATIVO da F1b: pela regra antiga o mesmo mes da R$ 900", () => 
   assert.equal(antes.previsto, 900);
 
   // A PROVA DE QUE A MEDICAO VE A MUDANCA: o Previsto de Despesas SUBIU, e
-  // subiu exatamente a parte da Leticia. Sem esta assercao, "Despesas = 1200"
+  // subiu exatamente a parte da Luciana. Sem esta assercao, "Despesas = 1200"
   // passaria verde numa arvore em que nada foi ligado.
   const depois = previstoDaTela("expense", previstasPelaRegraDoPagador);
   assert.ok(
@@ -245,12 +245,12 @@ test("CONTROLE NEGATIVO da F1b: pela regra antiga o mesmo mes da R$ 900", () => 
 // ---------------------------------------------------------------------------
 // 2. RECEITAS: o reembolso previsto, em assercao PROPRIA
 // ---------------------------------------------------------------------------
-test("o reembolso do mes sai do fechamento, e e a parte da Leticia", () => {
+test("o reembolso do mes sai do fechamento, e e a parte da Luciana", () => {
   const { credito, nota } = reembolsoDoMes();
 
   assert.equal(credito.total, 300, "o credito do 70/30 e a parte do outro");
   assert.equal(credito.linhas.length, 1, "uma linha, uma devedora");
-  assert.equal(credito.linhas[0].devedor_user_id, LETICIA);
+  assert.equal(credito.linhas[0].devedor_user_id, LUCIANA);
   // Zero sobra sem devedor: o mes fecha. Um residuo aqui significaria que parte
   // do meu credito nao tem a quem cobrar, e o total do cartao deixaria de ser a
   // soma das linhas que a pessoa consegue apontar.
@@ -362,19 +362,19 @@ test("as quatro leituras conservadoras continuam em R$ 700 para a mesma linha", 
 });
 
 // ---------------------------------------------------------------------------
-// 5. A CONTA QUE A LETICIA FRONTA: o outro ramo da regra, na mesma tela
+// 5. A CONTA QUE A LUCIANA FRONTA: o outro ramo da regra, na mesma tela
 // ---------------------------------------------------------------------------
 // Sem este bloco a suite mede UM ramo da F1b e o mutante que devolve "sempre o
 // valor cheio" sobrevive -- ele acertaria o fixture inteiro.
-test("a conta que a Leticia lanca entra pela MINHA parte, e nao inteira", () => {
-  const dela = { ...CONTA_DO_GRUPO, id: "prev-dela", user_id: LETICIA };
+test("a conta que a Luciana lanca entra pela MINHA parte, e nao inteira", () => {
+  const dela = { ...CONTA_DO_GRUPO, id: "prev-dela", user_id: LUCIANA };
   const previstas = previstasPelaRegraDoPagador([dela], PESOS, EU);
   const linhas = linhasDaTela([], previstas, "expense", SEM_FIXAS, EU);
 
   assert.equal(resumoDaTela(linhas).previsto, 700);
   assert.equal(
     previstas[0].pagar_para,
-    LETICIA,
+    LUCIANA,
     "sem `pagar_para` a conta da outra pessoa se le como conta propria"
   );
 });

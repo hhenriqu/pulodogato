@@ -25,8 +25,8 @@
 // que diverge.
 //
 // O DEFEITO: `scheduled_transactions` tem UMA coluna `status`, e ela e do
-// DONO. O Helio paga o aluguel do grupo Casa e a conta desaparece do «a pagar»
-// da Lais e da Ana no mesmo instante -- elas ainda devem a parte delas, e a
+// DONO. O Igor paga o aluguel do grupo Casa e a conta desaparece do «a pagar»
+// da Lara e da Ana no mesmo instante -- elas ainda devem a parte delas, e a
 // tela para de dizer isso. A migration 055 acrescentou o estado POR PESSOA
 // (`group_bill_payments`) e o exps na view como `my_status`:
 //
@@ -151,7 +151,7 @@ export async function GET(request: NextRequest) {
 
     // OS TRES FILTROS SAO POR `my_status` (HMO-411, leitura 1 de 8) -- o porque
     // esta no cabecalho deste arquivo. Esta e a leitura em que o sintoma
-    // aparece: e esta lista que esvaziava para a Lais quando o Helio pagava.
+    // aparece: e esta lista que esvaziava para a Lara quando o Igor pagava.
     //
     // `reported` CHEGA AQUI E ISSO E DESEJADO: quem avisou que pagou sai de
     // «em aberto» (o `status=open` da tela) pelo primeiro ramo, e so volta a

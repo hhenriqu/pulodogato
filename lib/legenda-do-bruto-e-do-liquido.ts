@@ -56,7 +56,7 @@
  * Os dois lados concordam sobre a despesa de grupo que EU paguei (ela entra
  * INTEIRA nos dois desde a HMO-418). Eles divergem em UMA perna so: a minha
  * parte do que OUTRO pagou. O painel a soma -- e o criterio "bruto + reembolso"
- * que o Helio escolheu em 08/10/2026 na interaction
+ * que o Igor escolheu em 08/10/2026 na interaction
  * `hmo258:criterio-do-relatorio:v1` --, e a aba Despesas nao, porque o realizado
  * dela soma o valor CHEIO do que saiu da minha conta e aquela parte nao saiu
  * dela (o cabecalho de app/api/movimentacoes/resumo/route.ts tem o racional).
@@ -77,7 +77,7 @@
  *
  * "Sai da sua conta" e nao "é seu": o valor cheio da conta de grupo SAI mesmo
  * da minha conta no dia do vencimento, e e isso que a aba Despesas passou a
- * responder. Dizer "é seu" seria falso -- 30% dela e da Leticia, e e justamente
+ * responder. Dizer "é seu" seria falso -- 30% dela e da Luciana, e e justamente
  * o que o reembolso previsto de Receitas registra.
  */
 export const PERGUNTA_DO_BRUTO = "quanto sai da sua conta";

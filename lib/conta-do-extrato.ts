@@ -1,7 +1,7 @@
 // =====================================================
 // A CONTA DO EXTRATO, ACHADA OU CRIADA PELA ORIGEM DO ARQUIVO
 // =====================================================
-// Pedido do Helio, 23/11/2026: "Quero que ao enviar o csv a conta seja criada
+// Pedido do Igor, 23/11/2026: "Quero que ao enviar o csv a conta seja criada
 // caso nao exista, assim como o cartao."
 //
 // Quando o arquivo e de um banco que o app conhece (C6 conta, C6 fatura,
@@ -95,7 +95,7 @@ export function vencimentoPeloNome(nome: string | null | undefined): number | nu
 
 /**
  * O fechamento do cartao C6 a partir do vencimento: o C6 fecha a fatura 7
- * dias antes de vencer (o cartao do Helio: fecha 13, vence 20). E so o ponto
+ * dias antes de vencer (o cartao do Igor: fecha 13, vence 20). E so o ponto
  * de partida -- o usuario corrige na tela do cartao.
  */
 export function fechamentoDoC6(vencimento: number | null): number | null {

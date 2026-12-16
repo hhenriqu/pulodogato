@@ -738,7 +738,7 @@ export default function InvestmentsPage() {
           }}
         />
 
-        {/* O REBALANCEAMENTO, na conta da planilha do Helio: peso por ativo,
+        {/* O REBALANCEAMENTO, na conta da planilha do Igor: peso por ativo,
             aporte do mes, e quanto falta em cada um. Le peso e setor de rota
             propria (a 073 pode nao estar colada) e a posicao desta carteira,
             para o "Tenho" fechar com a tabela de cima. Devolve `null` sem

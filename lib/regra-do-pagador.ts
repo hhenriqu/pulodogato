@@ -6,7 +6,7 @@
  * pergunta errada quando sou EU que fronto a conta: o cartao cobra R$ 1.000 do
  * meu cartao neste mes, e a tela diz R$ 300.
  *
- * A convencao desta leitura e **bruto + reembolso**, a mesma que o Helio aprovou
+ * A convencao desta leitura e **bruto + reembolso**, a mesma que o Igor aprovou
  * na HMO-275 para o lado realizado:
  *
  *   | caso                      | o que esta funcao devolve                    |

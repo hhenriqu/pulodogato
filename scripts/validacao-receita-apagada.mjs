@@ -7,7 +7,7 @@
 // NAO roda em CI e nao e teste: ela fala com PRODUCAO, pela conta de teste.
 // A `medicao-receita-no-fluxo.mjs` responde uma pergunta estreita ("o fluxo de
 // caixa conta a receita prevista para que lado?") em 3 leituras. Esta responde
-// a pergunta que o Helio pediu, que e larga: **apagar uma receita a tira de
+// a pergunta que o Igor pediu, que e larga: **apagar uma receita a tira de
 // todo lugar do app em que ela aparecia?**
 //
 // COMO O "TODO LUGAR" FOI ENUMERADO, EM VEZ DE CHUTADO

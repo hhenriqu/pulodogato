@@ -93,7 +93,7 @@
 -- ===========================================================================
 -- ORDEM COM A F3 (A ROTA/TELA DOS JUROS): A COLAGEM VEM PRIMEIRO
 -- ===========================================================================
--- A colagem em prod e do Helio; a credencial do agente em prod e RO. **A F3 nao
+-- A colagem em prod e do Igor; a credencial do agente em prod e RO. **A F3 nao
 -- pode ser mergeada antes da confirmacao da colagem desta migration.** Com o
 -- codigo da F3 no ar e a 062 ainda nao colada, um `interest_rate` diferente de
 -- zero volta `check_violation` da trava de fase e a rota devolve 500 "erro

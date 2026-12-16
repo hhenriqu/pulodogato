@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // O MES DE CADA CONTA (comparacao com o Minhas Financas)
 // -----------------------------------------------------------------------------
-// O pedido (Helio, 06/11/2026): a tela Contas do Minhas Financas tem, por conta
+// O pedido (Igor, 06/11/2026): a tela Contas do Minhas Financas tem, por conta
 // e para o mes escolhido, as colunas Saldo inicial, Receitas, Despesas,
 // Transf. cred., Transf. deb., Saldo e Previsto. O Pulo do Gato so mostrava o
 // saldo de hoje.

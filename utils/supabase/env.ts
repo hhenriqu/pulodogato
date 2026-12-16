@@ -24,7 +24,7 @@ const SETUP_HINT_VERCEL =
 // Preview no banco real, desfazendo a decisao sem perceber. Por isso o preview
 // tem dica propria, que explica o motivo e aponta o unico caminho seguro.
 const SETUP_HINT_PREVIEW =
-  "Este build e um preview deployment, e o escopo Preview foi deixado SEM as variaveis do Supabase de proposito (HMO-132): preview nenhum precisa subir para a main seguir, e preview ligado no banco real gravaria lancamento de verdade na conta do Helio. Falhar aqui e o resultado esperado -- producao nao e afetada. Se um dia preview precisar funcionar, aponte o escopo Preview para um projeto Supabase SEPARADO; nao remarque o escopo Preview nas variaveis de producao. Ver docs/DEPLOY_VERCEL.md.";
+  "Este build e um preview deployment, e o escopo Preview foi deixado SEM as variaveis do Supabase de proposito (HMO-132): preview nenhum precisa subir para a main seguir, e preview ligado no banco real gravaria lancamento de verdade na conta do Igor. Falhar aqui e o resultado esperado -- producao nao e afetada. Se um dia preview precisar funcionar, aponte o escopo Preview para um projeto Supabase SEPARADO; nao remarque o escopo Preview nas variaveis de producao. Ver docs/DEPLOY_VERCEL.md.";
 
 /**
  * Qual dica acompanha um erro de variavel ausente.
@@ -138,7 +138,7 @@ export function getSupabaseEnv() {
 
   // HMO-132. Sem isto, abrir um PR cria uma URL publica que escreve no banco
   // real: um "criar transacao" de teste no preview vira lancamento de verdade
-  // na conta do Helio, e nada na tela avisa. Falhar o build do preview e o
+  // na conta do Igor, e nada na tela avisa. Falhar o build do preview e o
   // resultado desejado -- preview nenhum precisa subir para a main seguir.
   if (
     previewPointsAtProduction(

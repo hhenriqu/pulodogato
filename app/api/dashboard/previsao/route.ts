@@ -76,7 +76,7 @@
 // O GASTO VARIAVEL VEM JUNTO, MAS FORA DOS DOIS LADOS
 // ----------------------------------------------------
 // `variable_spend` viaja na resposta com a procedencia inteira, e NAO esta
-// somado em `previsao`. Decisao de produto do Helio (HMO-145, opcao
+// somado em `previsao`. Decisao de produto do Igor (HMO-145, opcao
 // "separado"): a media e linha propria, visivel e editavel, e o numero de
 // Previsao leva somente o comprometido. Ver o cabecalho do
 // lib/variable-spend.ts -- a media "so pode entrar na conta se ela aparecer na
@@ -241,8 +241,8 @@ export async function GET(request: NextRequest) {
     // uma das tres leituras em que a troca MUDA DE NUMERO**, e e para isso que
     // ela existe: sem filtro de `user_id` (ver o paragrafo acima), a conta de
     // grupo do outro membro chega aqui, e ate agora o `status` que a filtrava
-    // era o DELE. Quando o Helio dava baixa no aluguel do grupo, a parte da
-    // Lais sumia da previsao dela no mesmo instante -- dinheiro que ela ainda
+    // era o DELE. Quando o Igor dava baixa no aluguel do grupo, a parte da
+    // Lara sumia da previsao dela no mesmo instante -- dinheiro que ela ainda
     // vai passar para ele, e que o painel parava de contar. Com `my_status` a
     // linha so sai da previsao de cada um quando AQUELA pessoa resolve a parte
     // dela. Para conta individual nada muda: a 055 define
@@ -252,11 +252,11 @@ export async function GET(request: NextRequest) {
     // paragrafo acima, de proposito. Desde a HMO-418 o Realizado deste painel
     // (/api/reports/cash-flow) conta a MINHA parte da despesa de grupo que OUTRO
     // pagou, pelo rateio do lancamento (`group_share_entries`, 033). Entao,
-    // quando o Helio paga o aluguel do grupo, a parte da Lais ja entrou no
+    // quando o Igor paga o aluguel do grupo, a parte da Lara ja entrou no
     // realizado dela; deixar a linha no previsto por `my_status` (que fica
     // `pending` ate ela informar o reembolso) somava a MESMA parte duas vezes.
-    // Medido em producao em 22/10/2026: R$ 406,73 de despesa no painel da Lais
-    // onde o certo era R$ 237,81. O que ela ainda deve ao Helio e acerto, nao
+    // Medido em producao em 22/10/2026: R$ 406,73 de despesa no painel da Lara
+    // onde o certo era R$ 237,81. O que ela ainda deve ao Igor e acerto, nao
     // despesa, e continua no «A pagar» da agenda (que segue lendo `my_status`).
     // Para linha minha nada muda: `status` e `my_status` sao o mesmo valor.
     const { data: previstas, error: erroPrevistas } = await supabase

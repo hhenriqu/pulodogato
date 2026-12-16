@@ -22,7 +22,7 @@ import {
  * Responde "se a conta fosse dividida pela receita de cada um em outubro, os
  * sliders iriam para 70/30". Ela NAO grava nada: quem grava e o PUT
  * /split-config, depois de a pessoa olhar e ajustar. "A divisao fica parada
- * depois" e a decisao do Helio, e e o que distingue um acordo de uma conta que
+ * depois" e a decisao do Igor, e e o que distingue um acordo de uma conta que
  * muda sozinha quando alguem recebe um bonus.
  *
  * ESTA ROTA E O RECORTE DA PRIVACIDADE -- A TELA NAO E

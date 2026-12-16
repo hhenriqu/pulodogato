@@ -29,7 +29,7 @@
 //    grupo mudava para os outros membros. Com o fechamento (067) e a divisao
 //    com pessoa (070) isso deixou de ser so uma consequencia: as travas
 //    recusam apagar a conta do fechamento e a conta da divisao, e UMA linha
-//    recusada derrubava o DELETE do passo inteiro. O Helio decidiu: "grupos e
+//    recusada derrubava o DELETE do passo inteiro. O Igor decidiu: "grupos e
 //    MyBank de fato nao podem ser apagados, pode manter. so preciso disso bem
 //    descrito." Ver "O QUE FICA" abaixo.
 //
@@ -63,14 +63,14 @@
 //     orcamento e a meta de grupo, o aporte em meta de grupo, a conta do
 //     fechamento ("Pagamento ao grupo", "A receber do grupo") e o comprovante
 //     de acerto. Quem esta no grupo continua vendo as despesas que os outros
-//     lancam -- e o que a Leticia viu na conta "nova" dela.
+//     lancam -- e o que a Luciana viu na conta "nova" dela.
 //   * DIVISAO COM PESSOA: o lancamento dividido e as contas "Pagamento a" e
 //     "A receber de" que nasceram dele (070). Apagar o lancamento apagaria a
 //     conta da OUTRA pessoa junto, pelo trigger da divisao.
 //   * MYBANK: as contas previstas e os lancamentos com o elo `mybank:<id>`.
 //     O emprestimo e as parcelas nem estao no plano.
 //   * O PAGAMENTO DE UMA CONTA QUE FICOU: apagar o lancamento que quitou uma
-//     conta reabriria a conta (065) -- "Pagamento a Lais" voltaria a aparecer
+//     conta reabriria a conta (065) -- "Pagamento a Lara" voltaria a aparecer
 //     em aberto, ja paga.
 //   * A CONTA (de banco) ONDE ALGUM DESSES MORA: a chave estrangeira recusa
 //     apagar a conta de um lancamento que ficou. O saldo dela passa a ser so a

@@ -37,7 +37,7 @@ Ja feito e verificado (`next build` limpo, so warnings de lint):
 
 - **Passos 1 a 4 e 6.1 a 6.5** (import, variaveis, Supabase Auth, Deployment
   Protection, dominio na Vercel, zona no Registro.br, confirmacao de email): o
-  Helio, no browser. Nenhum deles sai da conta dele -- e a razao de nao haver
+  Igor, no browser. Nenhum deles sai da conta dele -- e a razao de nao haver
   `VERCEL_TOKEN` nem credencial de DNS nem token de management do Supabase neste
   fluxo.
 - **Passos 5 e 6.6** (verificacao pos-deploy): o agente, assim que o dominio
@@ -67,8 +67,8 @@ sufixo de time. Os dois que ela lista em Domains:
 | --- | --- |
 | `pulodogato.hmoraes.com.br` | **o dominio principal desde 25/09** (passo 6) -- e onde o app e servido: `/` e `/api/health` em 200 |
 | `pulodogato-theta.vercel.app` | era o dominio de producao ate 25/09; hoje **308 para o dominio principal**, com caminho e query preservados |
-| `pulodogato-git-main-helio-moraes-projects.vercel.app` | alias da branch `main`; a Vercel o trata como URL de branch, ou seja continua atras da Deployment Protection |
-| `pulodogato-mckko4ekk-helio-moraes-projects.vercel.app` | alias imutavel de um deploy especifico; muda a cada deploy, nao serve de referencia |
+| `pulodogato-git-main-igor-silva-projects.vercel.app` | alias da branch `main`; a Vercel o trata como URL de branch, ou seja continua atras da Deployment Protection |
+| `pulodogato-mckko4ekk-igor-silva-projects.vercel.app` | alias imutavel de um deploy especifico; muda a cada deploy, nao serve de referencia |
 
 Onde este runbook escreve `<projeto>.vercel.app`, leia `pulodogato-theta.vercel.app`.
 **Nao existe deploy nosso em `pulodogato.vercel.app`** -- aquele hostname e de
@@ -84,7 +84,7 @@ terceiros.
 > $ curl -sI https://pulodogato-theta.vercel.app/api/health
 > HTTP/2 200        {"status":"ok","message":"Database connection successful"}
 >
-> $ curl -sI https://pulodogato-git-main-helio-moraes-projects.vercel.app/api/health
+> $ curl -sI https://pulodogato-git-main-igor-silva-projects.vercel.app/api/health
 > HTTP/2 302        location: https://vercel.com/sso-api?url=...
 > ```
 >
@@ -107,7 +107,7 @@ Defina em Project Settings → Environment Variables, escopo **Production**:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | chave `anon` do projeto |
 
 Os dois valores saem do dashboard do Supabase (Project Settings → API) do
-projeto **`odxqjvtxsioksguuevqm`**, que e o banco de producao -- conferido
+projeto **`<ref-de-producao>`**, que e o banco de producao -- conferido
 comparando esse ref com o host de `SUPABASE_DB_URL_RO`. Depois da HMO-132 eles
 **nao estao mais no repositorio**: a Vercel e a unica fonte da verdade, e o
 `.env.production` saiu do versionamento (segue existindo na maquina de quem ja
@@ -147,7 +147,7 @@ plataforma define como `preview` no build e no runtime.
 
 Isso importa porque abrir um PR cria uma URL publica. Se o escopo **Preview**
 apontar para o banco de producao, um "criar transacao" de teste no preview vira
-lancamento de verdade na conta do Helio, e nada na tela avisa.
+lancamento de verdade na conta do Igor, e nada na tela avisa.
 
 > **Cuidado com o padrao da Vercel**: ao adicionar uma variavel, o dashboard vem
 > com Production, Preview e Development **todos marcados**. Deixar assim e
@@ -161,7 +161,7 @@ Duas configuracoes corretas para o escopo Preview:
 2. **Apontando para um projeto Supabase separado**, se um dia preview precisar
    funcionar de verdade.
 
-> **Decidido (HMO-132, 2026-09-29): opcao 1.** O Helio escolheu deixar o escopo
+> **Decidido (HMO-132, 2026-09-29): opcao 1.** O Igor escolheu deixar o escopo
 > Preview **sem as variaveis**. Ou seja: todo preview deployment aparecendo como
 > build falho no PR e o comportamento esperado, nao um incidente -- o CI e que
 > valida os PRs. Se algum dia isso incomodar, a saida e a opcao 2 (projeto
@@ -170,7 +170,7 @@ Duas configuracoes corretas para o escopo Preview:
 
 Desde a HMO-132 isso nao depende so de lembrar de desmarcar a caixinha:
 `utils/supabase/env.ts` derruba o build quando `VERCEL_ENV=preview` **e** a URL
-e a do projeto `odxqjvtxsioksguuevqm`. O guard tem escotilha
+e a do projeto `<ref-de-producao>`. O guard tem escotilha
 (`PREVIEW_ALLOW_PRODUCTION_DB=1`), que existe para nao convidar ao conserto pior
 -- apagar o guard no codigo. Se voce se pegar definindo essa variavel, o que
 voce quer provavelmente e a opcao 2. A regra e testada em `npm run
@@ -262,7 +262,7 @@ manda o link de confirmacao para o endereco errado.
 > | --- | --- |
 > | `https://pulodogato.hmoraes.com.br/auth/callback` | ecoado, `/auth/callback` preservado |
 > | `https://pulodogato-theta.vercel.app/auth/callback` | ecoado, `/auth/callback` preservado |
-> | `https://pulodogato-helio-moraes-projects.vercel.app/auth/callback` | ecoado, `/auth/callback` preservado |
+> | `https://pulodogato-igor-silva-projects.vercel.app/auth/callback` | ecoado, `/auth/callback` preservado |
 > | `https://exemplo-invasor-xyz.test/auth/callback` | raiz de `https://pulodogato.hmoraes.com.br/` |
 > | `http://localhost:3000/auth/callback` | raiz de `https://pulodogato.hmoraes.com.br/` |
 >
@@ -308,7 +308,7 @@ Ela intercepta a requisicao antes da aplicacao e devolve 302 para
 `vercel.com/sso-api`:
 
 ```
-$ curl -sI https://pulodogato-git-main-helio-moraes-projects.vercel.app/api/health
+$ curl -sI https://pulodogato-git-main-igor-silva-projects.vercel.app/api/health
 HTTP/2 302
 location: https://vercel.com/sso-api?url=...&nonce=...
 ```
@@ -402,7 +402,7 @@ a uma conta com acesso ao time, ela nao falha o build -- ela **nao builda**, e
 comenta no PR:
 
 ```
-Vercel didn't deploy this pull request to the Helio Moraes' projects team.
+Vercel didn't deploy this pull request to the Igor Silva' projects team.
 GitHub couldn't verify an account for commit <sha>.
 ```
 
@@ -411,7 +411,7 @@ Foi o que aconteceu no PR #10: os quatro commits estavam como
 preview subiu.
 
 O que escondia isso: todo commit que chegou na `main` ate hoje veio de **squash
-merge**, e o squash reescreve o autor para quem clicou o merge (o Helio). Por
+merge**, e o squash reescreve o autor para quem clicou o merge (o Igor). Por
 isso producao sempre deployou e so o preview quebrava.
 
 A armadilha e que os tres metodos de merge estao habilitados no repo. Um
@@ -422,12 +422,12 @@ continua servindo o bundle antigo sem nada vermelho em lugar nenhum.
 
 Duas saidas, nessa ordem:
 
-1. **Autorar os commits como o Helio** antes de abrir o PR, preservando o
+1. **Autorar os commits como o Igor** antes de abrir o PR, preservando o
    credito do agente no trailer -- que e exatamente o que o squash ja produzia:
 
    ```bash
    git rebase <base> --exec 'git commit --amend --no-edit \
-     --author="Helio Moraes <95727027+hhenriqu@users.noreply.github.com>" \
+     --author="Igor Silva <95727027+hhenriqu@users.noreply.github.com>" \
      --trailer "Co-authored-by: Chief of staff (Paperclip) <agent@hmoraes.tec>"'
    ```
 
@@ -437,7 +437,7 @@ Duas saidas, nessa ordem:
 ### 6. Dominio proprio: `pulodogato.hmoraes.com.br`
 
 Decidido na HMO-157. O dominio `hmoraes.com.br` **ja existe e ja aponta para a
-Vercel** -- o site institucional da H. Moraes roda nele. Ou seja, este passo nao
+Vercel** -- o site institucional da Igor Silva roda nele. Ou seja, este passo nao
 e "comprar e configurar um dominio", e adicionar um subdominio a uma zona que ja
 funciona. Levantado em 25/09, e o que decide onde cada registro entra:
 
@@ -591,7 +591,7 @@ anterior a este commit.
 **Feito em 25/09 as 20h55 (HMO-158).** Um cadastro de verdade em producao criou
 a linha em `profiles` **e** a assinatura `plan=free, status=active` em
 `user_subscriptions`, criada pelo `create_user_subscription_trigger`. Conta de
-teste: `teste-hmo158-20260925175353@hmoraes.com.br`, `cb6651a9-a9fe-4710-bdf8-8abf9425415b`.
+teste: `teste-hmo158-20260925175353@hmoraes.com.br`, `55555555-5555-4555-8555-555555555555`.
 
 Da para provar isso **sem caixa de email e sem navegador**, com a chave anon e o
 mesmo par de chamadas que o browser faz -- util porque quem verifica raramente

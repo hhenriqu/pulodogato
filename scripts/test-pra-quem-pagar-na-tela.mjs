@@ -2,7 +2,7 @@
 // =====================================================
 // PULODOGATO - "pra quem pagar" NA TELA (HMO-365, F2 da HMO-360)
 // =====================================================
-// A issue pede, para o caso em que a Leticia lancou a conta do grupo:
+// A issue pede, para o caso em que a Luciana lancou a conta do grupo:
 //
 //   > em Despesas exibe o quanto tenho que pagar pra ela referente ao total do
 //   > grupo e **pra quem pagar**, com **chevron que expande** e mostra detalhado
@@ -23,7 +23,7 @@
 //      no DOM escondida com `hidden` -- e `hidden` NAO tira o texto do
 //      `textContent`, entao uma sonda ingenua ficaria verde com a seta inerte.
 //   3. OS DOIS CHEVRONS ACOPLADOS. Com `aria-controls` repetido entre
-//      destinatarios, abrir o da Leticia abre o da Ana: os dois valores certos,
+//      destinatarios, abrir o da Luciana abre o da Ana: os dois valores certos,
 //      nos lugares trocados.
 //   4. O TOTAL NO LUGAR ERRADO. A aritmetica tem 24 assercoes em
 //      `test:pra-quem-pagar` e TODAS passariam verdes com o JSX imprimindo o
@@ -251,7 +251,7 @@ const umd = (pacote, arquivo) =>
 
 // --- os fixtures -------------------------------------------------------------
 
-const LETICIA = "22222222-0000-0000-0000-000000000002";
+const LUCIANA = "22222222-0000-0000-0000-000000000002";
 const ANA = "33333333-0000-0000-0000-000000000003";
 
 const PAGINA = `<!doctype html>
@@ -270,10 +270,10 @@ const { useState } = React;
 
 // Os ids dos fixtures, INJETADOS do lado node para os dois lados usarem o MESMO
 // literal: eles sao const do .mjs, e la fora a pagina nao os alcanca (foi um
-// ReferenceError: LETICIA is not defined na primeira volta). As assercoes do
+// ReferenceError: LUCIANA is not defined na primeira volta). As assercoes do
 // lado node montam os ids do DOM com estes mesmos valores, entao uma divergencia
 // aqui apareceria como elemento nao encontrado -- nao como id errado.
-const LETICIA = ${JSON.stringify(LETICIA)};
+const LUCIANA = ${JSON.stringify(LUCIANA)};
 const ANA = ${JSON.stringify(ANA)};
 
 // --- os esbocos -------------------------------------------------------------
@@ -384,14 +384,14 @@ const r = {};
 
 try {
 // =============================================================================
-// CASO A -- A LETICIA LANCOU: o rotulo nomeia, o total aparece, e esta FECHADO
+// CASO A -- A LUCIANA LANCOU: o rotulo nomeia, o total aparece, e esta FECHADO
 // =============================================================================
 const DETALHE_A = [
   linha("a1", "Aluguel", 300, "2026-10-15"),
   linha("a2", "Internet", 53.3, "2026-10-20"),
 ];
-const a = montar("raiz-a", [destino(LETICIA, "Letícia", ["Casa"], DETALHE_A)]);
-const ID_A = "pra-quem-pagar-" + LETICIA;
+const a = montar("raiz-a", [destino(LUCIANA, "Luciana", ["Casa"], DETALHE_A)]);
+const ID_A = "pra-quem-pagar-" + LUCIANA;
 
 r.a = {
   titulo: a.caixa.textContent.indexOf(${JSON.stringify(TITULO)}) >= 0,
@@ -419,8 +419,8 @@ const DETALHE_B = [
   linha("b2", "Internet", 53.3, "2026-10-20"),
   linha("b3", "Gás", 12.45, "2026-10-25"),
 ];
-const b = montar("raiz-b", [destino(LETICIA, "Letícia", ["Casa"], DETALHE_B)]);
-const ID_B = "pra-quem-pagar-" + LETICIA;
+const b = montar("raiz-b", [destino(LUCIANA, "Luciana", ["Casa"], DETALHE_B)]);
+const ID_B = "pra-quem-pagar-" + LUCIANA;
 
 b.clicar(ID_B + "-chevron");
 
@@ -466,7 +466,7 @@ r.b = {
 // O controle que a issue exige. nome: null e o perfil que a RLS nao me deixa
 // ler -- e rotuloDoDestino, que e PRODUCAO, e quem escreve o texto.
 const c = montar("raiz-c", [
-  destino(LETICIA, null, ["Casa"], [linha("c1", "Aluguel", 300, "2026-10-15")]),
+  destino(LUCIANA, null, ["Casa"], [linha("c1", "Aluguel", 300, "2026-10-15")]),
 ]);
 
 const rotuloC = c.caixa.querySelector("[data-rotulo-do-destino]");
@@ -484,11 +484,11 @@ r.c = {
 // CASO D -- DOIS DESTINATARIOS: abrir um NAO abre o outro
 // =============================================================================
 const d = montar("raiz-d", [
-  destino(LETICIA, "Letícia", ["Casa"], [linha("d1", "Aluguel", 300, "2026-10-15")]),
+  destino(LUCIANA, "Luciana", ["Casa"], [linha("d1", "Aluguel", 300, "2026-10-15")]),
   destino(ANA, "Ana", ["Viagem"], [linha("d2", "Hotel", 150, "2026-10-18")]),
 ]);
 
-const ID_L = "pra-quem-pagar-" + LETICIA;
+const ID_L = "pra-quem-pagar-" + LUCIANA;
 const ID_A2 = "pra-quem-pagar-" + ANA;
 
 d.clicar(ID_L + "-chevron");
@@ -502,16 +502,16 @@ r.d = {
   totais: Array.prototype.slice
     .call(d.caixa.querySelectorAll("[data-total-do-destino]"))
     .map(function (el) { return Number(el.getAttribute("data-total-do-destino")); }),
-  leticia_expandida: d.achar(ID_L + "-chevron").getAttribute("aria-expanded"),
+  luciana_expandida: d.achar(ID_L + "-chevron").getAttribute("aria-expanded"),
   ana_expandida: d.achar(ID_A2 + "-chevron").getAttribute("aria-expanded"),
-  leticia_lista: d.achar(ID_L + "-detalhe") !== null,
+  luciana_lista: d.achar(ID_L + "-detalhe") !== null,
   ana_lista: d.achar(ID_A2 + "-detalhe") !== null,
   // Os aria-controls tem de ser DIFERENTES, senao um chevron abre a lista do
   // outro com os dois valores certos nos lugares trocados.
   controles_diferentes:
     d.achar(ID_L + "-chevron").getAttribute("aria-controls") !==
     d.achar(ID_A2 + "-chevron").getAttribute("aria-controls"),
-  // So UMA linha de detalhe no DOM: a da Leticia.
+  // So UMA linha de detalhe no DOM: a da Luciana.
   quantas_linhas: d.caixa.querySelectorAll("[data-linha-do-detalhe]").length,
   linha_aberta: (function () {
     const el = d.caixa.querySelector("[data-linha-do-detalhe]");
@@ -633,7 +633,7 @@ test("A: o painel montou, com titulo e a nota que diz que o valor NAO e extra", 
 });
 
 test("A: o rotulo NOMEIA a pessoa, e a marca concorda", () => {
-  assert.equal(resultado.a.rotulo_texto, "Pagar para Letícia");
+  assert.equal(resultado.a.rotulo_texto, "Pagar para Luciana");
   assert.equal(resultado.a.tem_nome, "sim");
 });
 
@@ -649,7 +649,7 @@ test("A: FECHADO por padrao -- e a lista nao esta no DOM, nem escondida", () => 
   // `aria-controls` aponta para o `<ul>` que so existe quando aberto.
   assert.equal(
     resultado.a.controla,
-    `pra-quem-pagar-${LETICIA}-detalhe`
+    `pra-quem-pagar-${LUCIANA}-detalhe`
   );
   // A diferenca entre "nao esta no DOM" e "esta com hidden" e a sonda inteira:
   // `hidden` NAO tira o texto do textContent, e uma assercao de texto ficaria
@@ -664,7 +664,7 @@ test("A: o rotulo do botao diz o que o clique VAI fazer, e nomeia o destino", ()
   // nome acessivel.
   assert.equal(
     resultado.a.rotulo_do_botao,
-    "Ver os detalhes de Pagar para Letícia"
+    "Ver os detalhes de Pagar para Luciana"
   );
 });
 
@@ -678,7 +678,7 @@ test("B: clicar ABRE -- aria-expanded vira true e as linhas entram no DOM", () =
   assert.equal(resultado.b.quantas_linhas, 3);
   assert.equal(
     resultado.b.rotulo_do_botao,
-    "Esconder os detalhes de Pagar para Letícia"
+    "Esconder os detalhes de Pagar para Luciana"
   );
 });
 
@@ -754,20 +754,20 @@ test("C: sem `full_name`, a linha CONTINUA mencionando a outra pessoa", () => {
 
 test("D: dois destinatarios, cada um com o SEU total", () => {
   assert.deepEqual(resultado.d.rotulos, [
-    "Pagar para Letícia",
+    "Pagar para Luciana",
     "Pagar para Ana",
   ]);
   // O total de um na linha do outro e o defeito que a aritmetica nao pega.
   assert.deepEqual(resultado.d.totais, [300, 150]);
 });
 
-test("D: abrir a Leticia NAO abre a Ana", () => {
-  assert.equal(resultado.d.leticia_expandida, "true");
+test("D: abrir a Luciana NAO abre a Ana", () => {
+  assert.equal(resultado.d.luciana_expandida, "true");
   assert.equal(resultado.d.ana_expandida, "false");
-  assert.equal(resultado.d.leticia_lista, true);
+  assert.equal(resultado.d.luciana_lista, true);
   assert.equal(resultado.d.ana_lista, false);
 
-  // So a linha da Leticia esta no DOM.
+  // So a linha da Luciana esta no DOM.
   assert.equal(resultado.d.quantas_linhas, 1);
   assert.equal(resultado.d.linha_aberta, "d1");
 });

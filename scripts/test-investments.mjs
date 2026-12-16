@@ -705,7 +705,7 @@ test("projecao que nao saiu conta em semRendimento e vale o principal", () => {
 });
 
 test("renda fixa SEM projecao e COM valor informado vale o informado", () => {
-  // O "Renda Fixa C6" do Helio: R$ 50.600 aplicados, sem indexador, e o
+  // O "Renda Fixa C6" do Igor: R$ 50.600 aplicados, sem indexador, e o
   // extrato dizendo R$ 52.684,06 hoje. O MCP grava o fator sobre o aplicado em
   // `current_price`. Sem projecao nao ha rendimento para contar duas vezes, e
   // cair para o custo jogava fora o numero do extrato.

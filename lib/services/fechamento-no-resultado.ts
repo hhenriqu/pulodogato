@@ -43,8 +43,8 @@
  * outro membro lancou no grupo que fecha saiu da aba Despesas do mes em que
  * vence (`previstasNoGrupoQueFecha`), e e AQUI que ela volta: a conta prevista
  * em aberto entra na estimativa como se ja estivesse paga por quem a lancou,
- * no vencimento dela. Sem isso a Leticia nao veria nada do aluguel do grupo
- * ate o Helio dar baixa nele.
+ * no vencimento dela. Sem isso a Luciana nao veria nada do aluguel do grupo
+ * ate o Igor dar baixa nele.
  *
  * A previa da tela do grupo e o cron continuam so com o realizado: o
  * fechamento leva o que foi pago. A diferenca entre os dois numeros e

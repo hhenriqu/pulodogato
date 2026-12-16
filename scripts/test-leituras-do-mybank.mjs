@@ -52,7 +52,7 @@
 //     e ela tem de aparecer UMA vez em Contas a Pagar, UMA vez no «A vencer»,
 //     UMA vez na aba Transferencias (e NENHUMA em Despesas, desde a fase 5), e
 //     descontar R$ 1.000 do safe-to-spend;
-//   * CASO B -- eu emprestei para a Lais. No MEU lado: nada em tabela de
+//   * CASO B -- eu emprestei para a Lara. No MEU lado: nada em tabela de
 //     dinheiro, R$ 50 de juro no «Previsto» de Receitas e ZERO de desconto no
 //     safe-to-spend. No lado DELA: R$ 1.000 em Contas a Pagar pela view, R$ 1.000
 //     descontados do safe-to-spend dela, e R$ 50 de juro na aba Despesas.
@@ -108,7 +108,7 @@ const TELAS = await import(`${RAIZ}/lib/telas-de-movimentacao.js`);
 const EMPRESTIMO = await import(`${RAIZ}/lib/emprestimo-do-mybank.js`);
 
 const EU = "11111111-1111-1111-1111-111111111111";
-const A_LAIS = "22222222-2222-2222-2222-222222222222";
+const A_LARA = "22222222-2222-2222-2222-222222222222";
 
 const CORRENTE = "aaaaaaaa-0000-0000-0000-000000000001";
 const INVESTIMENTO = "aaaaaaaa-0000-0000-0000-000000000002";
@@ -206,11 +206,11 @@ const PARCELA_DO_AUTO_EMPRESTIMO = {
 };
 
 /**
- * O QUE A VIEW `mybank_due_entries` DEVOLVE PARA A LAIS -- a parcela que ELA
+ * O QUE A VIEW `mybank_due_entries` DEVOLVE PARA A LARA -- a parcela que ELA
  * deve. Ver o cabecalho para por que o fixture e a saida da view, e nao a
  * tabela crua.
  */
-const DIVIDA_DA_LAIS = {
+const DIVIDA_DA_LARA = {
   id: PARCELA_3_DE_24,
   loan_id: EMPRESTIMO_DA_MOTO,
   lender_user_id: EU,
@@ -230,13 +230,13 @@ const DIVIDA_DA_LAIS = {
  * O JURO DA PARCELA 3/24, COMO `mybank_installment_interest` (071) A DEVOLVE.
  *
  * A view e dos DOIS lados: a mesma linha chega para quem emprestou (eu) e para
- * quem pegou (a Lais), e quem le filtra o lado.
+ * quem pegou (a Lara), e quem le filtra o lado.
  */
 const JURO_DA_PARCELA = {
   id: PARCELA_3_DE_24,
   loan_id: EMPRESTIMO_DA_MOTO,
   lender_user_id: EU,
-  borrower_user_id: A_LAIS,
+  borrower_user_id: A_LARA,
   loan_status: "active",
   description: "Moto elétrica",
   installment_number: 3,
@@ -413,11 +413,11 @@ test("controle negativo 4/4: o «Previsto» de Despesas da conta sem MyBank cont
 // =====================================================
 
 test("leitura 1a: a parcela do devedor APARECE em Contas a Pagar, pela view", async () => {
-  const d = duble(A_LAIS, {
+  const d = duble(A_LARA, {
     ...SEM_MYBANK,
     financial_accounts: [],
     scheduled_transactions_effective: [],
-    mybank_due_entries: [DIVIDA_DA_LAIS],
+    mybank_due_entries: [DIVIDA_DA_LARA],
   });
 
   const { status, corpo } = await chamar(
@@ -446,7 +446,7 @@ test("leitura 1a: a parcela do devedor APARECE em Contas a Pagar, pela view", as
   // O DONO DA LEITURA. `undefined` aqui faria `posso_editar` cair para `false` e
   // o botao de avisar que pagou desapareceria -- a licao da HMO-311 na fatura
   // sintetizada, que so a escrita de verdade em producao pegou.
-  assert.equal(parcela.user_id, A_LAIS);
+  assert.equal(parcela.user_id, A_LARA);
 });
 
 test("leitura 1a: o auto-emprestimo aparece UMA vez, e nao duas", async () => {
@@ -475,11 +475,11 @@ test("leitura 1a: o auto-emprestimo aparece UMA vez, e nao duas", async () => {
 });
 
 test("leitura 1b: o «A vencer» soma a parcela do devedor UMA vez -- R$ 200 + R$ 1.000", async () => {
-  const d = duble(A_LAIS, {
+  const d = duble(A_LARA, {
     ...SEM_MYBANK,
     financial_accounts: [],
-    scheduled_transactions_effective: [{ ...CONTA_DE_LUZ, user_id: A_LAIS }],
-    mybank_due_entries: [DIVIDA_DA_LAIS],
+    scheduled_transactions_effective: [{ ...CONTA_DE_LUZ, user_id: A_LARA }],
+    mybank_due_entries: [DIVIDA_DA_LARA],
   });
 
   const { corpo } = await chamar(
@@ -502,11 +502,11 @@ test("leitura 1b: a parcela VENCIDA do devedor cai em «vencido a pagar», e nao
   // O mesmo `CASE` da migration 027, do lado do MyBank: `pending` com
   // vencimento anterior a hoje e `overdue`. Sem isto a parcela atrasada ficaria
   // no balde de "ainda vai vencer" e a tela nao destacaria o atraso.
-  const d = duble(A_LAIS, {
+  const d = duble(A_LARA, {
     ...SEM_MYBANK,
     financial_accounts: [],
     scheduled_transactions_effective: [],
-    mybank_due_entries: [{ ...DIVIDA_DA_LAIS, due_date: "2026-03-01" }],
+    mybank_due_entries: [{ ...DIVIDA_DA_LARA, due_date: "2026-03-01" }],
   });
 
   const { corpo } = await chamar(
@@ -524,13 +524,13 @@ test("leitura 1: o RECORTE DE DATA vale -- a parcela de abril nao entra na janel
   // `leitura-sem-recorte-de-data-soma-o-horizonte`: a view NAO tem recorte de
   // periodo (ela e a divida inteira, 24 parcelas). Sem o recorte, o «A vencer»
   // de marco somaria os R$ 24.000 do emprestimo inteiro.
-  const d = duble(A_LAIS, {
+  const d = duble(A_LARA, {
     ...SEM_MYBANK,
     financial_accounts: [],
     scheduled_transactions_effective: [],
     mybank_due_entries: [
-      DIVIDA_DA_LAIS,
-      { ...DIVIDA_DA_LAIS, id: "fora-da-janela", due_date: "2026-04-10" },
+      DIVIDA_DA_LARA,
+      { ...DIVIDA_DA_LARA, id: "fora-da-janela", due_date: "2026-04-10" },
     ],
   });
 
@@ -547,11 +547,11 @@ test("leitura 1: o RECORTE DE DATA vale -- a parcela de abril nao entra na janel
 test("leitura 1: a lista filtrada por grupo nao ganha parcela de MyBank", async () => {
   // Divida de MyBank tem `group_id: null` por construcao. Sem esta condicao,
   // filtrar por um grupo passaria a somar a parcela do MyBank em TODO grupo.
-  const d = duble(A_LAIS, {
+  const d = duble(A_LARA, {
     ...SEM_MYBANK,
     financial_accounts: [],
     scheduled_transactions_effective: [],
-    mybank_due_entries: [DIVIDA_DA_LAIS],
+    mybank_due_entries: [DIVIDA_DA_LARA],
   });
 
   const { corpo } = await chamar(
@@ -564,11 +564,11 @@ test("leitura 1: a lista filtrada por grupo nao ganha parcela de MyBank", async 
 });
 
 test("leitura 1: `?status=paid` nao devolve a parcela pendente do MyBank", async () => {
-  const d = duble(A_LAIS, {
+  const d = duble(A_LARA, {
     ...SEM_MYBANK,
     financial_accounts: [],
     scheduled_transactions_effective: [],
-    mybank_due_entries: [DIVIDA_DA_LAIS],
+    mybank_due_entries: [DIVIDA_DA_LARA],
   });
 
   const { corpo } = await chamar(
@@ -699,13 +699,13 @@ test("leitura 2: o JURO a receber da conexao entra no «Previsto» de RECEITAS, 
 });
 
 test("leitura 2: o juro que EU devo nao vira «a receber» -- a view e dos dois lados", async () => {
-  // A Lais me emprestou. A linha da view e a mesma que ela le como credora, e
+  // A Lara me emprestou. A linha da view e a mesma que ela le como credora, e
   // o `lender_user_id = eu` da consulta e o que a deixa fora daqui.
   const d = duble(EU, {
     ...SEM_MYBANK,
     scheduled_transactions_effective: [],
     mybank_installment_interest: [
-      { ...JURO_DA_PARCELA, lender_user_id: A_LAIS, borrower_user_id: EU },
+      { ...JURO_DA_PARCELA, lender_user_id: A_LARA, borrower_user_id: EU },
     ],
   });
 
@@ -801,16 +801,16 @@ test("leitura 2: a parcela sem juro conhecido nao entra no «a receber»", () =>
 //
 // O que a devedora tem: a conta de luz DELA (R$ 200) e o juro pela view.
 
-/** O retrato da Lais: a luz e dela, e nao ha previsao de MyBank nenhuma. */
-const COMO_A_LAIS_VE = {
+/** O retrato da Lara: a luz e dela, e nao ha previsao de MyBank nenhuma. */
+const COMO_A_LARA_VE = {
   ...SEM_MYBANK,
   financial_accounts: [],
-  scheduled_transactions_effective: [{ ...CONTA_DE_LUZ, user_id: A_LAIS }],
+  scheduled_transactions_effective: [{ ...CONTA_DE_LUZ, user_id: A_LARA }],
 };
 
 test("leitura 4: o JURO da parcela que a devedora deve aparece na aba Despesas -- R$ 200 vira R$ 250", async () => {
-  const d = duble(A_LAIS, {
-    ...COMO_A_LAIS_VE,
+  const d = duble(A_LARA, {
+    ...COMO_A_LARA_VE,
     mybank_installment_interest: [JURO_DA_PARCELA],
   });
 
@@ -863,11 +863,11 @@ test("leitura 4: o JURO da parcela que a devedora deve aparece na aba Despesas -
 });
 
 test("leitura 4: o juro entra UMA vez -- nao ha linha repetida nem valor dobrado", async () => {
-  const d = duble(A_LAIS, {
-    ...COMO_A_LAIS_VE,
+  const d = duble(A_LARA, {
+    ...COMO_A_LARA_VE,
     // A divida cheia tambem esta no fixture: Contas a Pagar a le, e a aba
     // Despesas nao pode soma-la junto do juro.
-    mybank_due_entries: [DIVIDA_DA_LAIS],
+    mybank_due_entries: [DIVIDA_DA_LARA],
     mybank_installment_interest: [JURO_DA_PARCELA],
   });
 
@@ -898,8 +898,8 @@ test("leitura 4: o juro da devedora NAO vaza para Transferencias nem para Receit
   // Receitas a view tambem e lida (o lado de quem emprestou), e a linha da
   // devedora fica fora pelo `lender_user_id`.
   for (const tipo of ["transfer", "income"]) {
-    const d = duble(A_LAIS, {
-      ...COMO_A_LAIS_VE,
+    const d = duble(A_LARA, {
+      ...COMO_A_LARA_VE,
       scheduled_transactions_effective: [],
       mybank_installment_interest: [JURO_DA_PARCELA],
     });
@@ -916,7 +916,7 @@ test("leitura 4: o juro da devedora NAO vaza para Transferencias nem para Receit
   }
 
   // Em Transferencias a rota nem consulta a view.
-  const d = duble(A_LAIS, { ...COMO_A_LAIS_VE, mybank_installment_interest: [JURO_DA_PARCELA] });
+  const d = duble(A_LARA, { ...COMO_A_LARA_VE, mybank_installment_interest: [JURO_DA_PARCELA] });
   await chamar(
     MOVIMENTACAO.GET,
     d,
@@ -929,8 +929,8 @@ test("leitura 4: o juro da devedora NAO vaza para Transferencias nem para Receit
 });
 
 test("leitura 4: o RECORTE DE DATA vale -- o juro de abril nao entra na aba de marco", async () => {
-  const d = duble(A_LAIS, {
-    ...COMO_A_LAIS_VE,
+  const d = duble(A_LARA, {
+    ...COMO_A_LARA_VE,
     mybank_installment_interest: [
       JURO_DA_PARCELA,
       { ...JURO_DA_PARCELA, id: "parcela-de-abril", due_date: "2026-04-10" },
@@ -949,8 +949,8 @@ test("leitura 4: o RECORTE DE DATA vale -- o juro de abril nao entra na aba de m
 });
 
 test("leitura 4: o juro VENCIDO da devedora cai em «vencido», na aba Despesas", async () => {
-  const d = duble(A_LAIS, {
-    ...COMO_A_LAIS_VE,
+  const d = duble(A_LARA, {
+    ...COMO_A_LARA_VE,
     scheduled_transactions_effective: [],
     mybank_installment_interest: [{ ...JURO_DA_PARCELA, due_date: "2026-03-01" }],
   });
@@ -970,8 +970,8 @@ test("leitura 4: o juro da parcela `paid` sai do previsto, o da `reported` fica"
   // `reported` CONTINUA APARECENDO, e isso e a convencao da HMO-366: "eu avisei
   // que paguei e o credor ainda nao confirmou" ainda e divida.
   const comStatus = async (status) => {
-    const d = duble(A_LAIS, {
-      ...COMO_A_LAIS_VE,
+    const d = duble(A_LARA, {
+      ...COMO_A_LARA_VE,
       mybank_installment_interest: [{ ...JURO_DA_PARCELA, status }],
     });
     const { corpo } = await chamar(
@@ -996,7 +996,7 @@ test("leitura 4: a regra do juro devido -- so o meu lado, sem auto-emprestimo, a
     [
       valida,
       // O lado de quem emprestou: a mesma parcela, lida por mim como credor.
-      { ...JURO_DA_PARCELA, id: "sou-o-credor", lender_user_id: A_LAIS, borrower_user_id: EU },
+      { ...JURO_DA_PARCELA, id: "sou-o-credor", lender_user_id: A_LARA, borrower_user_id: EU },
       // Um emprestimo entre duas outras pessoas. A RLS nao o entrega, e a regra
       // tambem nao o soma: a divida nao e minha.
       {
@@ -1004,8 +1004,8 @@ test("leitura 4: a regra do juro devido -- so o meu lado, sem auto-emprestimo, a
         id: "de-terceiros",
         borrower_user_id: "33333333-3333-3333-3333-333333333333",
       },
-      // O auto-emprestimo da Lais.
-      { ...JURO_DA_PARCELA, id: "auto", lender_user_id: A_LAIS },
+      // O auto-emprestimo da Lara.
+      { ...JURO_DA_PARCELA, id: "auto", lender_user_id: A_LARA },
       // Emprestimo quitado.
       { ...JURO_DA_PARCELA, id: "quitado", loan_status: "settled" },
       // Parcela paga: o juro dela ja esta no realizado.
@@ -1014,7 +1014,7 @@ test("leitura 4: a regra do juro devido -- so o meu lado, sem auto-emprestimo, a
       { ...JURO_DA_PARCELA, id: "nulo", interest_amount: null },
       { ...JURO_DA_PARCELA, id: "zero", interest_amount: "0.00" },
     ],
-    A_LAIS,
+    A_LARA,
     { de: HOJE, ate: FIM_DO_MES },
     HOJE
   );
@@ -1038,10 +1038,10 @@ test("leitura 4: a regra do juro devido -- so o meu lado, sem auto-emprestimo, a
 
 const PARCELA_2_DE_24 = "cccccccc-0000-0000-0000-000000000002";
 
-/** O que `mybank_interest_entries` devolve para a Lais: o juro da 2/24, pago dia 4. */
-const JURO_PAGO_DA_LAIS = {
+/** O que `mybank_interest_entries` devolve para a Lara: o juro da 2/24, pago dia 4. */
+const JURO_PAGO_DA_LARA = {
   id: PARCELA_2_DE_24,
-  user_id: A_LAIS,
+  user_id: A_LARA,
   amount: "50.00",
   transaction_type: "expense",
   currency: "BRL",
@@ -1051,12 +1051,12 @@ const JURO_PAGO_DA_LAIS = {
 };
 
 test("leitura 5: o juro PAGO entra no Realizado de Despesas da devedora, com o selo", async () => {
-  const d = duble(A_LAIS, {
-    ...COMO_A_LAIS_VE,
+  const d = duble(A_LARA, {
+    ...COMO_A_LARA_VE,
     mybank_interest_entries: [
-      JURO_PAGO_DA_LAIS,
+      JURO_PAGO_DA_LARA,
       // Fora da janela: pago em fevereiro.
-      { ...JURO_PAGO_DA_LAIS, id: "pago-em-fevereiro", transaction_date: "2026-02-04" },
+      { ...JURO_PAGO_DA_LARA, id: "pago-em-fevereiro", transaction_date: "2026-02-04" },
     ],
   });
 
@@ -1083,10 +1083,10 @@ test("leitura 5: o juro PAGO entra no Realizado de Despesas da devedora, com o s
 
 test("leitura 5: o juro pago so entra em Despesas", async () => {
   for (const tipo of ["income", "transfer"]) {
-    const d = duble(A_LAIS, {
-      ...COMO_A_LAIS_VE,
+    const d = duble(A_LARA, {
+      ...COMO_A_LARA_VE,
       scheduled_transactions_effective: [],
-      mybank_interest_entries: [JURO_PAGO_DA_LAIS],
+      mybank_interest_entries: [JURO_PAGO_DA_LARA],
     });
     const { corpo } = await chamar(
       MOVIMENTACAO.GET,
@@ -1101,8 +1101,8 @@ test("leitura 5: o juro pago so entra em Despesas", async () => {
 test("leitura 5: erro de verdade no juro pago e 500; a view que ainda nao existe segue sem ele", async () => {
   const comErro = async (erro) => {
     const d = criarDuble({
-      user: { id: A_LAIS },
-      tabelas: { ...COMO_A_LAIS_VE },
+      user: { id: A_LARA },
+      tabelas: { ...COMO_A_LARA_VE },
       erros: { mybank_interest_entries: erro },
     });
     return chamar(
@@ -1126,8 +1126,8 @@ test("leitura 5: erro de verdade no juro pago e 500; a view que ainda nao existe
 
 test("leitura 5: a view do juro devido que ainda nao existe deixa a aba como antes", async () => {
   const d = criarDuble({
-    user: { id: A_LAIS },
-    tabelas: { ...COMO_A_LAIS_VE },
+    user: { id: A_LARA },
+    tabelas: { ...COMO_A_LARA_VE },
     erros: { mybank_installment_interest: { code: "42P01", message: "nao existe" } },
   });
   const { status, corpo } = await chamar(
@@ -1141,10 +1141,10 @@ test("leitura 5: a view do juro devido que ainda nao existe deixa a aba como ant
 
 test("leitura 5: jurosPagosComoRealizados poe o sinal de despesa e a chave do selo", () => {
   const [linha, ...resto] = LEITURAS.jurosPagosComoRealizados([
-    JURO_PAGO_DA_LAIS,
+    JURO_PAGO_DA_LARA,
     // So `expense` vira linha, e valor zero nao.
-    { ...JURO_PAGO_DA_LAIS, id: "receita", transaction_type: "income" },
-    { ...JURO_PAGO_DA_LAIS, id: "zero", amount: "0.00" },
+    { ...JURO_PAGO_DA_LARA, id: "receita", transaction_type: "income" },
+    { ...JURO_PAGO_DA_LARA, id: "zero", amount: "0.00" },
   ]);
 
   assert.equal(resto.length, 0);
@@ -1161,16 +1161,16 @@ test("leitura 5: jurosPagosComoRealizados poe o sinal de despesa e a chave do se
 // =====================================================
 
 test("leitura 3: a parcela que EU devo reduz o disponivel em exatamente R$ 1.000", async () => {
-  const semParcela = duble(A_LAIS, {
+  const semParcela = duble(A_LARA, {
     ...SEM_MYBANK,
-    financial_accounts: CONTAS.map((c) => ({ ...c, user_id: A_LAIS })),
+    financial_accounts: CONTAS.map((c) => ({ ...c, user_id: A_LARA })),
     scheduled_transactions_effective: [],
   });
-  const comParcela = duble(A_LAIS, {
+  const comParcela = duble(A_LARA, {
     ...SEM_MYBANK,
-    financial_accounts: CONTAS.map((c) => ({ ...c, user_id: A_LAIS })),
+    financial_accounts: CONTAS.map((c) => ({ ...c, user_id: A_LARA })),
     scheduled_transactions_effective: [],
-    mybank_due_entries: [DIVIDA_DA_LAIS],
+    mybank_due_entries: [DIVIDA_DA_LARA],
   });
 
   const antes = await chamar(POSSO_GASTAR.GET, semParcela);
@@ -1200,7 +1200,7 @@ test("leitura 3: a parcela A RECEBER nao aumenta o disponivel do credor", async 
   const semEmprestimo = duble(EU, SEM_MYBANK);
   const comEmprestimo = duble(EU, {
     ...SEM_MYBANK,
-    mybank_loans: [{ id: EMPRESTIMO_DA_MOTO, borrower_user_id: A_LAIS, lender_user_id: EU, status: "active" }],
+    mybank_loans: [{ id: EMPRESTIMO_DA_MOTO, borrower_user_id: A_LARA, lender_user_id: EU, status: "active" }],
     mybank_installments: [
       { id: PARCELA_3_DE_24, loan_id: EMPRESTIMO_DA_MOTO, amount: "1000.00", due_date: VENCE_DIA_10, status: "pending" },
     ],
@@ -1243,15 +1243,15 @@ test("leitura 3: a parcela VENCIDA do mes passado continua descontando -- sem pi
   // Com piso em `hoje`, a parcela desapareceria do calculo no dia seguinte ao
   // vencimento e o disponivel SUBIRIA por ela estar atrasada. E a mesma decisao
   // que a consulta das previstas desta rota ja toma.
-  const d = duble(A_LAIS, {
+  const d = duble(A_LARA, {
     ...SEM_MYBANK,
-    financial_accounts: CONTAS.map((c) => ({ ...c, user_id: A_LAIS })),
+    financial_accounts: CONTAS.map((c) => ({ ...c, user_id: A_LARA })),
     scheduled_transactions_effective: [],
-    mybank_due_entries: [{ ...DIVIDA_DA_LAIS, due_date: "2026-02-10" }],
+    mybank_due_entries: [{ ...DIVIDA_DA_LARA, due_date: "2026-02-10" }],
   });
-  const vazio = duble(A_LAIS, {
+  const vazio = duble(A_LARA, {
     ...SEM_MYBANK,
-    financial_accounts: CONTAS.map((c) => ({ ...c, user_id: A_LAIS })),
+    financial_accounts: CONTAS.map((c) => ({ ...c, user_id: A_LARA })),
     scheduled_transactions_effective: [],
   });
 
@@ -1268,15 +1268,15 @@ test("leitura 3: a parcela VENCIDA do mes passado continua descontando -- sem pi
 test("leitura 3: a parcela do mes QUE VEM nao desconta deste mes", async () => {
   // O teto existe: `fimDoMes(hoje)`. Sem ele o "posso gastar" de marco
   // descontaria as 24 parcelas do emprestimo inteiro.
-  const d = duble(A_LAIS, {
+  const d = duble(A_LARA, {
     ...SEM_MYBANK,
-    financial_accounts: CONTAS.map((c) => ({ ...c, user_id: A_LAIS })),
+    financial_accounts: CONTAS.map((c) => ({ ...c, user_id: A_LARA })),
     scheduled_transactions_effective: [],
-    mybank_due_entries: [{ ...DIVIDA_DA_LAIS, due_date: "2026-04-10" }],
+    mybank_due_entries: [{ ...DIVIDA_DA_LARA, due_date: "2026-04-10" }],
   });
-  const vazio = duble(A_LAIS, {
+  const vazio = duble(A_LARA, {
     ...SEM_MYBANK,
-    financial_accounts: CONTAS.map((c) => ({ ...c, user_id: A_LAIS })),
+    financial_accounts: CONTAS.map((c) => ({ ...c, user_id: A_LARA })),
     scheduled_transactions_effective: [],
   });
 
@@ -1333,9 +1333,9 @@ test("uma nota que CITA `mybank:` no meio da frase nao e o elo", () => {
 
 test("o recorte de data da funcao pura aceita `de: null` e nunca passa do teto", () => {
   const parcelas = [
-    { ...DIVIDA_DA_LAIS, id: "fev", due_date: "2026-02-10" },
-    { ...DIVIDA_DA_LAIS, id: "mar", due_date: "2026-03-10" },
-    { ...DIVIDA_DA_LAIS, id: "abr", due_date: "2026-04-10" },
+    { ...DIVIDA_DA_LARA, id: "fev", due_date: "2026-02-10" },
+    { ...DIVIDA_DA_LARA, id: "mar", due_date: "2026-03-10" },
+    { ...DIVIDA_DA_LARA, id: "abr", due_date: "2026-04-10" },
   ];
 
   assert.deepEqual(
@@ -1368,9 +1368,9 @@ test("a linha da agenda carrega os DOIS status: o de dinheiro e o da tela", () =
   // que ja estava escrito, e o sintoma na tela seria o botao "Avisar que
   // paguei" oferecido a quem ja avisou -- o segundo PATCH responde 200 sem
   // mudar nada, entao o botao parece funcionar e nao faz diferenca nenhuma.
-  const [pendente] = LEITURAS.parcelasDevidasNaAgenda([DIVIDA_DA_LAIS], HOJE);
+  const [pendente] = LEITURAS.parcelasDevidasNaAgenda([DIVIDA_DA_LARA], HOJE);
   const [avisada] = LEITURAS.parcelasDevidasNaAgenda(
-    [{ ...DIVIDA_DA_LAIS, status: "reported", reported_at: "2026-03-06" }],
+    [{ ...DIVIDA_DA_LARA, status: "reported", reported_at: "2026-03-06" }],
     HOJE
   );
 
@@ -1392,10 +1392,10 @@ test("leitura da agenda: a parcela VENCIDA sai `overdue` no `effective_status`, 
   // `effective_status: "pending"` fixo passaria a suite inteira e a parcela
   // atrasada do MyBank perderia o destaque so naquela tela.
   const [vencida] = LEITURAS.parcelasDevidasNaAgenda(
-    [{ ...DIVIDA_DA_LAIS, due_date: "2026-03-01" }],
+    [{ ...DIVIDA_DA_LARA, due_date: "2026-03-01" }],
     HOJE
   );
-  const [aVencer] = LEITURAS.parcelasDevidasNaAgenda([DIVIDA_DA_LAIS], HOJE);
+  const [aVencer] = LEITURAS.parcelasDevidasNaAgenda([DIVIDA_DA_LARA], HOJE);
 
   assert.equal(vencida.effective_status, "overdue");
   assert.equal(vencida.my_effective_status, "overdue");

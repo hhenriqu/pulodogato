@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // MOVER A FATURA PARA O PROXIMO VENCIMENTO, E PARCELAR A FATURA
 // ---------------------------------------------------------------------------
-// O pedido (Helio, 06/11/2026), na comparacao com o Minhas Financas.
+// O pedido (Igor, 06/11/2026), na comparacao com o Minhas Financas.
 //
 // As parcelas NAO usam `installment_number`/`installment_total`: essas colunas
 // sao da serie de compra parcelada (`installment_parent_id`), e uma parcela de

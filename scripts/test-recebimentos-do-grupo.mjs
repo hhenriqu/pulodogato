@@ -1,9 +1,9 @@
 // =====================================================
 // PULODOGATO - quem me paga a conta "A receber do grupo" (07/11/2026)
 // =====================================================
-// O caso de producao: o fechamento de 01/11 do grupo Casa deixou a Lais com
-// "A receber do grupo" de R$ 71,68, a Leticia devendo R$ 123,59 e o Helio a
-// receber R$ 51,91. A aba Receitas da Lais nao dizia de quem vinha o Pix nem
+// O caso de producao: o fechamento de 01/11 do grupo Casa deixou a Lara com
+// "A receber do grupo" de R$ 71,68, a Luciana devendo R$ 123,59 e o Igor a
+// receber R$ 51,91. A aba Receitas da Lara nao dizia de quem vinha o Pix nem
 // tinha onde confirmar que ele chegou. `recebimentosDoMembro` e o espelho de
 // `transferenciasDoMembro`: os pares do acerto em que EU recebo.
 // =====================================================
@@ -17,9 +17,9 @@ const { paresDoAcerto } = await import(
   "../.tmp-recebimentos-do-grupo/acerto-do-fechamento.js"
 );
 
-const LAIS = "241dda5c-22c6-44f6-91e8-69d5e1fea3a2";
-const LETICIA = "6582dc50-455b-46d4-ae62-eedf85cbd83e";
-const HELIO = "2a1107d1-81fe-45d3-bd16-ed5dad884285";
+const LARA = "22222222-2222-4222-8222-222222222222";
+const LUCIANA = "33333333-3333-4333-8333-333333333333";
+const IGOR = "11111111-1111-4111-8111-111111111111";
 
 // As contas do fechamento em aberto, como `contas_em_aberto_do_grupo` devolve.
 const conta = (user_id, tipo, valor) => ({
@@ -32,42 +32,42 @@ const conta = (user_id, tipo, valor) => ({
   aberto: valor,
 });
 const CONTAS = [
-  conta(LAIS, "income", 71.68),
-  conta(HELIO, "income", 51.91),
-  conta(LETICIA, "expense", 123.59),
+  conta(LARA, "income", 71.68),
+  conta(IGOR, "income", 51.91),
+  conta(LUCIANA, "expense", 123.59),
 ];
 
 const NOMES = new Map([
-  [LETICIA, "Leticia"],
-  [HELIO, "Helio"],
+  [LUCIANA, "Luciana"],
+  [IGOR, "Igor"],
 ]);
 
-test("a Lais recebe R$ 71,68 da Leticia -- e so isso", () => {
+test("a Lara recebe R$ 71,68 da Luciana -- e so isso", () => {
   const pares = paresDoAcerto(CONTAS);
-  const daLais = recebimentosDoMembro(pares, LAIS, NOMES);
-  assert.deepEqual(daLais, [
-    { de_user_id: LETICIA, para_user_id: LAIS, nome: "Leticia", valor: 71.68 },
+  const daLara = recebimentosDoMembro(pares, LARA, NOMES);
+  assert.deepEqual(daLara, [
+    { de_user_id: LUCIANA, para_user_id: LARA, nome: "Luciana", valor: 71.68 },
   ]);
-  assert.equal(textoDoRecebimento(daLais[0]), "Leticia te paga R$ 71,68");
+  assert.equal(textoDoRecebimento(daLara[0]), "Luciana te paga R$ 71,68");
 });
 
 test("quem deve nao tem recebimento, e quem recebe nao tem transferencia", () => {
   const pares = paresDoAcerto(CONTAS);
-  assert.deepEqual(recebimentosDoMembro(pares, LETICIA, NOMES), []);
-  assert.deepEqual(transferenciasDoMembro(pares, LAIS, NOMES), []);
+  assert.deepEqual(recebimentosDoMembro(pares, LUCIANA, NOMES), []);
+  assert.deepEqual(transferenciasDoMembro(pares, LARA, NOMES), []);
 });
 
 test("os recebimentos somam a conta a receber de cada credor", () => {
   const pares = paresDoAcerto(CONTAS);
   const soma = (id) =>
     recebimentosDoMembro(pares, id, NOMES).reduce((s, r) => s + Math.round(r.valor * 100), 0) / 100;
-  assert.equal(soma(LAIS), 71.68);
-  assert.equal(soma(HELIO), 51.91);
+  assert.equal(soma(LARA), 71.68);
+  assert.equal(soma(IGOR), 51.91);
 });
 
 test("sem nome legivel, a frase nao fica sem sujeito", () => {
   const pares = paresDoAcerto(CONTAS);
-  const [r] = recebimentosDoMembro(pares, LAIS, new Map());
+  const [r] = recebimentosDoMembro(pares, LARA, new Map());
   assert.equal(r.nome, null);
   assert.match(textoDoRecebimento(r), /^Outro membro do grupo te paga/);
 });

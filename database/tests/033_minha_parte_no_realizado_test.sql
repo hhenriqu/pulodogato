@@ -17,10 +17,10 @@
 -- que a rota le:
 --
 --   Ana (PAGOU os 400)        0,00
---   Bia (deve 200 do rateio)  0,00
+--   Bel (deve 200 do rateio)  0,00
 --
 -- E o conserto errado -- tirar o filtro `group_id IS NULL` da rota -- produz
--- 400,00 para a Ana e continua 0,00 para a Bia. Os dois numeros errados estao
+-- 400,00 para a Ana e continua 0,00 para a Bel. Os dois numeros errados estao
 -- NEGADOS explicitamente aqui (SECAO 1), porque os dois sao plausiveis e
 -- silenciosos.
 --
@@ -36,7 +36,7 @@
 --     cheio para o pagador e zero para o outro tambem somaria 400, e e por isso
 --     que a soma vem ACOMPANHADA das duas pernas.
 --   * SECAO 2 tem CONTROLE POSITIVO da RLS: reproduz a leitura SEM filtro de
---     `user_id` e exige 400 -- a parte da Bia caindo na conta da Ana. Sem esse
+--     `user_id` e exige 400 -- a parte da Bel caindo na conta da Ana. Sem esse
 --     controle, o teste nao provaria que o filtro da rota e load-bearing, e o
 --     dia em que alguem o remover passaria verde. (Mesma familia do vazamento
 --     que a HMO-177 achou no previsto: as policies de grupo tem `OR`, e consulta
@@ -106,7 +106,7 @@ END $$;
 -- =====================================================
 -- Fixture: a Viagem de duas, mais uma pessoa de fora
 -- =====================================================
--- Ana cria o grupo (e entra como admin pelo trigger add_group_creator). Bia
+-- Ana cria o grupo (e entra como admin pelo trigger add_group_creator). Bel
 -- entra como membro comum. Cora NAO entra em grupo nenhum: e o controle
 -- negativo, e o unico jeito de saber se as views respeitam a RLS ou se estao
 -- rodando como o dono.
@@ -116,12 +116,12 @@ END $$;
 -- 200 (a parte) nem com 0.
 INSERT INTO auth.users (id, email) VALUES
   ('a2000000-0000-0000-0000-0000000000a1', 'ana-202@teste.local'),
-  ('a2000000-0000-0000-0000-0000000000b1', 'bia-202@teste.local'),
+  ('a2000000-0000-0000-0000-0000000000b1', 'bel-202@teste.local'),
   ('a2000000-0000-0000-0000-0000000000c1', 'cora-202@teste.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
   ('a2000000-0000-0000-0000-0000000000a1', 'Ana 202',  FALSE),
-  ('a2000000-0000-0000-0000-0000000000b1', 'Bia 202',  FALSE),
+  ('a2000000-0000-0000-0000-0000000000b1', 'Bel 202',  FALSE),
   ('a2000000-0000-0000-0000-0000000000c1', 'Cora 202', FALSE);
 
 INSERT INTO public.expense_groups (id, name, created_by) VALUES
@@ -132,7 +132,7 @@ INSERT INTO public.group_members (group_id, user_id, role, status) VALUES
 
 INSERT INTO public.financial_accounts (id, user_id, name, account_type, current_balance) VALUES
   ('f2000000-0000-0000-0000-0000000000a1', 'a2000000-0000-0000-0000-0000000000a1', 'Conta Ana', 'checking', 5000),
-  ('f2000000-0000-0000-0000-0000000000b1', 'a2000000-0000-0000-0000-0000000000b1', 'Conta Bia', 'checking', 5000);
+  ('f2000000-0000-0000-0000-0000000000b1', 'a2000000-0000-0000-0000-0000000000b1', 'Conta Bel', 'checking', 5000);
 
 -- O hotel: R$ 400 pago pela ANA, no grupo. `amount` NEGATIVO, como o app grava.
 -- O trigger do 001/024 cria a linha de group_transactions e as DUAS partes de
@@ -173,7 +173,7 @@ SELECT pg_temp.expect_num('quem PAGOU ve a parte dele no realizado pessoal',
     WHERE user_id = 'a2000000-0000-0000-0000-0000000000a1'), 200.00);
 
 -- O conserto errado: tirar o filtro `group_id IS NULL` da rota. A Ana veria o
--- hotel INTEIRO, incluindo os R$ 200 que a Bia devolve, e o mes dela fecharia
+-- hotel INTEIRO, incluindo os R$ 200 que a Bel devolve, e o mes dela fecharia
 -- no vermelho por dinheiro que nao e dela.
 SELECT pg_temp.refute_num('quem pagou NAO ve o valor cheio',
   (SELECT COALESCE(SUM(expense), 0) FROM public.personal_monthly_cash_flow
@@ -187,14 +187,14 @@ SELECT pg_temp.expect_num('quem NAO pagou ve a parte dele no realizado pessoal',
     WHERE user_id = 'a2000000-0000-0000-0000-0000000000b1'), 200.00);
 
 -- O defeito de antes da 033, do lado de quem nao pagou: a despesa e da Ana,
--- entao a Bia nao via nada -- nem com o filtro, nem sem ele.
+-- entao a Bel nao via nada -- nem com o filtro, nem sem ele.
 SELECT pg_temp.refute_num('quem nao pagou NAO ve zero',
   (SELECT COALESCE(SUM(expense), 0) FROM public.personal_monthly_cash_flow
     WHERE user_id = 'a2000000-0000-0000-0000-0000000000b1'),
   0, 'o buraco que a 033 conserta: quem deve a parte nao via despesa nenhuma');
 
 -- A soma entre os membros e a despesa inteira. Vem DEPOIS das duas pernas de
--- proposito: 400 para a Ana e 0 para a Bia tambem somaria 400.
+-- proposito: 400 para a Ana e 0 para a Bel tambem somaria 400.
 RESET ROLE;
 SET LOCAL request.jwt.claim.sub = '';
 
@@ -214,7 +214,7 @@ SELECT pg_temp.expect_num('o painel do grupo continua vendo o valor CHEIO',
 -- =====================================================
 
 -- CONTROLE POSITIVO. As policies de grupo tem `OR is_group_member(...)`: a Ana
--- consegue LER a parte da Bia. Entao a consulta sem `user_id` devolve 400 na
+-- consegue LER a parte da Bel. Entao a consulta sem `user_id` devolve 400 na
 -- conta pessoal da Ana, e e por isso que o filtro na rota e load-bearing. Esta
 -- assercao fica vermelha no dia em que alguem decidir que o filtro e redundante.
 SET LOCAL ROLE authenticated;
@@ -286,7 +286,7 @@ SELECT pg_temp.expect('a fixture inteira esta em pending (e e assim que o app gr
     WHERE gt.transaction_id = '72000000-0000-0000-0000-0000000000a1'
       AND es.status = 'pending'), 2);
 
--- Agora a Bia RECUSA a parte dela. O gasto tem que sair do painel dela.
+-- Agora a Bel RECUSA a parte dela. O gasto tem que sair do painel dela.
 UPDATE public.group_expense_splits es
    SET status = 'rejected'
  WHERE es.id = (
@@ -385,7 +385,7 @@ SELECT pg_temp.expect_num('parte pendurada em RECEITA nao vira despesa no realiz
   (SELECT COALESCE(SUM(expense), 0) FROM public.personal_monthly_cash_flow
     WHERE user_id = 'a2000000-0000-0000-0000-0000000000b1'), 200.00);
 
-SELECT pg_temp.refute_num('a despesa da Bia nao ganhou os 45 do reembolso',
+SELECT pg_temp.refute_num('a despesa da Bel nao ganhou os 45 do reembolso',
   (SELECT COALESCE(SUM(expense), 0) FROM public.personal_monthly_cash_flow
     WHERE user_id = 'a2000000-0000-0000-0000-0000000000b1'),
   245.00, 'a parte da RECEITA contada como despesa (filtro transaction_type ausente)');
@@ -422,7 +422,7 @@ SELECT pg_temp.expect_num('a parte em real continua 200,00 BRL, sem o dolar dent
   (SELECT COALESCE(SUM(expense), 0) FROM public.personal_monthly_cash_flow
     WHERE user_id = 'a2000000-0000-0000-0000-0000000000b1' AND currency = 'BRL'), 200.00);
 
-SELECT pg_temp.expect('o mes da Bia tem DUAS linhas, uma por moeda',
+SELECT pg_temp.expect('o mes da Bel tem DUAS linhas, uma por moeda',
   (SELECT count(*) FROM public.personal_monthly_cash_flow
     WHERE user_id = 'a2000000-0000-0000-0000-0000000000b1'
       AND month = DATE '2026-09-01'), 2);
@@ -449,7 +449,7 @@ SELECT '72000000-0000-0000-0000-0000000000f1',
        'Gasolina de julho', -100.00, DATE '2026-07-05', 'expense'
   FROM public.transaction_categories c WHERE c.is_expense LIMIT 1;
 
--- E, no MESMO mes, uma despesa so da Bia -- nada de grupo. Ela existe para a
+-- E, no MESMO mes, uma despesa so da Bel -- nada de grupo. Ela existe para a
 -- SECAO 6b poder provar que a 033 SOMOU os dois lados em vez de trocar um pelo
 -- outro.
 INSERT INTO public.financial_transactions
@@ -459,7 +459,7 @@ SELECT '72000000-0000-0000-0000-00000000000b',
        'a2000000-0000-0000-0000-0000000000b1',
        'f2000000-0000-0000-0000-0000000000b1',
        c.service_id, c.id,
-       'Mercado da Bia (so dela)', -70.00, DATE '2026-07-20', 'expense'
+       'Mercado da Bel (so dela)', -70.00, DATE '2026-07-20', 'expense'
   FROM public.transaction_categories c WHERE c.is_expense LIMIT 1;
 
 SELECT pg_temp.expect_num('a parte de julho cai em JULHO',
@@ -500,7 +500,7 @@ SELECT pg_temp.expect_num('setembro continua exatamente 200,00 em BRL',
 -- =====================================================
 -- SECAO 6b: a 033 SOMA os dois lados, nao troca um pelo outro
 -- =====================================================
--- Julho tem as duas coisas na conta da Bia: a parte de R$ 50 da gasolina do
+-- Julho tem as duas coisas na conta da Bel: a parte de R$ 50 da gasolina do
 -- grupo e o mercado de R$ 70 que e so dela. O realizado pessoal e 120.
 --
 -- As duas negacoes sao os dois jeitos de errar, e os dois produzem um numero
@@ -626,7 +626,7 @@ SELECT pg_temp.expect_num('a view de linha fecha com o rollup mensal (modo inter
 -- SECAO 8: a contagem, que e o que faz a MEDIA existir
 -- =====================================================
 -- A rota divide o total pelos meses COM movimento. Com `transaction_count = 0`,
--- a Bia -- que nao pagou nada -- veria `total_expense = 200` e
+-- a Bel -- que nao pagou nada -- veria `total_expense = 200` e
 -- `average_expense = 0` no mesmo bloco, e `months_with_activity = 0` apagaria o
 -- mes dela da media. Dois numeros plausiveis que se contradizem na mesma tela.
 SELECT pg_temp.expect('quem nao pagou tem mes COM movimento (senao a media sai zero)',

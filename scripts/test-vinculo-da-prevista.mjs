@@ -28,13 +28,13 @@ const {
   problemaDoVinculo,
 } = await import("../.tmp-vinculo-da-prevista/vinculo-da-prevista.js");
 
-const HELIO = "2a1107d1-81fe-45d3-bd16-ed5dad884285";
-const LAIS = "241dda5c-22c6-44f6-91e8-69d5e1fea3a2";
+const IGOR = "11111111-1111-4111-8111-111111111111";
+const LARA = "22222222-2222-4222-8222-222222222222";
 const MORADIA = "cat-moradia";
 
 const aluguelPrevisto = {
   id: "7b2f5b47",
-  user_id: HELIO,
+  user_id: IGOR,
   status: "pending",
   amount: "2000.00",
   due_date: "2026-10-10",
@@ -46,7 +46,7 @@ const aluguelPrevisto = {
 
 const aluguelLancado = {
   id: "c1697eb6",
-  user_id: HELIO,
+  user_id: IGOR,
   amount: "-2000.00",
   transaction_date: "2026-10-09",
   transaction_type: "expense",
@@ -162,7 +162,7 @@ test("lancamento de OUTRO membro do grupo e recusado", () => {
   assert.equal(
     problemaDoVinculo({
       prevista: aluguelPrevisto,
-      lancamento: { ...aluguelLancado, user_id: LAIS },
+      lancamento: { ...aluguelLancado, user_id: LARA },
       ...semVinculo,
     }),
     "lancamento_de_outro"
@@ -282,7 +282,7 @@ test("todo problema tem mensagem", () => {
 
 test("nada que a sugestao reconhece e recusado pelo vinculo", () => {
   const variacoes = [];
-  for (const user_id of [HELIO, LAIS]) {
+  for (const user_id of [IGOR, LARA]) {
     for (const transaction_type of ["expense", "income", "transfer", null]) {
       for (const transaction_date of ["2026-10-01", "2026-10-09", "2026-10-17", "2026-11-30"]) {
         for (const amount of ["-2000.00", "2000.00", "-2010.00", "-2500.00"]) {

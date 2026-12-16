@@ -277,13 +277,13 @@ export function avisoDaExclusaoDaLinhaDaFatura(
 // "Contas do cartao tambem podem ser editadas, excluidas e DESCONSIDERADAS DO
 // SALDO." Editar e excluir sairam na Fase 1; este bloco e o terceiro verbo.
 //
-// A ESCOLHA DE SEMANTICA FOI DO HELIO -- A **OPCAO A**, no cartao de decisao da
+// A ESCOLHA DE SEMANTICA FOI DO IGOR -- A **OPCAO A**, no cartao de decisao da
 // HMO-455 (interaction `1a40529a`, 2026-10-21): a linha sai dos RELATORIOS e
 // **o total da fatura continua inteiro**.
 //
 // POR QUE A FATURA NAO MUDA, e por que isso nao e esquecimento
 // -----------------------------------------------------------
-//   * a fatura do app continua batendo com a do banco -- e isso que o Helio
+//   * a fatura do app continua batendo com a do banco -- e isso que o Igor
 //     confere, com o papel ao lado da tela. Uma fatura que "desconta" uma
 //     compra marcada passaria a discordar do extrato do cartao por um valor que
 //     nao esta escrito em lugar nenhum;

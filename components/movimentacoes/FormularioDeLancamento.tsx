@@ -919,7 +919,7 @@ export function FormularioDeLancamento({ tipo }: { tipo: TipoLancamento }) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       // A parte de cada conexao vai junto (075): sem ela a despesa fixa
-      // dividida com a Lais virava uma conta so de quem lancou.
+      // dividida com a Lara virava uma conta so de quem lancou.
       body: JSON.stringify({
         ...regraDeRecorrencia(tipo, valores),
         // Receita nao se divide: o estado do formulario e um objeto so, e uma

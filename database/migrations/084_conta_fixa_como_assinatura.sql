@@ -1,7 +1,7 @@
 -- ===========================================================================
 -- 084 -- MARCAR UMA CONTA FIXA COMO ASSINATURA
 -- ===========================================================================
--- O pedido (Helio, 07/11/2026): "Nas contas fixas do cartao podemos criar um
+-- O pedido (Igor, 07/11/2026): "Nas contas fixas do cartao podemos criar um
 -- check ou toggle para identificar uma conta fixa como assinatura e
 -- posteriormente ela estar listada nas assinaturas pro usuario ter um controle
 -- de quanto gasta com assinaturas."

@@ -17,11 +17,11 @@
 -- tem `invited_user_id = auth.uid()`, e `group_members_insert` tem
 -- `has_pending_invitation(group_id)`.
 --
--- Medido em producao (projeto odxqjvtxsioksguuevqm, 2026-09-30):
+-- Medido em producao (projeto <ref-de-producao>, 2026-09-30):
 --
 --     pg_stat_all_tables.n_tup_ins  group_invitations = 5
---     get_user_by_email('leticia.macoliver@gmail.com')
---       -> 6582dc50-455b-46d4-ae62-eedf85cbd83e   (conta existe e esta confirmada)
+--     get_user_by_email('luciana.macoliver@gmail.com')
+--       -> 33333333-3333-4333-8333-333333333333   (conta existe e esta confirmada)
 --
 -- Ou seja: os convites foram gravados, e a pessoa convidada existe. Nao faltava
 -- envio. O convite estava lá, endereçado a ela, e o app nao mostrava.
@@ -120,7 +120,7 @@ AS $$
   -- LEFT JOIN por defesa, nao por necessidade: `group_invitations.invited_by` e
   -- NOT NULL com FK para `profiles(id)`, entao hoje a linha sempre existe (e se
   -- o perfil for apagado, o ON DELETE CASCADE leva o convite junto). O que E
-  -- alcancavel, e o caso da propria HMO-196, e `full_name` NULO: a Leticia em
+  -- alcancavel, e o caso da propria HMO-196, e `full_name` NULO: a Luciana em
   -- producao tem conta confirmada e `full_name = null`. Por isso nao ha filtro
   -- `p.full_name IS NOT NULL` aqui -- um convite nao pode desaparecer porque
   -- quem convidou nunca preencheu o nome. Quem trata o nulo e a tela.

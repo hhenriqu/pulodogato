@@ -1,7 +1,7 @@
 /**
  * Acerto de contas do grupo: de N saldos para o menor numero de transferencias.
  *
- * "Ana pagou o hotel, Helio pagou a gasolina, Bia nao pagou nada" vira, no fim
+ * "Ana pagou o hotel, Igor pagou a gasolina, Bel nao pagou nada" vira, no fim
  * da viagem, uma lista de quem paga quanto para quem. O objetivo nao e so
  * fechar a conta -- e fechar com POUCAS transferencias. Par a par, tres pessoas
  * ja geram ate seis pagamentos; simplificado, no maximo dois.

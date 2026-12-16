@@ -27,8 +27,8 @@ export type ConvitePendente = {
  * pessoa digitou.
  *
  * A caixa e preservada de proposito -- `invite_target` e o que o admin ve na
- * lista de convites do grupo, e "Leticia@Gmail.com" devolvido como
- * "leticia@gmail.com" parece que o sistema corrigiu o que ele escreveu. Quem
+ * lista de convites do grupo, e "Luciana@Gmail.com" devolvido como
+ * "luciana@gmail.com" parece que o sistema corrigiu o que ele escreveu. Quem
  * ignora a caixa e a COMPARACAO, nao o armazenamento.
  */
 export function alvoParaGravar(valor: unknown): string {

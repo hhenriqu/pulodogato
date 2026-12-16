@@ -19,10 +19,10 @@ import {
 
 const base = {
   outra_pessoa_id: "h",
-  outra_pessoa: "Helio",
+  outra_pessoa: "Igor",
   valor: 607.95,
   data: "2026-11-03",
-  descricao: "Pagamento para Lais",
+  descricao: "Pagamento para Lara",
   lancamento_do_pagador: null,
   lancamento_do_recebedor: null,
   created_at: "2026-11-04T00:00:00Z",
@@ -40,10 +40,10 @@ test("so o recebido e ainda a lancar pede acao de quem chama", () => {
 
 test("a receita de quem recebe diz de quem veio", () => {
   assert.equal(
-    descricaoDoRecebimento("Helio", "Pagamento para Lais"),
-    "Recebido de Helio · Pagamento para Lais"
+    descricaoDoRecebimento("Igor", "Pagamento para Lara"),
+    "Recebido de Igor · Pagamento para Lara"
   );
-  assert.equal(descricaoDoRecebimento("Helio", "  "), "Recebido de Helio");
+  assert.equal(descricaoDoRecebimento("Igor", "  "), "Recebido de Igor");
   assert.equal(descricaoDoRecebimento("", null), "Recebido de outra pessoa");
 });
 
@@ -53,16 +53,16 @@ test("a chave em notes aponta o pagamento", () => {
 
 test("quem pagou ve em que pe esta", () => {
   assert.equal(
-    rotuloParaQuemPagou({ ...base, id: "1", papel: "paguei", outra_pessoa: "Lais", situacao: "a_lancar" }),
-    "Aguardando Lais confirmar"
+    rotuloParaQuemPagou({ ...base, id: "1", papel: "paguei", outra_pessoa: "Lara", situacao: "a_lancar" }),
+    "Aguardando Lara confirmar"
   );
   assert.equal(
-    rotuloParaQuemPagou({ ...base, id: "1", papel: "paguei", outra_pessoa: "Lais", situacao: "lancado" }),
-    "Lais confirmou"
+    rotuloParaQuemPagou({ ...base, id: "1", papel: "paguei", outra_pessoa: "Lara", situacao: "lancado" }),
+    "Lara confirmou"
   );
   assert.equal(
-    rotuloParaQuemPagou({ ...base, id: "1", papel: "paguei", outra_pessoa: "Lais", situacao: "recusado" }),
-    "Lais disse que não recebeu"
+    rotuloParaQuemPagou({ ...base, id: "1", papel: "paguei", outra_pessoa: "Lara", situacao: "recusado" }),
+    "Lara disse que não recebeu"
   );
 });
 

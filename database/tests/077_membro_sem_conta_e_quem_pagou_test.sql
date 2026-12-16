@@ -3,9 +3,9 @@
 -- =====================================================
 -- Roda no db-verify depois da 077 e da segunda aplicacao dela.
 --
--- A historia: o Helio (admin) organiza um churrasco com a Lais (com conta) e
--- o Joao (sem conta). O Helio paga R$ 90 de carne na conta dele; o Joao pagou
--- R$ 60 de carvao e o Helio registra por ele.
+-- A historia: o Igor (admin) organiza um churrasco com a Lara (com conta) e
+-- o Joao (sem conta). O Igor paga R$ 90 de carne na conta dele; o Joao pagou
+-- R$ 60 de carvao e o Igor registra por ele.
 --
 -- O QUE CADA SECAO RESPONDE
 --   1. O membro sem conta: so o admin adiciona, precisa de nome, nao e admin.
@@ -59,8 +59,8 @@ RETURNS TEXT LANGUAGE sql AS $$
     FROM (
       SELECT COALESCE(b.display_name,
                CASE b.user_id
-                 WHEN 'a0770000-0000-0000-0000-0000000000a1' THEN 'Helio'
-                 WHEN 'a0770000-0000-0000-0000-0000000000b1' THEN 'Lais'
+                 WHEN 'a0770000-0000-0000-0000-0000000000a1' THEN 'Igor'
+                 WHEN 'a0770000-0000-0000-0000-0000000000b1' THEN 'Lara'
                END) AS nome,
              b.net_balance
         FROM public.group_member_balances b
@@ -71,20 +71,20 @@ $$;
 -- =====================================================
 -- Fixture
 -- =====================================================
---   Helio a1 (cria o grupo, vira admin pelo trigger), Lais b1
---   conta corrente do Helio c1; grupo Churrasco d1 (sem fechamento)
+--   Igor a1 (cria o grupo, vira admin pelo trigger), Lara b1
+--   conta corrente do Igor c1; grupo Churrasco d1 (sem fechamento)
 --   Moradia  b61d7949-2abc-430d-9bd0-02a146c1d9d8  (despesa, do seed)
 --   servico  8730cd96-d656-4c48-863e-673e1016a832  (personal_finance)
 INSERT INTO auth.users (id, email) VALUES
-  ('a0770000-0000-0000-0000-0000000000a1', 'helio@churrasco.local'),
-  ('a0770000-0000-0000-0000-0000000000b1', 'lais@churrasco.local');
+  ('a0770000-0000-0000-0000-0000000000a1', 'igor@churrasco.local'),
+  ('a0770000-0000-0000-0000-0000000000b1', 'lara@churrasco.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
-  ('a0770000-0000-0000-0000-0000000000a1', 'Helio', FALSE),
-  ('a0770000-0000-0000-0000-0000000000b1', 'Lais', FALSE);
+  ('a0770000-0000-0000-0000-0000000000a1', 'Igor', FALSE),
+  ('a0770000-0000-0000-0000-0000000000b1', 'Lara', FALSE);
 
 INSERT INTO public.financial_accounts (id, user_id, name, account_type) VALUES
-  ('a0770000-0000-0000-0000-0000000000c1', 'a0770000-0000-0000-0000-0000000000a1', 'Corrente do Helio', 'checking');
+  ('a0770000-0000-0000-0000-0000000000c1', 'a0770000-0000-0000-0000-0000000000a1', 'Corrente do Igor', 'checking');
 
 INSERT INTO public.expense_groups (id, name, created_by, group_code) VALUES
   ('a0770000-0000-0000-0000-0000000000d1', 'Churrasco', 'a0770000-0000-0000-0000-0000000000a1', 'CHUR77');
@@ -122,7 +122,7 @@ SELECT pg_temp.expect_erro_com('quem nao e admin nao adiciona membro sem conta',
   $$INSERT INTO public.group_members (group_id, user_id, display_name, role, status)
     VALUES ('a0770000-0000-0000-0000-0000000000d1', NULL, 'Pedro', 'member', 'active')$$,
   'row-level security');
-SELECT pg_temp.expect_text('a Lais ve o Joao na lista do grupo',
+SELECT pg_temp.expect_text('a Lara ve o Joao na lista do grupo',
   (SELECT count(*)::text FROM public.group_members
     WHERE group_id = 'a0770000-0000-0000-0000-0000000000d1' AND user_id IS NULL), '1');
 RESET ROLE;
@@ -156,7 +156,7 @@ SELECT pg_temp.expect_text('a parte do Joao e dele, pelo member_id',
 -- =====================================================
 -- SECAO 3: a despesa paga por outro
 -- =====================================================
-SELECT pg_temp.expect_text('o Helio registra o carvao que o Joao pagou',
+SELECT pg_temp.expect_text('o Igor registra o carvao que o Joao pagou',
   (SELECT (public.lancar_despesa_paga_por_membro(
       'a0770000-0000-0000-0000-0000000000d1',
       'a0770000-0000-0000-0000-0000000000e1',
@@ -174,7 +174,7 @@ SELECT pg_temp.expect_text('o carvao nao virou lancamento de ninguem',
   (SELECT count(*)::text FROM public.financial_transactions
     WHERE description = 'Carvao'), '0');
 
-SELECT pg_temp.expect_text('a conta do Helio so tem a carne',
+SELECT pg_temp.expect_text('a conta do Igor so tem a carne',
   (SELECT current_balance::text FROM public.financial_accounts
     WHERE id = 'a0770000-0000-0000-0000-0000000000c1'), '-90.00');
 
@@ -228,12 +228,12 @@ RESET ROLE;
 -- =====================================================
 -- SECAO 4: o saldo do grupo pelo membro
 -- =====================================================
--- Helio pagou 90, deve 50 -> +40. Lais deve 50 -> -50. Joao pagou 60, deve 50 -> +10.
+-- Igor pagou 90, deve 50 -> +40. Lara deve 50 -> -50. Joao pagou 60, deve 50 -> +10.
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0770000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect_text('o saldo de cada um, visto pela Lais',
+SELECT pg_temp.expect_text('o saldo de cada um, visto pela Lara',
   pg_temp.saldos('a0770000-0000-0000-0000-0000000000d1'),
-  'Helio:40.00 Joao:10.00 Lais:-50.00');
+  'Igor:40.00 Joao:10.00 Lara:-50.00');
 SELECT pg_temp.expect_text('o saldo do grupo fecha em zero',
   (SELECT SUM(net_balance)::text FROM public.group_member_balances
     WHERE group_id = 'a0770000-0000-0000-0000-0000000000d1'), '0.00');
@@ -257,20 +257,20 @@ SELECT pg_temp.expect_text('controle negativo: casando por user_id o Joao some d
 -- =====================================================
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0770000-0000-0000-0000-0000000000b1';
--- A Lais paga R$ 10 ao Joao (ela tem conta, entao ela registra).
+-- A Lara paga R$ 10 ao Joao (ela tem conta, entao ela registra).
 INSERT INTO public.group_settlements
   (group_id, from_user_id, to_member_id, amount, created_by)
 VALUES ('a0770000-0000-0000-0000-0000000000d1', 'a0770000-0000-0000-0000-0000000000b1',
         'a0770000-0000-0000-0000-0000000000e1', 10, 'a0770000-0000-0000-0000-0000000000b1');
-SELECT pg_temp.expect_text('o trigger completa a linha da Lais e deixa o Joao sem user_id',
+SELECT pg_temp.expect_text('o trigger completa a linha da Lara e deixa o Joao sem user_id',
   (SELECT (from_member_id IS NOT NULL)::text || '/' || COALESCE(to_user_id::text, 'nulo')
      FROM public.group_settlements
     WHERE group_id = 'a0770000-0000-0000-0000-0000000000d1'), 'true/nulo');
-SELECT pg_temp.expect_text('o acerto zera o Joao e abate a Lais',
+SELECT pg_temp.expect_text('o acerto zera o Joao e abate a Lara',
   pg_temp.saldos('a0770000-0000-0000-0000-0000000000d1'),
-  'Helio:40.00 Joao:0.00 Lais:-40.00');
+  'Igor:40.00 Joao:0.00 Lara:-40.00');
 
-SELECT pg_temp.expect_erro_com('a Lais nao registra acerto entre o Helio e o Joao',
+SELECT pg_temp.expect_erro_com('a Lara nao registra acerto entre o Igor e o Joao',
   $$INSERT INTO public.group_settlements (group_id, from_member_id, to_user_id, amount, created_by)
     VALUES ('a0770000-0000-0000-0000-0000000000d1', 'a0770000-0000-0000-0000-0000000000e1',
             'a0770000-0000-0000-0000-0000000000a1', 5, 'a0770000-0000-0000-0000-0000000000b1')$$,

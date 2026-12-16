@@ -25,7 +25,7 @@
 // O segundo: a issue nomeia TRES campos na linha de "A receber" (valor, `n de
 // m`, quem deve pagar) e os tres existem no corpo que a rota devolve. Uma linha
 // que imprime dois deles fica com APARENCIA PERFEITA -- e um emprestimo para a
-// Lais e um auto-emprestimo ficam indistinguiveis na mesma lista. E por isso
+// Lara e um auto-emprestimo ficam indistinguiveis na mesma lista. E por isso
 // que a assercao e sobre a ancora `data-quem-deve`, e nao sobre o texto da
 // linha: "Você mesmo" e o nome da conexao aparecem em outros lugares da tela.
 //

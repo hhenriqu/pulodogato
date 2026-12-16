@@ -287,7 +287,7 @@ export function rotuloDeMudarOsTotais(linha: LinhaAcionavel): string {
  * E A LINHA FICA NA LISTA DE PROPOSITO -- secao 6c do plano, decidida contra o
  * pedido original ("ela nao precisaria nem aparecer"): esconder a linha deixa o
  * dinheiro sem lugar NENHUM no app e o total sem explicacao. Lista limpa, se o
- * Helio quiser depois, e FILTRO da tela -- nao exclusao.
+ * Igor quiser depois, e FILTRO da tela -- nao exclusao.
  *
  * `null` e nao `""` quando a linha soma: quem desenha nao pode renderizar um
  * `<span>` vazio, que muda o `gap` da linha sem mostrar nada.

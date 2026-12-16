@@ -1154,7 +1154,7 @@ test("o valor da previsao nao e impresso sem leitura boa", () => {
 // ---------------------------------------------------------------------------
 // EDITAR E EXCLUIR A CONTA PREVISTA DO CARTAO (HMO-460)
 // ---------------------------------------------------------------------------
-// Fase F3 da HMO-455. Helio respondeu "sim" a segunda pergunta do cartao de
+// Fase F3 da HMO-455. Igor respondeu "sim" a segunda pergunta do cartao de
 // decisao: "contas do cartao" INCLUI as contas previstas do cartao.
 //
 // E o buraco mais fechado dos dois. A linha do bloco acima -- a assinatura
@@ -1556,7 +1556,7 @@ test("o aviso da edicao nomeia a ocorrencia, e so a serie ganha a segunda frase"
 // ---------------------------------------------------------------------------
 // O terceiro verbo do pedido: "contas do cartao tambem podem ser editadas,
 // excluidas e DESCONSIDERADAS DO SALDO". A semantica e a **Opcao A** escolhida
-// pelo Helio: a linha sai dos RELATORIOS e o total da FATURA continua inteiro.
+// pelo Igor: a linha sai dos RELATORIOS e o total da FATURA continua inteiro.
 //
 // O QUE ESTA SECAO EXISTE PARA PEGAR, e nenhum dos tres da sintoma:
 //
@@ -1567,7 +1567,7 @@ test("o aviso da edicao nomeia a ocorrencia, e so a serie ganha a segunda frase"
 //      prometeria "Voltar a somar" algo que nunca saiu;
 //   2. o total da fatura MUDANDO. Se alguem "consertar" a view para filtrar a
 //      linha marcada, a fatura do app passa a discordar da do banco -- e e a do
-//      banco que o Helio confere. Por isso ha assercao sobre o total AQUI, e
+//      banco que o Igor confere. Por isso ha assercao sobre o total AQUI, e
 //      nao so sobre o selo;
 //   3. a frase ausente. Sem ela o fluxo inteiro se le como botao quebrado: o
 //      total nao muda e nada na tela diz por que.
@@ -1779,7 +1779,7 @@ test("A FRASE aparece quando ha linha marcada -- e o total da fatura NAO muda", 
 
   // O TOTAL IMPRESSO CONTINUA INTEIRO -- a Opcao A em pixel. Se alguem filtrar
   // a linha marcada na view, a fatura do app para de bater com a do banco, que
-  // e o numero que o Helio confere com o papel ao lado da tela.
+  // e o numero que o Igor confere com o papel ao lado da tela.
   assert.ok(
     t.includes("R$ 320,00"),
     `o total da fatura mudou por causa do flag: ${t.slice(0, 500)}`

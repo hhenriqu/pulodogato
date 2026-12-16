@@ -177,7 +177,7 @@ BEGIN
   END IF;
 
   -- A trava 2 inteira mora nesta tabela. Sem a 010 o MyBank nao tem como
-  -- distinguir "a Lais, com quem eu me conectei" de qualquer id de usuario.
+  -- distinguir "a Lara, com quem eu me conectei" de qualquer id de usuario.
   IF to_regclass('public.user_connections') IS NULL THEN
     problemas := problemas || E'\n  - public.user_connections nao existe (010); e a trava que amarra o MyBank as conexoes';
   ELSE

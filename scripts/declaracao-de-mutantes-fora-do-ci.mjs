@@ -39,7 +39,7 @@
  *   runner que (a) o importa e (b) e invocado por algum step -- entao "a
  *   biblioteca e exercitada" e falsificavel, e nao uma promessa.
  * - `nao-triado`: herdado da HMO-322 e ainda nao medido. NAO e uma decisao --
- *   e a divida que o teto obriga a baixar. O Helio decidiu em 2026-10-07 que
+ *   e a divida que o teto obriga a baixar. O Igor decidiu em 2026-10-07 que
  *   para estes o DEFAULT e APAGAR: um runner so sobrevive se alguem defender
  *   a afirmacao que ele mede. Ganhar step e a excecao que precisa justificar.
  *
@@ -178,13 +178,13 @@ export const FORA_DO_CI = {
   // Cinco guardavam leitura de painel e foram APAGADOS: cash-flow,
   // previsto-bloco, realizado-e-previsao, periodo-painel e cron-ledger. A
   // suite `test:*` de cada um continua no CI; o que se perdeu e a prova de que
-  // ela mede -- e o Helio decidiu em 2026-10-07 que esse preco so se paga onde
+  // ela mede -- e o Igor decidiu em 2026-10-07 que esse preco so se paga onde
   // errar move dinheiro. Nenhum deles grava linha nenhuma, e juntos custavam
   // 135 recompilacoes do programa inteiro (uma por mutante, sem o motor de
   // bloco da HMO-319). Ver o PR da HMO-331 para o veredito de cada um.
 
   // Os OITO do lote 2/4 (HMO-330, 2026-10-07) tambem sairam: quatro ganharam
-  // step no db-verify.yml e quatro foram apagados. O criterio foi o do Helio
+  // step no db-verify.yml e quatro foram apagados. O criterio foi o do Igor
   // ("apagar e o default; ganhar step e a excecao que justifica"), aplicado
   // sobre CUSTO MEDIDO por mutante e sobre o que o erro custa:
   //

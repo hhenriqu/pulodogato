@@ -1,12 +1,12 @@
 -- =====================================================
 -- Teste da conta fixa e da prevista divididas com uma conexao (075)
 -- =====================================================
--- O pedido do Helio (27/10/2026): a conta lancada entre conexoes aparece para
+-- O pedido do Igor (27/10/2026): a conta lancada entre conexoes aparece para
 -- quem recebe como receita prevista e para quem paga como despesa prevista,
 -- todo mes. Prova:
 --
---   1. a conta prevista dividida com a Lais gera "A receber de Lais" para o
---      Helio e "Pagamento a Helio" para a Lais, pela parte, no vencimento, cada
+--   1. a conta prevista dividida com a Lara gera "A receber de Lara" para o
+--      Igor e "Pagamento a Igor" para a Lara, pela parte, no vencimento, cada
 --      uma visivel so para o dono e com a outra pessoa em `contraparte_id`;
 --   2. so se divide com conexao aceita, e nunca consigo mesmo;
 --   3. mudar o valor, a data ou a parte refaz as contas; pular, cancelar,
@@ -112,27 +112,27 @@ END $$;
 -- =====================================================
 -- Fixture
 -- =====================================================
---   Helio a1, Lais b1 (conexao aceita), Leticia e1 (sem conexao com o Helio)
---   contas: Helio corrente c1; Lais corrente c2
+--   Igor a1, Lara b1 (conexao aceita), Luciana e1 (sem conexao com o Igor)
+--   contas: Igor corrente c1; Lara corrente c2
 --   grupo Casa d1, os dois membros
 --   servico  8730cd96-d656-4c48-863e-673e1016a832  (personal_finance)
 --   Moradia  b61d7949-2abc-430d-9bd0-02a146c1d9d8  (despesa, do seed)
 INSERT INTO auth.users (id, email) VALUES
-  ('a0750000-0000-0000-0000-0000000000a1', 'helio@conexao.local'),
-  ('a0750000-0000-0000-0000-0000000000b1', 'lais@conexao.local'),
-  ('a0750000-0000-0000-0000-0000000000e1', 'leticia@conexao.local');
+  ('a0750000-0000-0000-0000-0000000000a1', 'igor@conexao.local'),
+  ('a0750000-0000-0000-0000-0000000000b1', 'lara@conexao.local'),
+  ('a0750000-0000-0000-0000-0000000000e1', 'luciana@conexao.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
-  ('a0750000-0000-0000-0000-0000000000a1', 'Helio', FALSE),
-  ('a0750000-0000-0000-0000-0000000000b1', 'Lais', FALSE),
-  ('a0750000-0000-0000-0000-0000000000e1', 'Leticia', FALSE);
+  ('a0750000-0000-0000-0000-0000000000a1', 'Igor', FALSE),
+  ('a0750000-0000-0000-0000-0000000000b1', 'Lara', FALSE),
+  ('a0750000-0000-0000-0000-0000000000e1', 'Luciana', FALSE);
 
 INSERT INTO public.user_connections (requester_id, requested_id, status, responded_at) VALUES
   ('a0750000-0000-0000-0000-0000000000a1', 'a0750000-0000-0000-0000-0000000000b1', 'accepted', now());
 
 INSERT INTO public.financial_accounts (id, user_id, name, account_type) VALUES
-  ('a0750000-0000-0000-0000-0000000000c1', 'a0750000-0000-0000-0000-0000000000a1', 'Corrente do Helio', 'checking'),
-  ('a0750000-0000-0000-0000-0000000000c2', 'a0750000-0000-0000-0000-0000000000b1', 'Corrente da Lais', 'checking');
+  ('a0750000-0000-0000-0000-0000000000c1', 'a0750000-0000-0000-0000-0000000000a1', 'Corrente do Igor', 'checking'),
+  ('a0750000-0000-0000-0000-0000000000c2', 'a0750000-0000-0000-0000-0000000000b1', 'Corrente da Lara', 'checking');
 
 INSERT INTO public.expense_groups (id, name, created_by, group_code) VALUES
   ('a0750000-0000-0000-0000-0000000000d1', 'Casa', 'a0750000-0000-0000-0000-0000000000a1', 'CONE75');
@@ -153,21 +153,21 @@ INSERT INTO public.scheduled_splits (id, scheduled_transaction_id, participant_i
 VALUES ('a0750000-0000-0000-0000-000000000051', 'a0750000-0000-0000-0000-000000000011',
         'a0750000-0000-0000-0000-0000000000b1', 50);
 
-SELECT pg_temp.expect_text('Helio: A receber de Lais, R$ 75, no vencimento da conta',
+SELECT pg_temp.expect_text('Igor: A receber de Lara, R$ 75, no vencimento da conta',
   pg_temp.contas('a0750000-0000-0000-0000-000000000011'),
-  'income/75.00/2099-03-15/pending/A receber de Lais — Luz');
-SELECT pg_temp.expect_text('Helio: a conta dele continua inteira, R$ 150',
+  'income/75.00/2099-03-15/pending/A receber de Lara — Luz');
+SELECT pg_temp.expect_text('Igor: a conta dele continua inteira, R$ 150',
   (SELECT amount::text FROM public.scheduled_transactions
     WHERE id = 'a0750000-0000-0000-0000-000000000011'), '150.00');
-SELECT pg_temp.expect_text('Helio: a contraparte da conta gerada e a Lais',
+SELECT pg_temp.expect_text('Igor: a contraparte da conta gerada e a Lara',
   (SELECT contraparte_id::text FROM public.scheduled_transactions
     WHERE user_id = auth.uid() AND scheduled_split_id IS NOT NULL),
   'a0750000-0000-0000-0000-0000000000b1');
-SELECT pg_temp.expect_text('Helio: a conta a receber cai na conta corrente da conta prevista',
+SELECT pg_temp.expect_text('Igor: a conta a receber cai na conta corrente da conta prevista',
   (SELECT account_id::text FROM public.scheduled_transactions
     WHERE user_id = auth.uid() AND scheduled_split_id IS NOT NULL),
   'a0750000-0000-0000-0000-0000000000c1');
-SELECT pg_temp.expect_erro_com('Helio nao divide com quem nao e conexao',
+SELECT pg_temp.expect_erro_com('Igor nao divide com quem nao e conexao',
   $$INSERT INTO public.scheduled_splits (scheduled_transaction_id, participant_id, percentage)
     VALUES ('a0750000-0000-0000-0000-000000000011', 'a0750000-0000-0000-0000-0000000000e1', 10)$$,
   'row-level security');
@@ -179,35 +179,35 @@ RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0750000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect_text('Lais: Pagamento a Helio, R$ 75, no vencimento',
+SELECT pg_temp.expect_text('Lara: Pagamento a Igor, R$ 75, no vencimento',
   pg_temp.contas('a0750000-0000-0000-0000-000000000011'),
-  'expense/75.00/2099-03-15/pending/Pagamento a Helio — Luz');
-SELECT pg_temp.expect_text('Lais: a conta dela e despesa prevista comum na view efetiva',
+  'expense/75.00/2099-03-15/pending/Pagamento a Igor — Luz');
+SELECT pg_temp.expect_text('Lara: a conta dela e despesa prevista comum na view efetiva',
   (SELECT direction::text || '/' || my_status
      FROM public.scheduled_transactions_effective
-    WHERE user_id = auth.uid() AND description = 'Pagamento a Helio — Luz'),
+    WHERE user_id = auth.uid() AND description = 'Pagamento a Igor — Luz'),
   'expense/pending');
-SELECT pg_temp.expect_text('Lais: a contraparte da conta dela e o Helio',
+SELECT pg_temp.expect_text('Lara: a contraparte da conta dela e o Igor',
   (SELECT contraparte_id::text FROM public.scheduled_transactions
     WHERE user_id = auth.uid() AND scheduled_split_id IS NOT NULL),
   'a0750000-0000-0000-0000-0000000000a1');
-SELECT pg_temp.expect('Lais: le a propria parte',
+SELECT pg_temp.expect('Lara: le a propria parte',
   (SELECT count(*) FROM public.scheduled_splits
     WHERE id = 'a0750000-0000-0000-0000-000000000051'), 1);
-SELECT pg_temp.expect('Lais: nao le a conta prevista do Helio',
+SELECT pg_temp.expect('Lara: nao le a conta prevista do Igor',
   (SELECT count(*) FROM public.scheduled_transactions
     WHERE id = 'a0750000-0000-0000-0000-000000000011'), 0);
 -- A policy de escrita e so do dono: o UPDATE dela nao acha a linha.
 UPDATE public.scheduled_splits SET percentage = 1
  WHERE id = 'a0750000-0000-0000-0000-000000000051';
-SELECT pg_temp.expect_text('Lais: nao muda a parte dela',
+SELECT pg_temp.expect_text('Lara: nao muda a parte dela',
   (SELECT percentage::text FROM public.scheduled_splits
     WHERE id = 'a0750000-0000-0000-0000-000000000051'), '50.00');
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0750000-0000-0000-0000-0000000000e1';
-SELECT pg_temp.expect('Leticia: nao le a parte de ninguem',
+SELECT pg_temp.expect('Luciana: nao le a parte de ninguem',
   (SELECT count(*) FROM public.scheduled_splits), 0);
 RESET ROLE;
 
@@ -218,21 +218,21 @@ SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0750000-0000-0000-0000-0000000000a1';
 UPDATE public.scheduled_transactions SET amount = 200.00, due_date = DATE '2099-03-20'
  WHERE id = 'a0750000-0000-0000-0000-000000000011';
-SELECT pg_temp.expect_text('novo valor e nova data refazem a conta do Helio',
+SELECT pg_temp.expect_text('novo valor e nova data refazem a conta do Igor',
   pg_temp.contas('a0750000-0000-0000-0000-000000000011'),
-  'income/100.00/2099-03-20/pending/A receber de Lais — Luz');
+  'income/100.00/2099-03-20/pending/A receber de Lara — Luz');
 UPDATE public.scheduled_splits SET percentage = 25
  WHERE id = 'a0750000-0000-0000-0000-000000000051';
-SELECT pg_temp.expect_text('nova parte refaz a conta do Helio',
+SELECT pg_temp.expect_text('nova parte refaz a conta do Igor',
   pg_temp.contas('a0750000-0000-0000-0000-000000000011'),
-  'income/50.00/2099-03-20/pending/A receber de Lais — Luz');
+  'income/50.00/2099-03-20/pending/A receber de Lara — Luz');
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0750000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect_text('e a da Lais acompanha',
+SELECT pg_temp.expect_text('e a da Lara acompanha',
   pg_temp.contas('a0750000-0000-0000-0000-000000000011'),
-  'expense/50.00/2099-03-20/pending/Pagamento a Helio — Luz');
+  'expense/50.00/2099-03-20/pending/Pagamento a Igor — Luz');
 RESET ROLE;
 
 -- =====================================================
@@ -240,7 +240,7 @@ RESET ROLE;
 -- =====================================================
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0750000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect_erro_com('Lais nao baixa o valor da conta dela',
+SELECT pg_temp.expect_erro_com('Lara nao baixa o valor da conta dela',
   $$UPDATE public.scheduled_transactions SET amount = 0.01
      WHERE user_id = auth.uid() AND scheduled_split_id IS NOT NULL$$,
   'muda pela conta dividida');
@@ -255,25 +255,25 @@ SELECT pg_temp.expect_erro_com('nem cria uma conta gerada na mao',
             'x', 1, DATE '2099-03-20', 'expense', 'a0750000-0000-0000-0000-000000000051')$$,
   'so nasce da conta dividida');
 
--- A Lais paga a parte dela pela baixa de sempre.
+-- A Lara paga a parte dela pela baixa de sempre.
 INSERT INTO public.financial_transactions
   (id, user_id, service_id, category_id, account_id, description, amount, transaction_date, transaction_type)
 VALUES ('a0750000-0000-0000-0000-0000000000f1', 'a0750000-0000-0000-0000-0000000000b1',
         '8730cd96-d656-4c48-863e-673e1016a832', '546f8740-14f1-42bd-a202-870f0f444874',
-        'a0750000-0000-0000-0000-0000000000c2', 'Pagamento a Helio — Luz', -50.00,
+        'a0750000-0000-0000-0000-0000000000c2', 'Pagamento a Igor — Luz', -50.00,
         DATE '2099-03-20', 'expense');
 UPDATE public.scheduled_transactions
    SET status = 'paid', paid_date = DATE '2099-03-20',
        transaction_id = 'a0750000-0000-0000-0000-0000000000f1'
  WHERE user_id = auth.uid() AND scheduled_split_id IS NOT NULL;
-SELECT pg_temp.expect_text('Lais: a conta dela esta paga',
+SELECT pg_temp.expect_text('Lara: a conta dela esta paga',
   pg_temp.contas('a0750000-0000-0000-0000-000000000011'),
-  'expense/50.00/2099-03-20/paid/Pagamento a Helio — Luz');
+  'expense/50.00/2099-03-20/paid/Pagamento a Igor — Luz');
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0750000-0000-0000-0000-0000000000a1';
-SELECT pg_temp.expect_erro_com('com um lado pago, o Helio nao muda o valor da conta',
+SELECT pg_temp.expect_erro_com('com um lado pago, o Igor nao muda o valor da conta',
   $$UPDATE public.scheduled_transactions SET amount = 300.00
      WHERE id = 'a0750000-0000-0000-0000-000000000011'$$,
   'PDG02');
@@ -281,7 +281,7 @@ SELECT pg_temp.expect_erro_com('nem pula a conta',
   $$UPDATE public.scheduled_transactions SET status = 'skipped'
      WHERE id = 'a0750000-0000-0000-0000-000000000011'$$,
   'PDG02');
-SELECT pg_temp.expect_erro_com('nem tira a Lais',
+SELECT pg_temp.expect_erro_com('nem tira a Lara',
   $$DELETE FROM public.scheduled_splits
      WHERE id = 'a0750000-0000-0000-0000-000000000051'$$,
   'PDG02');
@@ -292,7 +292,7 @@ SELECT pg_temp.expect('o que nao mexe em dinheiro passa',
     WHERE id = 'a0750000-0000-0000-0000-000000000011' AND notes = 'conta de marco'), 1);
 SELECT pg_temp.expect_text('e a conta dele continua em aberto: pagar um lado nao quita o outro',
   pg_temp.contas('a0750000-0000-0000-0000-000000000011'),
-  'income/50.00/2099-03-20/pending/A receber de Lais — Luz');
+  'income/50.00/2099-03-20/pending/A receber de Lara — Luz');
 RESET ROLE;
 
 -- =====================================================
@@ -332,7 +332,7 @@ SELECT pg_temp.expect('tirar a pessoa tira as duas',
   pg_temp.quantas('a0750000-0000-0000-0000-000000000013'), 0);
 SELECT pg_temp.expect('apagar a conta prevista nao deixa conta gerada orfa',
   (SELECT count(*) FROM public.scheduled_transactions
-    WHERE description IN ('A receber de Lais — Agua', 'Pagamento a Helio — Agua')), 0);
+    WHERE description IN ('A receber de Lara — Agua', 'Pagamento a Igor — Agua')), 0);
 
 -- Pagar a conta prevista mantem as contas geradas.
 SET LOCAL ROLE authenticated;
@@ -352,9 +352,9 @@ UPDATE public.scheduled_transactions
    SET status = 'paid', paid_date = DATE '2099-04-08',
        transaction_id = 'a0750000-0000-0000-0000-0000000000f2'
  WHERE id = 'a0750000-0000-0000-0000-000000000015';
-SELECT pg_temp.expect_text('pagar a conta prevista mantem o a receber do Helio',
+SELECT pg_temp.expect_text('pagar a conta prevista mantem o a receber do Igor',
   pg_temp.contas('a0750000-0000-0000-0000-000000000015'),
-  'income/150.00/2099-04-08/pending/A receber de Lais — Condominio');
+  'income/150.00/2099-04-08/pending/A receber de Lara — Condominio');
 RESET ROLE;
 
 -- =====================================================
@@ -392,22 +392,22 @@ VALUES
   ('a0750000-0000-0000-0000-000000000042', 'a0750000-0000-0000-0000-0000000000a1',
    'a0750000-0000-0000-0000-000000000031', 'b61d7949-2abc-430d-9bd0-02a146c1d9d8',
    'Aluguel', 2000.00, DATE '2099-06-10');
-SELECT pg_temp.expect_text('a ocorrencia de maio herda a parte: A receber de Lais R$ 800',
+SELECT pg_temp.expect_text('a ocorrencia de maio herda a parte: A receber de Lara R$ 800',
   pg_temp.contas('a0750000-0000-0000-0000-000000000041'),
-  'income/800.00/2099-05-10/pending/A receber de Lais — Aluguel');
+  'income/800.00/2099-05-10/pending/A receber de Lara — Aluguel');
 SELECT pg_temp.expect_text('e a de junho tambem',
   pg_temp.contas('a0750000-0000-0000-0000-000000000042'),
-  'income/800.00/2099-06-10/pending/A receber de Lais — Aluguel');
+  'income/800.00/2099-06-10/pending/A receber de Lara — Aluguel');
 SELECT pg_temp.expect('a vencida que ja existia nao ganha parte',
   pg_temp.quantas('a0750000-0000-0000-0000-000000000040'), 0);
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0750000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect_text('Lais: Pagamento a Helio R$ 800 em maio',
+SELECT pg_temp.expect_text('Lara: Pagamento a Igor R$ 800 em maio',
   pg_temp.contas('a0750000-0000-0000-0000-000000000041'),
-  'expense/800.00/2099-05-10/pending/Pagamento a Helio — Aluguel');
-SELECT pg_temp.expect('Lais: le a parte da regra',
+  'expense/800.00/2099-05-10/pending/Pagamento a Igor — Aluguel');
+SELECT pg_temp.expect('Lara: le a parte da regra',
   (SELECT count(*) FROM public.recurring_rule_splits
     WHERE id = 'a0750000-0000-0000-0000-000000000061'), 1);
 RESET ROLE;
@@ -418,13 +418,13 @@ UPDATE public.recurring_rule_splits SET percentage = 50
  WHERE id = 'a0750000-0000-0000-0000-000000000061';
 SELECT pg_temp.expect_text('mudar a parte da regra muda a ocorrencia futura',
   pg_temp.contas('a0750000-0000-0000-0000-000000000042'),
-  'income/1000.00/2099-06-10/pending/A receber de Lais — Aluguel');
+  'income/1000.00/2099-06-10/pending/A receber de Lara — Aluguel');
 UPDATE public.scheduled_transactions SET amount = 2200.00
  WHERE recurring_rule_id = 'a0750000-0000-0000-0000-000000000031'
    AND due_date >= DATE '2099-01-01';
 SELECT pg_temp.expect_text('o aluguel que sobe muda a parte sem regravar nada',
   pg_temp.contas('a0750000-0000-0000-0000-000000000042'),
-  'income/1100.00/2099-06-10/pending/A receber de Lais — Aluguel');
+  'income/1100.00/2099-06-10/pending/A receber de Lara — Aluguel');
 DELETE FROM public.recurring_rule_splits
  WHERE id = 'a0750000-0000-0000-0000-000000000061';
 RESET ROLE;
@@ -468,7 +468,7 @@ VALUES ('a0750000-0000-0000-0000-0000000000f3', 'a0750000-0000-0000-0000-0000000
         'a0750000-0000-0000-0000-0000000000c2', 'Agropecuaria', -79.86, DATE '2099-04-10', 'expense');
 INSERT INTO public.expense_splits (transaction_id, participant_id, percentage, amount, status)
 VALUES ('a0750000-0000-0000-0000-0000000000f3', 'a0750000-0000-0000-0000-0000000000a1', 90, 0, 'pending');
-SELECT pg_temp.expect_text('Lais: o A receber de Helio da 070 aponta para o Helio',
+SELECT pg_temp.expect_text('Lara: o A receber de Igor da 070 aponta para o Igor',
   (SELECT contraparte_id::text FROM public.scheduled_transactions
     WHERE user_id = auth.uid() AND expense_split_id IS NOT NULL),
   'a0750000-0000-0000-0000-0000000000a1');
@@ -476,18 +476,18 @@ INSERT INTO public.scheduled_transactions
   (user_id, category_id, description, amount, due_date, transaction_type, contraparte_id)
 VALUES ('a0750000-0000-0000-0000-0000000000b1', 'b61d7949-2abc-430d-9bd0-02a146c1d9d8',
         'Comum', 10, DATE '2099-04-11', 'expense', 'a0750000-0000-0000-0000-0000000000a1');
-SELECT pg_temp.expect('Lais: a sessao nao inventa contraparte numa conta comum',
+SELECT pg_temp.expect('Lara: a sessao nao inventa contraparte numa conta comum',
   (SELECT count(*) FROM public.scheduled_transactions
     WHERE user_id = auth.uid() AND description = 'Comum' AND contraparte_id IS NOT NULL), 0);
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0750000-0000-0000-0000-0000000000a1';
-SELECT pg_temp.expect_text('Helio: o Pagamento a Lais da 070 aponta para a Lais',
+SELECT pg_temp.expect_text('Igor: o Pagamento a Lara da 070 aponta para a Lara',
   (SELECT contraparte_id::text FROM public.scheduled_transactions
     WHERE user_id = auth.uid() AND expense_split_id IS NOT NULL),
   'a0750000-0000-0000-0000-0000000000b1');
-SELECT pg_temp.expect('Helio: tudo o que esta registrado com a Lais, pela contraparte',
+SELECT pg_temp.expect('Igor: tudo o que esta registrado com a Lara, pela contraparte',
   (SELECT count(*) FROM public.scheduled_transactions
     WHERE user_id = auth.uid()
       AND contraparte_id = 'a0750000-0000-0000-0000-0000000000b1'), 3);

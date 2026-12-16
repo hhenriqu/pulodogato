@@ -4,7 +4,7 @@
 // GET /api/cambio?moeda=USD&data=2026-09-26
 //   -> { moeda, taxa, dataDoBoletim, origem, editavel, mensagem }
 //
-// A decisao do Helio foi `ptax_editavel`. A parte "editavel" e o que dita o
+// A decisao do Igor foi `ptax_editavel`. A parte "editavel" e o que dita o
 // contrato desta rota, e ele e curto:
 //
 //     ESTA ROTA NAO TEM 5xx.

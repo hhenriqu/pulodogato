@@ -3,7 +3,7 @@
 //
 // O que este teste protege e uma regra que NAO tem sintoma quando quebra. Se o
 // guard parar de disparar, o preview sobe verde, a tela funciona, e a unica
-// pista e um lancamento de teste aparecendo na conta real do Helio dias depois.
+// pista e um lancamento de teste aparecendo na conta real do Igor dias depois.
 //
 //   npm run test:env-preview
 

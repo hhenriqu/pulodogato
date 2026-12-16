@@ -44,7 +44,7 @@
 --
 -- POR QUE A CONTA SO VIRA REALIZADO QUANDO QUITADA INTEIRA
 -- -------------------------------------------------------
--- O acerto parcial existe (RN019.4): a Leticia manda R$ 150 de uma conta de
+-- O acerto parcial existe (RN019.4): a Luciana manda R$ 150 de uma conta de
 -- R$ 400. A baixa fica registrada em `group_settlement_allocations` e a tela do
 -- grupo mostra o que falta. No RESULTADO, porem, a conta e uma linha so, como
 -- toda conta prevista do app: prevista enquanto nao foi quitada, realizada
@@ -312,10 +312,10 @@ COMMENT ON VIEW public.personal_category_monthly_totals IS
 -- A definicao da 055 recolada inteira (obrigacao do `CREATE OR REPLACE`), com
 -- UM ramo novo no LATERAL de `my_status`.
 --
--- A 055 deu a cada membro um estado proprio na conta do grupo: o Helio paga o
--- aluguel, e a parte da Lais continua "a pagar" ate ela dizer que passou o
+-- A 055 deu a cada membro um estado proprio na conta do grupo: o Igor paga o
+-- aluguel, e a parte da Lara continua "a pagar" ate ela dizer que passou o
 -- dinheiro a ele. No grupo que fecha isso conta a divida duas vezes: quando o
--- Helio paga, a despesa entra no periodo aberto e a parte da Lais vai para a
+-- Igor paga, a despesa entra no periodo aberto e a parte da Lara vai para a
 -- estimativa do fechamento (RN018.7) e depois para a conta dele (RN018.5). Se
 -- o aluguel continuasse "a pagar" no `my_status` dela, a previsao e a agenda
 -- dela teriam a mesma parte duas vezes.

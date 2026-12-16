@@ -145,9 +145,9 @@ test("divisao para aprovar traz quem, o que, a parte e a acao", () => {
     amount: "71.87",
     created_at: "2026-10-22T13:00:00Z",
     descricao: "Agropecuária",
-    quem_lancou: "Lais",
+    quem_lancou: "Lara",
   });
-  assert.equal(aviso.titulo, 'Lais dividiu "Agropecuária" com você');
+  assert.equal(aviso.titulo, 'Lara dividiu "Agropecuária" com você');
   assert.match(aviso.mensagem, /R\$\s?71,87/);
   assert.deepEqual(aviso.acao, { tipo: "divisao", split_id: "s1" });
   assert.equal(aviso.familia, "aprovacao");
@@ -169,12 +169,12 @@ test("pagamento: so o que EU recebo e ainda esta a lancar", () => {
     id: "p1",
     papel: "recebi",
     situacao: "a_lancar",
-    outra_pessoa: "Helio",
+    outra_pessoa: "Igor",
     valor: 100,
     data: "2026-11-05",
     descricao: "Pix",
   };
-  assert.match(avisoDePagamentoParaConfirmar(base).titulo, /Helio lançou um pagamento/);
+  assert.match(avisoDePagamentoParaConfirmar(base).titulo, /Igor lançou um pagamento/);
   assert.equal(avisoDePagamentoParaConfirmar({ ...base, papel: "paguei" }), null);
   assert.equal(avisoDePagamentoParaConfirmar({ ...base, situacao: "lancado" }), null);
   assert.equal(avisoDePagamentoParaConfirmar({ ...base, situacao: "recusado" }), null);

@@ -46,7 +46,7 @@ export async function GET() {
       // leitor: a policy `group_members_select` (002) e
       // `user_id = auth.uid() OR is_group_member(group_id)`, ou seja membro ve
       // o grupo inteiro. MEDIDO num Postgres 17 com a cadeia 001 -> 057: sem
-      // este filtro a Lais ve a conta da casa TRES vezes no sino -- uma por
+      // este filtro a Lara ve a conta da casa TRES vezes no sino -- uma por
       // membro do grupo -- e `overdue_count` triplica com ela.
       //
       // O cron NAO filtra, de proposito: e ele que precisa do conjunto inteiro

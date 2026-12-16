@@ -54,7 +54,7 @@ import {
 } from "../.tmp-acerto-em-lancamento/acerto-em-lancamento.js";
 
 const ANA = "aaaaaaaa-0000-0000-0000-00000000a001";
-const BIA = "bbbbbbbb-0000-0000-0000-00000000b001";
+const BEL = "bbbbbbbb-0000-0000-0000-00000000b001";
 const CAIO = "cccccccc-0000-0000-0000-00000000c001";
 
 const CONTA_BRL = { id: "conta-brl", account_type: "checking", currency: "BRL" };
@@ -76,18 +76,18 @@ const ACERTO_EM_REAL = {
 
 test("quem recebe e quem paga sao reconhecidos pelos dois campos", () => {
   assert.equal(
-    direcaoDoAcerto({ fromUserId: BIA, toUserId: ANA, userId: ANA }),
+    direcaoDoAcerto({ fromUserId: BEL, toUserId: ANA, userId: ANA }),
     "recebi"
   );
   assert.equal(
-    direcaoDoAcerto({ fromUserId: BIA, toUserId: ANA, userId: BIA }),
+    direcaoDoAcerto({ fromUserId: BEL, toUserId: ANA, userId: BEL }),
     "paguei"
   );
 });
 
 test("quem nao e parte no pagamento nao tem direcao -- seria o botao de perdoar divida alheia", () => {
   assert.equal(
-    direcaoDoAcerto({ fromUserId: BIA, toUserId: ANA, userId: CAIO }),
+    direcaoDoAcerto({ fromUserId: BEL, toUserId: ANA, userId: CAIO }),
     null
   );
 });
@@ -302,16 +302,16 @@ test("a frase do dialogo distingue receber de pagar", () => {
 test("a descricao diz o nome de quem esta do outro lado, e o lado certo", () => {
   const recebi = descricaoDoAcerto({
     direcao: "recebi",
-    nomeDaContraparte: "Bia",
+    nomeDaContraparte: "Bel",
     nomeDoGrupo: "Viagem",
   });
   const paguei = descricaoDoAcerto({
     direcao: "paguei",
-    nomeDaContraparte: "Bia",
+    nomeDaContraparte: "Bel",
     nomeDoGrupo: "Viagem",
   });
 
-  assert.match(recebi, /Bia/);
+  assert.match(recebi, /Bel/);
   assert.match(recebi, /Viagem/);
   assert.notEqual(recebi, paguei);
   // Sem nome a frase continua inteira: os nomes vem de uma consulta que pode

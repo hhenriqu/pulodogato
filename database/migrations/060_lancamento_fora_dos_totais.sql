@@ -92,7 +92,7 @@
 --    pela perna 1, que e filtrada); desmarcar uma que OUTRO membro pagou NAO
 --    tira a minha parte do meu relatorio pessoal. Isto esta fora do escopo
 --    desta fase de proposito -- fechar o buraco exige decidir se o flag e do
---    pagador ou de cada participante, e isso e pergunta para o Helio, nao
+--    pagador ou de cada participante, e isso e pergunta para o Igor, nao
 --    escolha de migration. Registrado aqui para que a proxima pessoa ache a
 --    ressalva antes de achar o sintoma.
 --

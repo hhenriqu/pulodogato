@@ -6,7 +6,7 @@
 -- e uma linha da fatura, e a fatura e que conta: no mes do VENCIMENTO dela,
 -- realizada quando foi paga.
 --
--- Exemplo: o Helio compra R$ 300 no mercado e R$ 90 na farmacia no cartao, em
+-- Exemplo: o Igor compra R$ 300 no mercado e R$ 90 na farmacia no cartao, em
 -- outubro. A fatura de outubro vence em 05/11 e ele a paga em 03/11. O
 -- Resultado de outubro nao tem nada do cartao. O de novembro tem R$ 390 de
 -- Despesas: R$ 300 em Alimentacao e R$ 90 em Saude, as categorias das compras.

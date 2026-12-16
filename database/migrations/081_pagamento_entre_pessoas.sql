@@ -1,21 +1,21 @@
 -- ===========================================================================
 -- 081 -- O PAGAMENTO ENTRE PESSOAS CHEGA A QUEM RECEBE
 -- ===========================================================================
--- O pedido (Helio, 04/11/2026, validando o fluxo da familia): ele lancou
--- "Pagamento para Lais" R$ 607,95 saindo da Conta Corrente dele, e para a Lais
+-- O pedido (Igor, 04/11/2026, validando o fluxo da familia): ele lancou
+-- "Pagamento para Lara" R$ 607,95 saindo da Conta Corrente dele, e para a Lara
 -- nao apareceu nada. Fora de grupo, cada um lancava o proprio lado, e o lado de
 -- quem recebe ficava esquecido.
 --
--- Decisao de produto (Helio, 04/11/2026): "ela confirma com 1 clique". Quem
+-- Decisao de produto (Igor, 04/11/2026): "ela confirma com 1 clique". Quem
 -- paga marca para quem foi o pagamento; para quem recebe aparece
--- "Helio te pagou R$ 607,95 -- a lancar", ela escolhe a conta em que o dinheiro
+-- "Igor te pagou R$ 607,95 -- a lancar", ela escolhe a conta em que o dinheiro
 -- caiu e confirma.
 --
 -- POR QUE A CONFIRMACAO, E NAO A RECEITA ENTRANDO SOZINHA
 -- ------------------------------------------------------
 -- E a objecao 1 da 007 e o mesmo desenho do acerto de grupo (fase 12,
 -- `lib/perna-da-contraparte.ts`): ninguem lanca na conta de outra pessoa. So a
--- Lais sabe em qual conta o Pix caiu; um trigger escolhendo a conta dela erraria
+-- Lara sabe em qual conta o Pix caiu; um trigger escolhendo a conta dela erraria
 -- o saldo de terceiro em silencio. A perna dela nasce na SESSAO dela, pela rota
 -- `app/api/pagamentos-entre-pessoas/[id]/confirmar`.
 --
@@ -94,8 +94,8 @@ COMMENT ON TABLE public.pagamentos_entre_pessoas IS
 -- ===========================================================================
 -- SECAO 3: AS TRAVAS
 -- ===========================================================================
--- SECURITY DEFINER porque, no UPDATE da Lais, a trava confere a despesa do
--- Helio (que a RLS nao deixa ela ler) e, no INSERT do Helio, nao precisa ler
+-- SECURITY DEFINER porque, no UPDATE da Lara, a trava confere a despesa do
+-- Igor (que a RLS nao deixa ela ler) e, no INSERT do Igor, nao precisa ler
 -- nada dela. Le so as colunas de que precisa e nao devolve nada.
 CREATE OR REPLACE FUNCTION public.pagamentos_entre_pessoas_trava()
 RETURNS trigger

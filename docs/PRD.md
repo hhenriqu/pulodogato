@@ -19,30 +19,30 @@
 | 1.1 | 23/09/2025 | Perfil avançado + sistema de conexões | Equipe Dev |
 | 1.2 | 23/09/2025 | Finanças pessoais + sistema de divisão de gastos | Equipe Dev |
 | 2.0 | 29/09/2026 | **Reescrita para o produto que existe** (HMO-119) | pendente |
-| 2.1 | 23/10/2026 | **Modelo novo das movimentações** (RN016 a RN021); regras antigas marcadas com a fase em que saem | Helio (decisões D1 a D5) |
-| 2.2 | 23/10/2026 | Fases 2 a 4 implantadas: fechamento do grupo, acerto que dá baixa e a leitura nova nos totais (RN018.13 e RN018.14 novas) | Helio (decisões D1 a D5) |
-| 2.3 | 23/10/2026 | Fase 5, primeira parte: divisão com pessoa pelo lançamento (RN020, com RN020.6 e RN020.7 novas). O acerto da RN019 fica só para o grupo | Helio (decisões D1 a D5) |
-| 2.4 | 23/10/2026 | Fase 5, segunda parte: MyBank (RN021, com RN021.6 nova). Só os juros entram no Resultado, e o empréstimo a si mesmo sai de Despesas | Helio (decisões D1 a D5) |
-| 2.5 | 24/10/2026 | Fase 6: o cartão pela fatura (RN017.3 e RN017.4). A fatura paga conta no mês do vencimento, pelo total das compras, e a compra e o estorno no cartão saem do Resultado. Conclui o modelo novo | Helio (decisões D1 a D5) |
-| 2.6 | 24/10/2026 | RN004.4 nova: o cartão só recebe dinheiro pelo pagamento da fatura. A transferência avulsa ou mensal para um cartão é recusada | Helio |
-| 2.7 | 24/10/2026 | RN018.7 e RN018.13 reescritas, RN018.15 e RN019.6 novas: a conta do grupo que fecha aparece para os outros membros só na estimativa, no mês do fechamento; a aba Despesas mostra "Despesas do Grupo {nome}" com o detalhe por despesa, e os Pix do acerto com copia e cola | Helio |
-| 2.8 | 24/10/2026 | RN022 nova: o "Apagar tudo" deixa o que envolve outra pessoa (grupo, divisão com pessoa, MyBank) e a conta de banco onde isso mora, e a tela diz o que fica antes do clique | Helio |
-| 2.9 | 24/10/2026 | RN004.5 e RN004.6 novas: a conta prevista no cartão (a despesa fixa e a avulsa) é uma cobrança. Cai na fatura pelo fechamento, soma como prevista antes do dia e vira compra sozinha no dia. Apagar a compra que o app lançou pula a cobrança | Helio |
-| 2.10 | 27/10/2026 | RN020.8 a RN020.11 novas: a conexão funciona como um grupo de duas pessoas. A despesa fixa, a prevista e a parcelada também se dividem com uma conexão, e cada mês gera o "A receber de" e o "Pagamento a"; a tela da conexão mostra quanto cada um paga por mês | Helio |
-| 2.11 | 02/11/2026 | RN023 nova: o grupo tem tipo, casa ou evento, separado da regra de entrada (público ou privado). Os grupos que já existiam viraram casa quando tinham dia de fechamento | Helio |
-| 2.12 | 02/11/2026 | RN024 nova: a visão da casa. O mês da família somado (sem contar duas vezes o que um membro deve ao outro), a conta conjunta e o dependente sem login. Cada membro escolhe mostrar o próprio mês | Helio |
-| 2.13 | 02/11/2026 | RN025 nova: o participante sem conta no app (só o nome) divide as despesas do grupo, aparece no saldo e no acerto; quem tem conta lança a despesa que outra pessoa pagou, que fica só no grupo. Nesta versão, nenhum dos dois entra em grupo com dia de fechamento | Helio |
-| 2.14 | 04/11/2026 | RN020.12 nova: o pagamento para uma pessoa da família aparece para quem recebe, que confirma a conta em que o dinheiro entrou | Helio |
-| 2.15 | 06/11/2026 | RN004.7 nova: a fatura vence no próximo dia útil quando o dia do vencimento cai em fim de semana ou feriado bancário. Opção do cartão, ligada por padrão, como no Minhas Finanças | Helio |
-| 2.16 | 06/11/2026 | RN004.8 nova: o cartão mostra o limite, o valor em aberto (a dívida inteira, parcelas futuras incluídas) e o disponível, e a fatura do mês leva o selo Aberta, Fechada ou Futura, como no Minhas Finanças | Helio |
-| 2.17 | 06/11/2026 | RN004.9 nova: pagamento parcial da fatura com o restante levado para a fatura seguinte e encargos opcionais, como no Minhas Finanças | Helio |
-| 2.18 | 06/11/2026 | RN016.1.2 nova: o mês de cada conta (saldo inicial, receitas, despesas, transferências, saldo e previsto) na tela Contas, como no Minhas Finanças | Helio |
-| 2.19 | 06/11/2026 | RN004.10 e RN004.11 novas: mover a fatura para o próximo vencimento e parcelar a fatura, como no Minhas Finanças | Helio |
-| 2.20 | 06/11/2026 | RN016.6.1 nova: tags no lançamento e "ignorar nos orçamentos", como no Minhas Finanças (migration 083) | Helio |
-| 2.21 | 06/11/2026 | RN016.6.2 nova: relatório de lançamentos com data de referência (lançamento, vencimento, efetivação) e situação, como no Minhas Finanças | Helio |
-| 2.22 | 07/11/2026 | RN019.7 nova e RN021.6 reescrita: a aba Receitas mostra quem paga o "A receber do grupo" com o botão Recebi, e a aba Despesas mostra a parcela cheia do MyBank fora do total | Helio |
-| 2.23 | 22/11/2026 | RN004.12 e RN004.13 novas: a composição da fatura (fixo, assinaturas, parcelado, esporádico) em rosca, e o total para quitar os cartões, que o Custo de vida pode somar à reserva | Helio |
-| 2.24 | 23/11/2026 | RN005.3 e RN005.4 novas: a parcela importada da fatura leva as seguintes (o TOTAL para quitar passa a ver a compra inteira), e o extrato do C6 ou do Mercado Pago sem conta escolhida acha ou cria a conta ou o cartão (migration 089) | Helio |
+| 2.1 | 23/10/2026 | **Modelo novo das movimentações** (RN016 a RN021); regras antigas marcadas com a fase em que saem | Igor (decisões D1 a D5) |
+| 2.2 | 23/10/2026 | Fases 2 a 4 implantadas: fechamento do grupo, acerto que dá baixa e a leitura nova nos totais (RN018.13 e RN018.14 novas) | Igor (decisões D1 a D5) |
+| 2.3 | 23/10/2026 | Fase 5, primeira parte: divisão com pessoa pelo lançamento (RN020, com RN020.6 e RN020.7 novas). O acerto da RN019 fica só para o grupo | Igor (decisões D1 a D5) |
+| 2.4 | 23/10/2026 | Fase 5, segunda parte: MyBank (RN021, com RN021.6 nova). Só os juros entram no Resultado, e o empréstimo a si mesmo sai de Despesas | Igor (decisões D1 a D5) |
+| 2.5 | 24/10/2026 | Fase 6: o cartão pela fatura (RN017.3 e RN017.4). A fatura paga conta no mês do vencimento, pelo total das compras, e a compra e o estorno no cartão saem do Resultado. Conclui o modelo novo | Igor (decisões D1 a D5) |
+| 2.6 | 24/10/2026 | RN004.4 nova: o cartão só recebe dinheiro pelo pagamento da fatura. A transferência avulsa ou mensal para um cartão é recusada | Igor |
+| 2.7 | 24/10/2026 | RN018.7 e RN018.13 reescritas, RN018.15 e RN019.6 novas: a conta do grupo que fecha aparece para os outros membros só na estimativa, no mês do fechamento; a aba Despesas mostra "Despesas do Grupo {nome}" com o detalhe por despesa, e os Pix do acerto com copia e cola | Igor |
+| 2.8 | 24/10/2026 | RN022 nova: o "Apagar tudo" deixa o que envolve outra pessoa (grupo, divisão com pessoa, MyBank) e a conta de banco onde isso mora, e a tela diz o que fica antes do clique | Igor |
+| 2.9 | 24/10/2026 | RN004.5 e RN004.6 novas: a conta prevista no cartão (a despesa fixa e a avulsa) é uma cobrança. Cai na fatura pelo fechamento, soma como prevista antes do dia e vira compra sozinha no dia. Apagar a compra que o app lançou pula a cobrança | Igor |
+| 2.10 | 27/10/2026 | RN020.8 a RN020.11 novas: a conexão funciona como um grupo de duas pessoas. A despesa fixa, a prevista e a parcelada também se dividem com uma conexão, e cada mês gera o "A receber de" e o "Pagamento a"; a tela da conexão mostra quanto cada um paga por mês | Igor |
+| 2.11 | 02/11/2026 | RN023 nova: o grupo tem tipo, casa ou evento, separado da regra de entrada (público ou privado). Os grupos que já existiam viraram casa quando tinham dia de fechamento | Igor |
+| 2.12 | 02/11/2026 | RN024 nova: a visão da casa. O mês da família somado (sem contar duas vezes o que um membro deve ao outro), a conta conjunta e o dependente sem login. Cada membro escolhe mostrar o próprio mês | Igor |
+| 2.13 | 02/11/2026 | RN025 nova: o participante sem conta no app (só o nome) divide as despesas do grupo, aparece no saldo e no acerto; quem tem conta lança a despesa que outra pessoa pagou, que fica só no grupo. Nesta versão, nenhum dos dois entra em grupo com dia de fechamento | Igor |
+| 2.14 | 04/11/2026 | RN020.12 nova: o pagamento para uma pessoa da família aparece para quem recebe, que confirma a conta em que o dinheiro entrou | Igor |
+| 2.15 | 06/11/2026 | RN004.7 nova: a fatura vence no próximo dia útil quando o dia do vencimento cai em fim de semana ou feriado bancário. Opção do cartão, ligada por padrão, como no Minhas Finanças | Igor |
+| 2.16 | 06/11/2026 | RN004.8 nova: o cartão mostra o limite, o valor em aberto (a dívida inteira, parcelas futuras incluídas) e o disponível, e a fatura do mês leva o selo Aberta, Fechada ou Futura, como no Minhas Finanças | Igor |
+| 2.17 | 06/11/2026 | RN004.9 nova: pagamento parcial da fatura com o restante levado para a fatura seguinte e encargos opcionais, como no Minhas Finanças | Igor |
+| 2.18 | 06/11/2026 | RN016.1.2 nova: o mês de cada conta (saldo inicial, receitas, despesas, transferências, saldo e previsto) na tela Contas, como no Minhas Finanças | Igor |
+| 2.19 | 06/11/2026 | RN004.10 e RN004.11 novas: mover a fatura para o próximo vencimento e parcelar a fatura, como no Minhas Finanças | Igor |
+| 2.20 | 06/11/2026 | RN016.6.1 nova: tags no lançamento e "ignorar nos orçamentos", como no Minhas Finanças (migration 083) | Igor |
+| 2.21 | 06/11/2026 | RN016.6.2 nova: relatório de lançamentos com data de referência (lançamento, vencimento, efetivação) e situação, como no Minhas Finanças | Igor |
+| 2.22 | 07/11/2026 | RN019.7 nova e RN021.6 reescrita: a aba Receitas mostra quem paga o "A receber do grupo" com o botão Recebi, e a aba Despesas mostra a parcela cheia do MyBank fora do total | Igor |
+| 2.23 | 22/11/2026 | RN004.12 e RN004.13 novas: a composição da fatura (fixo, assinaturas, parcelado, esporádico) em rosca, e o total para quitar os cartões, que o Custo de vida pode somar à reserva | Igor |
+| 2.24 | 23/11/2026 | RN005.3 e RN005.4 novas: a parcela importada da fatura leva as seguintes (o TOTAL para quitar passa a ver a compra inteira), e o extrato do C6 ou do Mercado Pago sem conta escolhida acha ou cria a conta ou o cartão (migration 089) | Igor |
 
 > **O que a versão 2.0 corrigiu.** Até aqui esta PRD descrevia um app de carteira
 > de investimentos: o problema era "investidores pessoa física", as personas eram
@@ -702,9 +702,9 @@ Exemplo: grupo Casa, % de 50/30/20, R$ 2.000 de contas no período.
 
 | Membro | % | Pagou | Responsabilidade | Fechamento gera | Resultado |
 | ------ | - | ----- | ---------------- | --------------- | --------- |
-| Helio | 50% | R$ 1.500 | R$ 1.000 | A receber R$ 500 | −R$ 1.000 |
-| Lais | 30% | R$ 500 | R$ 600 | Pagamento R$ 100 | −R$ 600 |
-| Letícia | 20% | R$ 0 | R$ 400 | Pagamento R$ 400 | −R$ 400 |
+| Igor | 50% | R$ 1.500 | R$ 1.000 | A receber R$ 500 | −R$ 1.000 |
+| Lara | 30% | R$ 500 | R$ 600 | Pagamento R$ 100 | −R$ 600 |
+| Luciana | 20% | R$ 0 | R$ 400 | Pagamento R$ 400 | −R$ 400 |
 
 O Resultado de cada um fecha na responsabilidade, e a soma dá os R$ 2.000.
 
@@ -724,16 +724,16 @@ O Resultado de cada um fecha na responsabilidade, e a soma dá os R$ 2.000.
   receber. A tela sugere os pares, como o fechamento mensal de hoje (HMO-245).
 - RN019.6 Debaixo do "Pagamento ao grupo" em aberto, a aba Despesas mostra os
   Pix que o quitam, que são os pares da RN019.5 em que eu pago: "Transferir
-  R$ 250,00 para Helio". O botão ao lado copia o Pix copia e cola (BR Code)
+  R$ 250,00 para Igor". O botão ao lado copia o Pix copia e cola (BR Code)
   com a chave de quem recebe e o valor, para colar no app do banco. Sem chave
   cadastrada, o botão copia só o valor e a linha diz que a pessoa não
   cadastrou chave Pix. O acerto continua sendo registrado na tela do grupo. O
   painel "Pra quem pagar" do grupo sem dia de fechamento ganha o mesmo botão.
 - RN019.7 O espelho na aba Receitas: debaixo do "A receber do grupo" em
-  aberto aparecem os pares da RN019.5 em que eu recebo ("Leticia te paga
+  aberto aparecem os pares da RN019.5 em que eu recebo ("Luciana te paga
   R$ 71,68"), cada um com o botão **Recebi**. Ele pergunta em qual conta o
   dinheiro entrou e registra o acerto do lado de quem recebeu, que dá baixa
-  nos dois lados (RN019.3). Decisão do Helio, 07/11/2026.
+  nos dois lados (RN019.3). Decisão do Igor, 07/11/2026.
 
 ### RN020 — Divisão com pessoa ✅ **(banco)** — fase 5
 
@@ -750,9 +750,9 @@ O Resultado de cada um fecha na responsabilidade, e a soma dá os R$ 2.000.
   não se edita nem se apaga pela agenda, só pelo lançamento.
 - RN020.4 Uma despesa nunca entra pelas duas divisões: com grupo, vale só o
   fechamento do grupo (RN007.9).
-- RN020.5 Exemplo: a Lais pagou R$ 79,86 e dividiu 90% com o Helio. A Lais fica
+- RN020.5 Exemplo: a Lara pagou R$ 79,86 e dividiu 90% com o Igor. A Lara fica
   com despesa de R$ 79,86 e a receber de R$ 71,87, e o Resultado dela é
-  −R$ 7,99. O Helio fica com um pagamento a pessoa de R$ 71,87.
+  −R$ 7,99. O Igor fica com um pagamento a pessoa de R$ 71,87.
 - RN020.6 Cada lado quita a própria conta com a baixa de sempre: Pagar ou
   Receber, ou "Já lancei" quando o Pix já está lançado. Quitar um lado não
   quita o outro. A conta a receber nasce na conta de onde saiu a despesa,
@@ -784,7 +784,7 @@ O Resultado de cada um fecha na responsabilidade, e a soma dá os R$ 2.000.
   ou ela diz "Não recebi". Ninguém lança na conta de outra pessoa (a mesma
   regra do acerto, RN019). Quem recebe apagar a receita volta o pagamento para
   "a lançar"; quem paga apagar a despesa leva o pagamento junto, e a receita já
-  confirmada fica com quem recebeu. Decisão do Helio, 04/11/2026.
+  confirmada fica com quem recebeu. Decisão do Igor, 04/11/2026.
 
 ### RN021 — MyBank ✅ **(banco)** — fase 5
 
@@ -810,7 +810,7 @@ O Resultado de cada um fecha na responsabilidade, e a soma dá os R$ 2.000.
   Receitas de quem emprestou soma só o juro a receber. Desde 07/11/2026 a aba
   Despesas também mostra a parcela cheia do período num painel próprio,
   **"A pagar no MyBank"**, com o botão de avisar que pagou, fora do total
-  (decisão do Helio: "linha a pagar, total só com juros").
+  (decisão do Igor: "linha a pagar, total só com juros").
 
 ### RN022 — Apagar tudo e começar do zero ✅ **(tela)**
 

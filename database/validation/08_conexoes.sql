@@ -140,7 +140,7 @@ INSERT INTO auth.users (id, email) VALUES
 -- policy de INSERT precisa enxergar o perfil do alvo para conferir
 -- allow_connections.
 INSERT INTO public.profiles (id, full_name, nickname, is_public, allow_connections) VALUES
-  ('aaaaaaaa-0000-0000-0000-00000000c010', 'Helio',  'helio',  TRUE, TRUE),
+  ('aaaaaaaa-0000-0000-0000-00000000c010', 'Igor',  'igor',  TRUE, TRUE),
   ('bbbbbbbb-0000-0000-0000-00000000c010', 'Ana',    'ana',    TRUE, TRUE),
   ('cccccccc-0000-0000-0000-00000000c010', 'Carlos', 'carlos', TRUE, TRUE),
   ('dddddddd-0000-0000-0000-00000000c010', 'Dora',   'dora',   TRUE, FALSE);

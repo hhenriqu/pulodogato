@@ -23,7 +23,7 @@
 // detectavel NO BANCO -- mas o banco so e consultado se a linha chegar la, e e
 // a rota que decide o tipo.
 //
-// O segundo: com a guarda do caso apagada, emprestar R$ 24.000 para a Lais cria
+// O segundo: com a guarda do caso apagada, emprestar R$ 24.000 para a Lara cria
 // 24 contas a pagar NO MEU NOME. O safe-to-spend desconta R$ 1.000 por mes de
 // um dinheiro que ELA paga, Despesas infla, e nenhuma tela diz por que. Nada no
 // caminho reclama: as linhas sao minhas, a RLS as aceita.
@@ -978,7 +978,7 @@ const mutantes = [
   // O PRIMEIRO E O MUTANTE NOMEADO DA HMO-397, e ele e o unico desta lista cujo
   // sintoma e so uma frase -- e e por isso que ele importa: a tela fica
   // PLAUSIVEL, nenhum numero muda, e a pessoa le "baixaram minha parcela". Essa
-  // e a variante de produto que Helio REJEITOU no cartao `ae436b4a` (manter o
+  // e a variante de produto que Igor REJEITOU no cartao `ae436b4a` (manter o
   // numero de parcelas e baixar o valor de cada uma), e ela nao existe no
   // codigo: a frase e o unico lugar da tela onde se le qual das duas features
   // foi construida.

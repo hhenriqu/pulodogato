@@ -2,7 +2,7 @@
  * A configuracao de divisao do grupo: o rebalanceamento dos sliders (HMO-245,
  * fase 1).
  *
- * O pedido do Helio: "lembrando que o total deve ser 100% entao se eu mexer em
+ * O pedido do Igor: "lembrando que o total deve ser 100% entao se eu mexer em
  * um, automaticamente o outro se ajustar". Com dois membros isso e subtracao.
  * Com tres ou mais e AMBIGUO -- e a ambiguidade precisa estar resolvida por
  * escrito antes de existir slider, porque ela decide dinheiro: a porcentagem

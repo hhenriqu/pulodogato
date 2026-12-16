@@ -143,7 +143,7 @@ export async function GET(request: NextRequest) {
     // `user_id` (a RLS do 005 entrega a linha de grupo do outro membro, e ela
     // precisa chegar para entrar pela minha parte -- ver o laco das somas):
     // ate aqui o estado que a classificava era o do DONO, e o «A vencer» da
-    // Lais caia sozinho quando o Helio pagava a conta do grupo. As duas colunas
+    // Lara caia sozinho quando o Igor pagava a conta do grupo. As duas colunas
     // ANTIGAS saem do select de proposito: deixa-las so daria duas fontes para
     // o mesmo criterio divergirem depois.
     const { data: linhasBrutas, error } = await supabase
@@ -316,8 +316,8 @@ export async function GET(request: NextRequest) {
 
       // A linha de grupo entra pela MINHA parte. Nao e refinamento do custo
       // fixo: a policy do 005 devolve tambem as previstas de grupo dos OUTROS
-      // membros, entao sem esta divisao a Lais via uma conta de R$ 3.000 no nome
-      // do Helio somada ao "quanto ainda vai sair" dela.
+      // membros, entao sem esta divisao a Lara via uma conta de R$ 3.000 no nome
+      // do Igor somada ao "quanto ainda vai sair" dela.
       const valor = parteConfiguradaDoMembro(
         linha.amount,
         (linha as { group_id?: string | null }).group_id,

@@ -364,7 +364,7 @@ export const menuAgrupado: EntradaDoMenu[] = [
         href: "/dashboard/net-worth",
         icon: Landmark,
       },
-      // "Custo de vida" mora em Investimentos a pedido do Helio: e a pergunta
+      // "Custo de vida" mora em Investimentos a pedido do Igor: e a pergunta
       // que vem antes de investir -- quanto custa um mes e quanto guardar de
       // reserva de emergencia. Era uma secao dentro da Carteira (#441) e saiu
       // para tela propria. Sem `requiredFeature`, como "Patrimônio": so le

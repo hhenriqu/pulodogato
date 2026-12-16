@@ -58,7 +58,7 @@ import {
  * dona DELA e o dono da CONTA PREVISTA. Mais ninguem -- nem os outros membros
  * do grupo. Entao:
  *
- *   * quem criou a conta ve o quadro inteiro ("Helio pagou · Lais avisou que
+ *   * quem criou a conta ve o quadro inteiro ("Igor pagou · Lara avisou que
  *     pagou · Ana pendente");
  *   * quem NAO criou ve duas linhas: a do dono (que sai do `status` da conta
  *     prevista, legivel por todo membro) e a sua propria.
@@ -235,8 +235,8 @@ export async function GET(
      * nunca tem linha la (a view 055 resolve `my_status` dele por
      * `s.status::text` e ignora a tabela), e a conta so chega aqui com
      * `status <> 'paid'` -- logo o dono esta sempre pendente nesta lista. A
-     * linha dele existe mesmo assim porque um quadro que comeca na Lais faz
-     * parecer que o Helio nao deve nada.
+     * linha dele existe mesmo assim porque um quadro que comeca na Lara faz
+     * parecer que o Igor nao deve nada.
      */
     const quadroDaPrevista = (previstaId: string, donoId: string) => {
       const minhas = pagamentosPorPrevista.get(previstaId) ?? [];
@@ -309,7 +309,7 @@ export async function GET(
       is_recurring: Boolean(l.recurring_rule_id),
       payer: perfilPorId.get(l.user_id) ?? null,
       category: catPorId.get(l.category_id) ?? null,
-      // HMO-411: "Helio pendente · Lais avisou que pagou · Ana pendente".
+      // HMO-411: "Igor pendente · Lara avisou que pagou · Ana pendente".
       ...quadroDaPrevista(l.id, l.user_id),
     }));
 

@@ -35,7 +35,7 @@ import {
  * seguro anual nunca apareceriam na lista, que e justamente a cobranca que o
  * usuario esquece.
  *
- * Decidido pelo Helio na HMO-145 em 22/09/2026. Quem voltar isso para 6 tem que
+ * Decidido pelo Igor na HMO-145 em 22/09/2026. Quem voltar isso para 6 tem que
  * tirar YEARLY do dominio junto, senao a opcao fica morta no banco.
  */
 export const JANELA_PADRAO_MESES = 24;

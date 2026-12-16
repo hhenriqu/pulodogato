@@ -12,7 +12,7 @@
 -- issue HMO-117. Se aparecer erro em vermelho, cole o texto do erro -- e ele que
 -- diz qual migration nao sobe num Supabase de verdade.
 --
--- NUNCA rode isto no projeto de producao (odxqjvtxsioksguuevqm): as migrations
+-- NUNCA rode isto no projeto de producao (<ref-de-producao>): as migrations
 -- criam objetos. A guarda abaixo recusa qualquer banco que ja tenha tabelas em
 -- public, o que ja barra producao.
 --
@@ -77,7 +77,7 @@ $guarda$;
 -- =====================================================
 -- Migration: 001_baseline
 -- Gerado em: 2026-09-21
--- Projeto de origem: Supabase odxqjvtxsioksguuevqm
+-- Projeto de origem: Supabase <ref-de-producao>
 --
 -- NAO EDITE ESTE ARQUIVO A MAO.
 -- Ele e gerado por `node scripts/gen-baseline.mjs` a partir de um
@@ -2446,7 +2446,7 @@ COMMIT;
 --
 -- POR QUE ESTE ARQUIVO EXISTE
 -- ---------------------------
--- Auditoria de 2026-09-18 contra producao (odxqjvtxsioksguuevqm), usando
+-- Auditoria de 2026-09-18 contra producao (<ref-de-producao>), usando
 -- SOMENTE a chave anon publica e SEM autenticar:
 --
 --   profiles                2 linhas lidas   (nome, telefone, email, bio)
@@ -2477,7 +2477,7 @@ BEGIN;
 -- =====================================================
 -- As duas primeiras tentativas de aplicar este arquivo em producao pararam em
 -- deriva - objeto que existe la e nunca passou por aqui - e cada parada custou
--- um dia, porque so o Helio tem credencial no projeto e o Postgres reporta um
+-- um dia, porque so o Igor tem credencial no projeto e o Postgres reporta um
 -- erro por vez: corrige, roda de novo, para no proximo.
 --
 -- Este bloco troca essa fila por uma resposta so. Ele confere de uma vez tudo
@@ -4286,11 +4286,11 @@ COMMIT;
 -- O BURACO QUE ELE FECHA
 -- ----------------------
 -- O app ja calculava o saldo do grupo e ja sugeria as transferencias
--- ("Helio paga R$ 120 para Ana"), em dois lugares diferentes:
+-- ("Igor paga R$ 120 para Ana"), em dois lugares diferentes:
 -- app/api/expense-groups/[groupId]/balances e .../transfers. Faltava o unico
 -- passo que fazia a sugestao valer alguma coisa: **registrar que ela foi
 -- paga**. Sem isso a sugestao nunca sumia -- depois de acertar a viagem
--- inteira, o app continuava dizendo que Helio devia R$ 120, para sempre. E o
+-- inteira, o app continuava dizendo que Igor devia R$ 120, para sempre. E o
 -- caminho de escape seria apagar as despesas do grupo, isto e, perder o
 -- historico da viagem para calar um aviso.
 --
@@ -9759,7 +9759,7 @@ COMMIT;
 -- HMO-171, partes 2 e 3: moeda por conta, moeda por lancamento, e resultado
 -- separado por moeda.
 --
--- As duas decisoes do Helio na issue (interaction respondida em 2026-09-29):
+-- As duas decisoes do Igor na issue (interaction respondida em 2026-09-29):
 --
 --   "os-dois"    -- a CONTA define a moeda padrao dela, e o LANCAMENTO pode
 --                   sobrepor. Por isso ha coluna nos dois lugares, e nao num so.
@@ -10230,7 +10230,7 @@ COMMIT;
 -- `calculate_equal_split` e BEFORE **INSERT** de group_expense_splits, entao
 -- ele nunca ve uma edicao: quem nao insere parte nova nao passa por ele.
 --
--- A DECISAO DE PRODUTO (opcao "b", escolhida por H. Moraes na HMO-176)
+-- A DECISAO DE PRODUTO (opcao "b", escolhida por Igor Silva na HMO-176)
 -- -------------------------------------------------------------------
 -- O que fazer com uma parte que alguem JA aprovou quando o valor muda:
 --   a) recalcular tudo e devolver todo mundo para 'pending'  -- apaga a
@@ -11054,7 +11054,7 @@ COMMIT;
 -- compra GRAVADO no lancamento, e o acerto de contas convergindo para uma
 -- moeda so.
 --
--- As duas decisoes do Helio (interaction respondida em 2026-09-29T18:59Z):
+-- As duas decisoes do Igor (interaction respondida em 2026-09-29T18:59Z):
 --
 --   "completo"        -- moeda do grupo + cambio do dia gravado no lancamento,
 --                        e o acerto de contas converte tudo para uma moeda.
@@ -12100,7 +12100,7 @@ GRANT SELECT ON public.cvm_indicadores  TO authenticated;
 -- entrega DFP. ROE, margem e divida nao existem para FII por esta via -- o
 -- informe mensal e outro regime e outro formato. Os tres caem em
 -- `cvm_tickers_sem_fundamento` com `candidatos = 0`, que e a resposta honesta.
--- A decisao de o que mostrar para FII esta pendente com o Helio (HMO-141).
+-- A decisao de o que mostrar para FII esta pendente com o Igor (HMO-141).
 --
 -- Valor de mercado, preco e P/L nao entram. Nao sao CVM. A mistura de fonte por
 -- indicador e o defeito que a entrega 5 tem que evitar, e ela fica mais facil de
@@ -12121,7 +12121,7 @@ COMMIT;
 -- inteira e as seguintes nem chegam a rodar.
 -- 029_pedido_de_entrada_visivel.sql
 --
--- HMO-190, segunda volta: "Usuario leticia.macoliver esta dizendo que ja faz
+-- HMO-190, segunda volta: "Usuario luciana.macoliver esta dizendo que ja faz
 -- parte do grupo mas o grupo nao esta aparecendo para ela."
 --
 -- Ela nao estava enganada, nem confusa: o app disse isso pra ela, com todas as
@@ -12143,7 +12143,7 @@ COMMIT;
 --
 -- Para quem esta `active` isso e verdade e nao machuca: o grupo aparece na
 -- lista dela. Para quem esta `pending` e falso em cima de invisivel. O
--- caminho que a Leticia percorreu foi exatamente esse:
+-- caminho que a Luciana percorreu foi exatamente esse:
 --
 --   1. digitou o codigo   -> virou `pending`, viu "aguardando aprovacao";
 --   2. o grupo nao apareceu (nem podia: veja o buraco 2);
@@ -12325,11 +12325,11 @@ GRANT EXECUTE ON FUNCTION public.my_pending_group_requests() TO authenticated;
 -- tem `invited_user_id = auth.uid()`, e `group_members_insert` tem
 -- `has_pending_invitation(group_id)`.
 --
--- Medido em producao (projeto odxqjvtxsioksguuevqm, 2026-09-30):
+-- Medido em producao (projeto <ref-de-producao>, 2026-09-30):
 --
 --     pg_stat_all_tables.n_tup_ins  group_invitations = 5
---     get_user_by_email('leticia.macoliver@gmail.com')
---       -> 6582dc50-455b-46d4-ae62-eedf85cbd83e   (conta existe e esta confirmada)
+--     get_user_by_email('luciana.macoliver@gmail.com')
+--       -> 33333333-3333-4333-8333-333333333333   (conta existe e esta confirmada)
 --
 -- Ou seja: os convites foram gravados, e a pessoa convidada existe. Nao faltava
 -- envio. O convite estava lá, endereçado a ela, e o app nao mostrava.
@@ -12428,7 +12428,7 @@ AS $$
   -- LEFT JOIN por defesa, nao por necessidade: `group_invitations.invited_by` e
   -- NOT NULL com FK para `profiles(id)`, entao hoje a linha sempre existe (e se
   -- o perfil for apagado, o ON DELETE CASCADE leva o convite junto). O que E
-  -- alcancavel, e o caso da propria HMO-196, e `full_name` NULO: a Leticia em
+  -- alcancavel, e o caso da propria HMO-196, e `full_name` NULO: a Luciana em
   -- producao tem conta confirmada e `full_name = null`. Por isso nao ha filtro
   -- `p.full_name IS NOT NULL` aqui -- um convite nao pode desaparecer porque
   -- quem convidou nunca preencheu o nome. Quem trata o nulo e a tela.
@@ -13028,7 +13028,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_pix_keys TO authenticated;
 --
 --   quem                              realizado pessoal (expense)
 --   Ana (PAGOU os 400)                      0,00
---   Bia (deve 200 do rateio)                0,00
+--   Bel (deve 200 do rateio)                0,00
 --
 -- Os dois zeros sao o defeito. O dinheiro existe, o rateio existe
 -- (`group_expense_splits`, duas linhas de R$ 200,00), e o painel pessoal de
@@ -13041,21 +13041,21 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_pix_keys TO authenticated;
 -- dos relatorios, e a razao e concreta. Sem o filtro:
 --
 --   * a Ana passaria a ver R$ 400 -- o hotel INTEIRO, incluindo os R$ 200 que a
---     Bia ja devolveu. O mes pessoal dela fecharia no vermelho por causa de
+--     Bel ja devolveu. O mes pessoal dela fecharia no vermelho por causa de
 --     dinheiro que nao e dela;
---   * a Bia continuaria vendo ZERO, porque a linha de `financial_transactions`
+--   * a Bel continuaria vendo ZERO, porque a linha de `financial_transactions`
 --     e da Ana. Quem nao pagou nao ganharia despesa nenhuma.
 --
 -- Trocar um numero FALTANDO por um numero ERRADO e pior: o faltando a pessoa
 -- percebe.
 --
 -- O conserto e contar A MINHA PARTE, o mesmo criterio que o previsto ja usa.
--- Para a Ana isso substitui o valor cheio pela parte dela; para a Bia
+-- Para a Ana isso substitui o valor cheio pela parte dela; para a Bel
 -- acrescenta a parte dela. A soma entre os membros continua sendo a despesa
 -- inteira -- e e por isso que "a minha parte" e a unica leitura que fecha para
 -- os dois lados ao mesmo tempo:
 --
---   Ana 200,00  +  Bia 200,00  =  400,00  = o hotel
+--   Ana 200,00  +  Bel 200,00  =  400,00  = o hotel
 --
 -- ===========================================================================
 -- A PARTE E LIDA, NUNCA RECALCULADA
@@ -13272,7 +13272,7 @@ COMMENT ON VIEW public.group_share_entries IS
 --
 -- `transaction_count` conta as PARTES, e isso e load-bearing. A rota divide o
 -- total pelos meses COM movimento para dar a media; com a contagem em zero, a
--- Bia -- que nao pagou nada -- veria `total_expense = 200` e
+-- Bel -- que nao pagou nada -- veria `total_expense = 200` e
 -- `average_expense = 0` no mesmo bloco, e `months_with_activity = 0` apagaria o
 -- mes dela da media.
 -- NAO TEM COLUNA `net`, ao contrario de `category_monthly_totals`.
@@ -14644,7 +14644,7 @@ REVOKE ALL ON FUNCTION public.backfill_tipo_do_lancamento() FROM PUBLIC;
 --                                   grupo com parte JA APROVADA passa por este
 --                                   backfill sem recusar. (Se disparassem, a
 --                                   migration morreria no meio, no banco do
---                                   Helio e em nenhum outro.)
+--                                   Igor e em nenhum outro.)
 --   release_statement_entry         so em DELETE.
 DO $$
 DECLARE
@@ -15180,7 +15180,7 @@ CREATE TRIGGER hmo197_reclamar_convites_trg
 -- SECAO 3: BACKFILL DOS CONVITES JA ORFAOS
 -- =====================================================
 -- O trigger da SECAO 2 so vale para conta criada DEPOIS dele. Em producao
--- (projeto odxqjvtxsioksguuevqm) `group_invitations` tinha 5 INSERTs medidos em
+-- (projeto <ref-de-producao>) `group_invitations` tinha 5 INSERTs medidos em
 -- 2026-09-30, feitos quando a rota ainda gravava `invited_user_id` NULO. Para
 -- cada um desses onde a pessoa se cadastrou no meio do caminho, a linha existe,
 -- esta pendente, e nenhuma tela do produto consegue mostra-la.
@@ -17444,7 +17444,7 @@ COMMENT ON VIEW public.bill_alerts IS
 -- tipo?" sozinha responde 0 tanto quando esta tudo certo quanto quando a sessao
 -- nao enxerga a tabela -- `financial_transactions` tem RLS, e a credencial
 -- `paperclip_ro` le ZERO LINHA dela. A conferencia passa VAZIA, parecendo a
--- resposta boa. Quem roda isto e o Helio, no SQL Editor:
+-- resposta boa. Quem roda isto e o Igor, no SQL Editor:
 --
 --   SELECT count(*) AS total,
 --          count(*) FILTER (WHERE transaction_type IS NULL) AS sem_tipo
@@ -17467,7 +17467,7 @@ BEGIN;
 -- ---------------------------------------------------------------------------
 -- Nao e desconfianca da 037: e que SET NOT NULL varre a tabela inteira e aborta
 -- a migration se achar UMA linha nula, e o unico lugar do mundo onde isso pode
--- acontecer e o banco do Helio -- onde ninguem pode medir antes por causa da
+-- acontecer e o banco do Igor -- onde ninguem pode medir antes por causa da
 -- RLS (ver a CONFERENCIA acima). A funcao e idempotente pelo
 -- `WHERE transaction_type IS NULL` de dentro dela, entao no caso esperado este
 -- passo e um no-op que custa um scan.
@@ -17519,7 +17519,7 @@ COMMIT;
 --
 -- Tem de sair 'NO'. Esta consulta funciona pela credencial RO: ela le o
 -- catalogo, nao a tabela, e catalogo nao tem RLS -- diferente da conferencia de
--- `sem_tipo` ali em cima, que precisa do Helio.
+-- `sem_tipo` ali em cima, que precisa do Igor.
 
 
 -- ---------------------------------------------------------------------------
@@ -17555,7 +17555,7 @@ COMMIT;
 --
 -- O CRITERIO E O MESMO, E ELE JA ESTAVA DECIDIDO
 -- ---------------------------------------------
--- Em 08/10/2026, na interaction da HMO-258, o Helio escolheu **bruto +
+-- Em 08/10/2026, na interaction da HMO-258, o Igor escolheu **bruto +
 -- reembolso**: INTEIRO quando EU paguei, MINHA PARTE quando OUTRO pagou. E o
 -- criterio da HMO-275 em Financas Pessoais e, desde a 046, o do painel e dos
 -- relatorios. Nenhuma decisao nova e tomada aqui.
@@ -18229,7 +18229,7 @@ COMMIT;
 -- alcancavel. E `POST /api/expense-groups/invite` ACEITA convidar (o guard dele
 -- so olha `group_members`), responde 201, e o convite nunca aparece no sino de
 -- ninguem porque `list_my_group_invitations()` (030) filtra `g.is_active = TRUE`.
--- Reproduzido em prod: convite 15a4b3c5-6eee-4007-bd64-9409229a85d7, 201, sino
+-- Reproduzido em prod: convite 44444444-4444-4444-8444-444444444444, 201, sino
 -- da convidada vazio.
 --
 -- Por isso a autorizacao aqui aceita `status IN ('active','archived')`: o admin
@@ -18843,7 +18843,7 @@ BEGIN
   END IF;
 
   -- A trava 2 inteira mora nesta tabela. Sem a 010 o MyBank nao tem como
-  -- distinguir "a Lais, com quem eu me conectei" de qualquer id de usuario.
+  -- distinguir "a Lara, com quem eu me conectei" de qualquer id de usuario.
   IF to_regclass('public.user_connections') IS NULL THEN
     problemas := problemas || E'\n  - public.user_connections nao existe (010); e a trava que amarra o MyBank as conexoes';
   ELSE
@@ -20010,9 +20010,9 @@ END $$;
 --
 -- O SINTOMA, EM DUAS LINHAS
 -- -------------------------
---   1. o Helio paga a conta do grupo Casa e ela DESAPARECE do «a pagar» da
---      Lais e da Ana, que nao pagaram nada;
---   2. a Lais nao tem como dizer que pagou: `POST .../{id}/pay` filtra
+--   1. o Igor paga a conta do grupo Casa e ela DESAPARECE do «a pagar» da
+--      Lara e da Ana, que nao pagaram nada;
+--   2. a Lara nao tem como dizer que pagou: `POST .../{id}/pay` filtra
 --      `.eq("user_id", user.id)` e responde 404 para quem nao e o dono.
 --
 -- A CAUSA, PARA O CONSERTO NAO VIRAR INVENCAO
@@ -20164,7 +20164,7 @@ CREATE TABLE IF NOT EXISTS public.group_bill_payments (
       CHECK (status IN ('pending', 'reported', 'paid')),
     -- Os carimbos acompanham o estado, no molde do
     -- `scheduled_transactions_paid_check` do 005. Isto e o que impede
-    -- `status = 'reported'` sem `reported_at` -- a tela do grupo mostra "a Lais
+    -- `status = 'reported'` sem `reported_at` -- a tela do grupo mostra "a Lara
     -- avisou que pagou" COM a data, e uma linha sem carimbo viraria "avisou em
     -- --/--/----". `paid` nao exige `reported_at`: o dono pode dar a parte de
     -- alguem por paga sem que a pessoa tenha avisado.
@@ -20211,7 +20211,7 @@ ALTER TABLE public.group_bill_payments ENABLE ROW LEVEL SECURITY;
 -- Nao se escreve isto com `is_group_member(s.group_id)`: a policy de SELECT de
 -- `scheduled_transactions` usa esse OR, e copiar a forma aqui entregaria a linha
 -- de pagamento de QUALQUER membro a qualquer outro. Quem precisa ver o estado do
--- grupo inteiro e o dono da conta -- e e por isso que a tela "Helio pagou · Lais
+-- grupo inteiro e o dono da conta -- e e por isso que a tela "Igor pagou · Lara
 -- avisou que pagou · Ana pendente" e do dono.
 DROP POLICY IF EXISTS group_bill_payments_select ON public.group_bill_payments;
 CREATE POLICY group_bill_payments_select ON public.group_bill_payments
@@ -20692,22 +20692,22 @@ COMMENT ON FUNCTION public.create_default_accounts(uuid) IS
 -- nenhum.
 --
 -- Medido num Postgres 17 com a cadeia 001 -> 056 colada do zero, grupo `Casa`
--- com o dono (Helio) e dois membros ativos (Lais, Ana), uma conta do grupo
+-- com o dono (Igor) e dois membros ativos (Lara, Ana), uma conta do grupo
 -- vencendo em 2 dias e uma conta pessoal do dono no mesmo dia como controle.
 -- Cada leitura feita DUAS vezes: como o cron (`service_role`, RLS desligada) e
 -- como o membro (`SET ROLE authenticated` + `request.jwt.claim.sub`).
 --
 --   1. destinatarios da conta do grupo, como o cron le .......... 1 (o dono)
 --      membros ativos do grupo ..................................... 3
---   2. a Lais ve a conta no sino, com `user_id` do HELIO; e
+--   2. a Lara ve a conta no sino, com `user_id` do IGOR; e
 --      `select count(*) from bill_notifications` como ela ....... 0
 --   3. com so o dono avisado, `already_notified` lido pelo cron ... true
 --      -- a conta sai da varredura de amanha PARA TODOS
---   4. gravado o aviso do dono, o aviso da Lais:
+--   4. gravado o aviso do dono, o aviso da Lara:
 --        INSERT cru ............................ duplicate key (a UNIQUE)
 --        INSERT ... ON CONFLICT DO NOTHING ..... INSERT 0 0, sem erro
 --      (a rota usa `ignoreDuplicates: true`, que e o segundo caso)
---   5. a preferencia e do DONO: com a Lais pedindo 7 dias e o dono nos 3 do
+--   5. a preferencia e do DONO: com a Lara pedindo 7 dias e o dono nos 3 do
 --      default, a conta que vence em 5 dias NAO entra na lista de ninguem --
 --      `days_before` esta no WHERE, entao o "me avise mais cedo" dela nunca e
 --      consultado
@@ -20852,8 +20852,8 @@ END $$;
 -- ---------------------------------------------------------------------------
 -- O 009 escreveu `UNIQUE (scheduled_transaction_id, kind, reference_date)` e
 -- chamou de "a linha que impede o aplicativo de virar spam". Ela continua
--- impedindo -- so que agora POR PESSOA. Sem `user_id` ali, o aviso da Lais
--- sobre a conta da casa colide com o do Helio sobre a MESMA conta, e o
+-- impedindo -- so que agora POR PESSOA. Sem `user_id` ali, o aviso da Lara
+-- sobre a conta da casa colide com o do Igor sobre a MESMA conta, e o
 -- `ON CONFLICT DO NOTHING` do cron o descarta sem erro (medicao 4).
 --
 -- `DROP CONSTRAINT IF EXISTS` + `ADD CONSTRAINT` solto NAO seria idempotente
@@ -21081,7 +21081,7 @@ COMMENT ON COLUMN public.bill_alerts.notify_email IS
 --   * e para quem JA ve a conta o LATERAL nao acrescenta nada: a policy
 --     `group_members_select` (002) e `user_id = auth.uid() OR
 --     is_group_member(group_id)`, ou seja membro ja ve o grupo inteiro. Medido:
---     a Lais ve as 3 linhas de `group_members` da Casa com a RLS LIGADA.
+--     a Lara ve as 3 linhas de `group_members` da Casa com a RLS LIGADA.
 --
 -- O ALTER FICA -- pelas razoes que a 050 ja deu, e nao pela que eu ia escrever:
 -- uniformidade da cadeia (o `view_security_invoker_test.sql` cobra de TODAS as
@@ -21674,7 +21674,7 @@ COMMIT;
 --    pela perna 1, que e filtrada); desmarcar uma que OUTRO membro pagou NAO
 --    tira a minha parte do meu relatorio pessoal. Isto esta fora do escopo
 --    desta fase de proposito -- fechar o buraco exige decidir se o flag e do
---    pagador ou de cada participante, e isso e pergunta para o Helio, nao
+--    pagador ou de cada participante, e isso e pergunta para o Igor, nao
 --    escolha de migration. Registrado aqui para que a proxima pessoa ache a
 --    ressalva antes de achar o sintoma.
 --
@@ -21848,7 +21848,7 @@ COMMIT;
 -- ESTA MIGRATION **NAO** ACRESCENTA `AND t.include_in_total` AO `WHERE` DA
 -- VIEW. Quem ler o diff ao lado do da 060 vai estranhar: la a mesma coluna
 -- entrou como FILTRO em `category_monthly_totals`, aqui ela entra so como
--- COLUNA. A diferenca e deliberada e foi decidida pelo Helio -- Opcao A do
+-- COLUNA. A diferenca e deliberada e foi decidida pelo Igor -- Opcao A do
 -- cartao de decisao da HMO-455 (interaction `1a40529a`, respondida em
 -- 2026-10-21):
 --
@@ -22112,7 +22112,7 @@ COMMIT;
 -- ===========================================================================
 -- ORDEM COM A F3 (A ROTA/TELA DOS JUROS): A COLAGEM VEM PRIMEIRO
 -- ===========================================================================
--- A colagem em prod e do Helio; a credencial do agente em prod e RO. **A F3 nao
+-- A colagem em prod e do Igor; a credencial do agente em prod e RO. **A F3 nao
 -- pode ser mergeada antes da confirmacao da colagem desta migration.** Com o
 -- codigo da F3 no ar e a 062 ainda nao colada, um `interest_rate` diferente de
 -- zero volta `check_violation` da trava de fase e a rota devolve 500 "erro
@@ -22465,7 +22465,7 @@ COMMIT;
 --
 -- POR QUE ELA EXISTE -- A DECISAO B DA HMO-443
 -- --------------------------------------------
--- O plano `plan` da HMO-443 fez quatro perguntas ao Helio, e a B era: "despesa
+-- O plano `plan` da HMO-443 fez quatro perguntas ao Igor, e a B era: "despesa
 -- fora dos totais consome o orcamento da categoria?". A recomendacao era NAO, e
 -- foi aceita em 2026-10-20 junto com o plano (revisao 1, secao 6):
 --
@@ -23197,9 +23197,9 @@ CREATE TRIGGER release_scheduled_transaction
 -- ===========================================================================
 -- 066 -- A PARTE DA DIVISAO COM PESSOA CHEGA A QUEM A RECEBE
 -- ===========================================================================
--- O sintoma, medido em producao em 22/10/2026: a Lais lancou "Agropecuaria"
--- R$ 79,86 e dividiu com o Helio "como pessoa" (sem grupo), 90% dele. A parte
--- do Helio esta gravada (`expense_splits`, R$ 71,87, `pending`) e ele nao a ve
+-- O sintoma, medido em producao em 22/10/2026: a Lara lancou "Agropecuaria"
+-- R$ 79,86 e dividiu com o Igor "como pessoa" (sem grupo), 90% dele. A parte
+-- do Igor esta gravada (`expense_splits`, R$ 71,87, `pending`) e ele nao a ve
 -- em tela nenhuma nem em total nenhum.
 --
 -- A CAUSA
@@ -23210,7 +23210,7 @@ CREATE TRIGGER release_scheduled_transaction
 -- `group_id`) era recebido pela tela de aprovacao, que saiu na HMO-425 -- e
 -- nenhuma leitura de realizado le `expense_splits` do lado do participante.
 --
--- Decisao de produto (Helio, 22/10/2026, "A ajustada"): a divisao com pessoa
+-- Decisao de produto (Igor, 22/10/2026, "A ajustada"): a divisao com pessoa
 -- FICA, inclusive entre quem tem grupo em comum (a familia divide coisas entre
 -- os tres no grupo Casa e coisas so em par), e a parte recebida aparece para
 -- quem a recebe, no mesmo formato da parte de grupo, e entra nos totais dele.
@@ -23233,9 +23233,9 @@ CREATE TRIGGER release_scheduled_transaction
 -- ---------------------------------------------------------
 -- A view e `security_invoker`, e a despesa e uma linha PESSOAL de quem pagou:
 -- a policy de SELECT de `financial_transactions` (002) e `user_id = auth.uid()
--- OR (group_id IS NOT NULL AND is_group_member(group_id))`, entao o Helio nao
--- le a "Agropecuaria" da Lais e o JOIN nao devolveria nada. Abrir a policy
--- para o participante faria a linha INTEIRA da Lais aparecer em toda consulta
+-- OR (group_id IS NOT NULL AND is_group_member(group_id))`, entao o Igor nao
+-- le a "Agropecuaria" da Lara e o JOIN nao devolveria nada. Abrir a policy
+-- para o participante faria a linha INTEIRA da Lara aparecer em toda consulta
 -- de lancamentos que confia na RLS sem filtrar `user_id` -- a despesa dela na
 -- lista dele como se fosse dele. E a policy de `expense_splits` ja le
 -- `financial_transactions`, entao a volta criaria recursao de policy.
@@ -23640,7 +23640,7 @@ COMMENT ON TABLE public.group_closings IS
 --            prevista entra quando e paga, pela transacao que a baixa cria
 --            (RN018.3) -- entao ela nunca e item por si.
 --   acerto   um `group_settlements` registrado sem conta gerada, o acerto de
---            antes da fase 3 (RN018.11). Sem ele, quem ja pagou a Lais pelo
+--            antes da fase 3 (RN018.11). Sem ele, quem ja pagou a Lara pelo
 --            Pix receberia a mesma divida de novo na conta do fechamento.
 --
 -- Os ids sao ON DELETE SET NULL, e o valor, a data e as pessoas ficam gravados
@@ -24086,22 +24086,22 @@ END $$;
 --
 -- A BAIXA E SIMETRICA, E E ISSO QUE MANTEM AS CONTAS SOMANDO ZERO
 -- --------------------------------------------------------------
--- Um acerto de Lais para Helio quita a conta a pagar da Lais E a conta a
--- receber do Helio, pelo MESMO valor:
+-- Um acerto de Lara para Igor quita a conta a pagar da Lara E a conta a
+-- receber do Igor, pelo MESMO valor:
 --
 --     baixa = menor de (valor do acerto,
---                       o que a Lais ainda deve ao grupo,
---                       o que o Helio ainda tem a receber do grupo)
+--                       o que a Lara ainda deve ao grupo,
+--                       o que o Igor ainda tem a receber do grupo)
 --
 -- As contas de um fechamento somam zero (a 067 confere). Dar baixa do mesmo
 -- valor dos dois lados mantem a soma do que esta EM ABERTO em zero. Uma baixa
 -- diferente em cada lado -- quitar os R$ 150 inteiros da conta de R$ 500 do
--- Helio quando a Lais so devia R$ 100 -- deixaria o grupo devendo R$ 50 a
+-- Igor quando a Lara so devia R$ 100 -- deixaria o grupo devendo R$ 50 a
 -- alguem que ninguem mais cobra.
 --
--- O que passa da baixa (a Lais mandou R$ 150 e devia R$ 100) continua sendo um
+-- O que passa da baixa (a Lara mandou R$ 150 e devia R$ 100) continua sendo um
 -- acerto como os de antes da 068: entra no PROXIMO fechamento como acerto, e
--- o saldo da Lais naquele periodo sobe R$ 50. A SECAO 7 garante que o
+-- o saldo da Lara naquele periodo sobe R$ 50. A SECAO 7 garante que o
 -- fechamento leva so essa sobra, nunca o valor cheio.
 --
 -- POR QUE A CONTA FICA PAGA SEM `transaction_id` (SECAO 3)
@@ -24249,8 +24249,8 @@ ALTER TABLE public.scheduled_transactions
 -- ===========================================================================
 -- A 067 deixava o dono dar baixa na conta gerada como em qualquer conta
 -- prevista: status, paid_date, transaction_id e account_id livres. Com a fase
--- 3 isso vira um furo. A Lais que marcasse "Pagamento ao grupo" como paga pelo
--- botao comum quitaria a conta DELA e deixaria a do Helio esperando um
+-- 3 isso vira um furo. A Lara que marcasse "Pagamento ao grupo" como paga pelo
+-- botao comum quitaria a conta DELA e deixaria a do Igor esperando um
 -- dinheiro que ja saiu -- o lado de la nunca saberia. Agora a conta gerada so
 -- muda de status pela baixa do acerto, e nao se apaga.
 --
@@ -24511,10 +24511,10 @@ CREATE TRIGGER group_settlements_da_baixa
 
 -- A COMPENSACAO: QUEM DEVE AO GRUPO E TEM A RECEBER DO MESMO GRUPO
 -- ----------------------------------------------------------------
--- O Helio ficou com "A receber" de R$ 500 em dezembro, ninguem pagou, e em
+-- O Igor ficou com "A receber" de R$ 500 em dezembro, ninguem pagou, e em
 -- janeiro o fechamento gera para ele "Pagamento ao grupo" de R$ 300. As duas
 -- contas em aberto ao mesmo tempo nao fecham nunca: nenhum acerto quita uma
--- conta do Helio contra outra do Helio (`group_settlements_parties_differ`), e
+-- conta do Igor contra outra do Igor (`group_settlements_parties_differ`), e
 -- a tela sugeriria ele pagar a si mesmo. O grupo deve R$ 500 a ele e ele deve
 -- R$ 300 ao grupo: o certo e compensar, e ficar so R$ 200 a receber.
 --
@@ -24882,7 +24882,7 @@ COMMIT;
 --
 -- POR QUE A CONTA SO VIRA REALIZADO QUANDO QUITADA INTEIRA
 -- -------------------------------------------------------
--- O acerto parcial existe (RN019.4): a Leticia manda R$ 150 de uma conta de
+-- O acerto parcial existe (RN019.4): a Luciana manda R$ 150 de uma conta de
 -- R$ 400. A baixa fica registrada em `group_settlement_allocations` e a tela do
 -- grupo mostra o que falta. No RESULTADO, porem, a conta e uma linha so, como
 -- toda conta prevista do app: prevista enquanto nao foi quitada, realizada
@@ -25150,10 +25150,10 @@ COMMENT ON VIEW public.personal_category_monthly_totals IS
 -- A definicao da 055 recolada inteira (obrigacao do `CREATE OR REPLACE`), com
 -- UM ramo novo no LATERAL de `my_status`.
 --
--- A 055 deu a cada membro um estado proprio na conta do grupo: o Helio paga o
--- aluguel, e a parte da Lais continua "a pagar" ate ela dizer que passou o
+-- A 055 deu a cada membro um estado proprio na conta do grupo: o Igor paga o
+-- aluguel, e a parte da Lara continua "a pagar" ate ela dizer que passou o
 -- dinheiro a ele. No grupo que fecha isso conta a divida duas vezes: quando o
--- Helio paga, a despesa entra no periodo aberto e a parte da Lais vai para a
+-- Igor paga, a despesa entra no periodo aberto e a parte da Lara vai para a
 -- estimativa do fechamento (RN018.7) e depois para a conta dele (RN018.5). Se
 -- o aluguel continuasse "a pagar" no `my_status` dela, a previsao e a agenda
 -- dela teriam a mesma parte duas vezes.
@@ -25269,9 +25269,9 @@ GRANT SELECT ON public.scheduled_transactions_effective TO authenticated;
 --     mesmo valor;
 --   * as duas vencem na data do lancamento.
 --
--- Exemplo da RN020.5: a Lais pagou R$ 79,86 e dividiu 90% com o Helio. Ela fica
--- com a despesa de R$ 79,86 e "A receber de Helio" de R$ 71,87; ele fica com
--- "Pagamento a Lais" de R$ 71,87. Quitadas as duas, o Resultado dela e
+-- Exemplo da RN020.5: a Lara pagou R$ 79,86 e dividiu 90% com o Igor. Ela fica
+-- com a despesa de R$ 79,86 e "A receber de Igor" de R$ 71,87; ele fica com
+-- "Pagamento a Lara" de R$ 71,87. Quitadas as duas, o Resultado dela e
 -- -R$ 7,99 e o dele e -R$ 71,87.
 --
 -- O QUE ESTA MIGRATION FAZ
@@ -25307,8 +25307,8 @@ GRANT SELECT ON public.scheduled_transactions_effective TO authenticated;
 --
 -- POR QUE A PERNA DE PESSOA DA 066 SAI (SECAO 6)
 -- ----------------------------------------------
--- A 066 levava a parte do Helio para o realizado dele por `group_share_entries`,
--- no dia da despesa da Lais. Com a conta "Pagamento a Lais" a mesma parte
+-- A 066 levava a parte do Igor para o realizado dele por `group_share_entries`,
+-- no dia da despesa da Lara. Com a conta "Pagamento a Lara" a mesma parte
 -- entraria de novo pela baixa. A divida passa a ser a conta, e a parte deixa
 -- de ser linha da view.
 --
@@ -25448,7 +25448,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS scheduled_transactions_expense_split_user_key
 -- SECAO 4: A TRAVA DA CONTA DA DIVISAO
 -- ===========================================================================
 -- O molde e o da 067. A conta e do dono, e a policy de UPDATE do 005 deixa o
--- dono mexer em tudo na linha dele -- inclusive baixar "Pagamento a Lais" de
+-- dono mexer em tudo na linha dele -- inclusive baixar "Pagamento a Lara" de
 -- R$ 71,87 para R$ 0,01. Entao, na sessao do app:
 --
 --   * nao nasce conta com `expense_split_id`: ela so nasce da divisao;
@@ -25879,10 +25879,10 @@ COMMIT;
 -- principal de cada parcela e transferencia nos dois lados. So os juros entram
 -- no Resultado, receita de quem emprestou e despesa de quem pegou.
 --
--- Exemplo: o Helio empresta R$ 1.000 para a Lais em 2x, com 10% de juros. As
+-- Exemplo: o Igor empresta R$ 1.000 para a Lara em 2x, com 10% de juros. As
 -- parcelas sao de R$ 550. Em cada uma, R$ 500 sao principal voltando e R$ 50
--- sao juro. O Resultado do Helio ganha R$ 50 de receita por parcela, e o da
--- Lais ganha R$ 50 de despesa. Os R$ 1.000 nao entram em nenhum dos dois.
+-- sao juro. O Resultado do Igor ganha R$ 50 de receita por parcela, e o da
+-- Lara ganha R$ 50 de despesa. Os R$ 1.000 nao entram em nenhum dos dois.
 --
 -- O QUE JA ESTAVA CERTO, E O QUE FALTAVA
 -- --------------------------------------
@@ -26180,7 +26180,7 @@ CREATE TRIGGER mybank_installments_juro_da_baixa
 -- `amount` POSITIVO, o sinal em `transaction_type`. So a divida da propria
 -- sessao (`borrower_user_id = auth.uid()`, como a `mybank_due_entries`): a RLS
 -- das tabelas entrega a parcela tambem a quem emprestou, e sem o filtro o juro
--- da Lais entraria na leitura do Helio com o `user_id` dela.
+-- da Lara entraria na leitura do Igor com o `user_id` dela.
 --
 -- Sem filtro de status do emprestimo: a parcela paga de um emprestimo
 -- quitado, ou cancelado depois, foi dinheiro pago de verdade.
@@ -26314,7 +26314,7 @@ COMMIT;
 -- e uma linha da fatura, e a fatura e que conta: no mes do VENCIMENTO dela,
 -- realizada quando foi paga.
 --
--- Exemplo: o Helio compra R$ 300 no mercado e R$ 90 na farmacia no cartao, em
+-- Exemplo: o Igor compra R$ 300 no mercado e R$ 90 na farmacia no cartao, em
 -- outubro. A fatura de outubro vence em 05/11 e ele a paga em 03/11. O
 -- Resultado de outubro nao tem nada do cartao. O de novembro tem R$ 390 de
 -- Despesas: R$ 300 em Alimentacao e R$ 90 em Saude, as categorias das compras.
@@ -26593,7 +26593,7 @@ COMMIT;
 -- 073_rebalanceamento_da_carteira.sql
 --
 -- O rebalanceamento da carteira, no mesmo desenho da planilha "Rebalanceamento
--- de Carteira" que o Helio usa hoje (aba Controle + aba Setores).
+-- de Carteira" que o Igor usa hoje (aba Controle + aba Setores).
 --
 -- A CONTA DA PLANILHA, QUE O APP PASSA A FAZER
 -- --------------------------------------------
@@ -26620,7 +26620,7 @@ COMMIT;
 --
 -- Setor e texto livre, e nao catalogo, pelo mesmo motivo de `investment_assets`
 -- ser por usuario (ver o cabecalho da 021): a lista de setores da planilha e a
--- do Helio, e um catalogo fechado deixaria o primeiro setor que faltasse sem
+-- do Igor, e um catalogo fechado deixaria o primeiro setor que faltasse sem
 -- jeito de ser escrito.
 --
 -- RLS: nada a fazer. As quatro policies de `investment_assets` (021) ja prendem
@@ -26769,7 +26769,7 @@ COMMIT;
 -- ===========================================================================
 -- 075 -- A CONTA FIXA E A PREVISTA DIVIDIDAS COM UMA CONEXAO (RN020.8 a RN020.11)
 -- ===========================================================================
--- O pedido (Helio, 27/10/2026, testando entre a conta dele e a da Lais):
+-- O pedido (Igor, 27/10/2026, testando entre a conta dele e a da Lara):
 -- "Conexoes devem funcionar assim como grupos: quando lancar contas, ficar
 -- registrado na conexao, aparecer pra quem vai receber como receita prevista e
 -- pra quem paga como despesa, pra saber o quanto tem que pagar por mes."
@@ -26781,8 +26781,8 @@ COMMIT;
 -- para o outro. Mas o formulario oferece "Dividir esta despesa" tambem na
 -- despesa FIXA (vira `recurring_rules`), na PREVISTA (vira
 -- `scheduled_transactions`) e na compra PARCELADA -- e nos tres a divisao com
--- pessoa era descartada em silencio. O aluguel dividido com a Lais virava uma
--- conta so do Helio, e a Lais nao via nada. No grupo isso funciona porque a
+-- pessoa era descartada em silencio. O aluguel dividido com a Lara virava uma
+-- conta so do Igor, e a Lara nao via nada. No grupo isso funciona porque a
 -- conta do grupo tem `group_id`, e a 067 cuida do resto.
 --
 -- O QUE ESTA MIGRATION FAZ
@@ -26802,15 +26802,15 @@ COMMIT;
 --
 -- COMO FICA, NO EXEMPLO
 -- ---------------------
--- O Helio lanca "Aluguel" fixo de R$ 2.000, todo dia 10, dividido 40% com a
--- Lais. A cada mes da agenda:
---   * o Helio tem a conta "Aluguel" de R$ 2.000 (despesa prevista, inteira:
+-- O Igor lanca "Aluguel" fixo de R$ 2.000, todo dia 10, dividido 40% com a
+-- Lara. A cada mes da agenda:
+--   * o Igor tem a conta "Aluguel" de R$ 2.000 (despesa prevista, inteira:
 --     quem paga conta a despesa inteira, como na RN020.2);
---   * o Helio tem "A receber de Lais — Aluguel" de R$ 800 (receita prevista);
---   * a Lais tem "Pagamento a Helio — Aluguel" de R$ 800 (despesa prevista).
--- As tres vencem no dia 10. Quitadas, o Resultado do Helio e -R$ 1.200 e o da
--- Lais e -R$ 800. Cada lado quita a propria conta com a baixa de sempre
--- (RN020.6), e o Helio pagar o aluguel nao quita a parte da Lais.
+--   * o Igor tem "A receber de Lara — Aluguel" de R$ 800 (receita prevista);
+--   * a Lara tem "Pagamento a Igor — Aluguel" de R$ 800 (despesa prevista).
+-- As tres vencem no dia 10. Quitadas, o Resultado do Igor e -R$ 1.200 e o da
+-- Lara e -R$ 800. Cada lado quita a propria conta com a baixa de sempre
+-- (RN020.6), e o Igor pagar o aluguel nao quita a parte da Lara.
 --
 -- A OCORRENCIA DA REGRA HERDA A PARTE
 -- -----------------------------------
@@ -26824,7 +26824,7 @@ COMMIT;
 -- QUANDO A CONTA PREVISTA NAO VALE MAIS
 -- -------------------------------------
 -- Pular ou cancelar a conta (ou a regra ser encerrada) tira as duas contas
--- geradas. Pagar a conta mantem as duas: a divida da Lais continua ate ela
+-- geradas. Pagar a conta mantem as duas: a divida da Lara continua ate ela
 -- pagar a dela. Se uma conta gerada ja foi paga e a conta prevista mudou de
 -- valor ou de data, ou foi pulada, o banco recusa -- o mesmo criterio da
 -- RN020.3. Quem precisa mudar desfaz a baixa antes.
@@ -29627,21 +29627,21 @@ COMMENT ON TABLE public.registro_entrar_como IS
 -- ===========================================================================
 -- 081 -- O PAGAMENTO ENTRE PESSOAS CHEGA A QUEM RECEBE
 -- ===========================================================================
--- O pedido (Helio, 04/11/2026, validando o fluxo da familia): ele lancou
--- "Pagamento para Lais" R$ 607,95 saindo da Conta Corrente dele, e para a Lais
+-- O pedido (Igor, 04/11/2026, validando o fluxo da familia): ele lancou
+-- "Pagamento para Lara" R$ 607,95 saindo da Conta Corrente dele, e para a Lara
 -- nao apareceu nada. Fora de grupo, cada um lancava o proprio lado, e o lado de
 -- quem recebe ficava esquecido.
 --
--- Decisao de produto (Helio, 04/11/2026): "ela confirma com 1 clique". Quem
+-- Decisao de produto (Igor, 04/11/2026): "ela confirma com 1 clique". Quem
 -- paga marca para quem foi o pagamento; para quem recebe aparece
--- "Helio te pagou R$ 607,95 -- a lancar", ela escolhe a conta em que o dinheiro
+-- "Igor te pagou R$ 607,95 -- a lancar", ela escolhe a conta em que o dinheiro
 -- caiu e confirma.
 --
 -- POR QUE A CONFIRMACAO, E NAO A RECEITA ENTRANDO SOZINHA
 -- ------------------------------------------------------
 -- E a objecao 1 da 007 e o mesmo desenho do acerto de grupo (fase 12,
 -- `lib/perna-da-contraparte.ts`): ninguem lanca na conta de outra pessoa. So a
--- Lais sabe em qual conta o Pix caiu; um trigger escolhendo a conta dela erraria
+-- Lara sabe em qual conta o Pix caiu; um trigger escolhendo a conta dela erraria
 -- o saldo de terceiro em silencio. A perna dela nasce na SESSAO dela, pela rota
 -- `app/api/pagamentos-entre-pessoas/[id]/confirmar`.
 --
@@ -29720,8 +29720,8 @@ COMMENT ON TABLE public.pagamentos_entre_pessoas IS
 -- ===========================================================================
 -- SECAO 3: AS TRAVAS
 -- ===========================================================================
--- SECURITY DEFINER porque, no UPDATE da Lais, a trava confere a despesa do
--- Helio (que a RLS nao deixa ela ler) e, no INSERT do Helio, nao precisa ler
+-- SECURITY DEFINER porque, no UPDATE da Lara, a trava confere a despesa do
+-- Igor (que a RLS nao deixa ela ler) e, no INSERT do Igor, nao precisa ler
 -- nada dela. Le so as colunas de que precisa e nao devolve nada.
 CREATE OR REPLACE FUNCTION public.pagamentos_entre_pessoas_trava()
 RETURNS trigger
@@ -29923,7 +29923,7 @@ GRANT EXECUTE ON FUNCTION public.pessoas_para_pagamento() TO authenticated;
 -- ===========================================================================
 -- 082 -- A FATURA VENCE EM DIA UTIL
 -- ===========================================================================
--- O pedido (Helio, 06/11/2026, comparando com o app Minhas Financas): no
+-- O pedido (Igor, 06/11/2026, comparando com o app Minhas Financas): no
 -- Minhas Financas o cartao C6 que vence dia 20 aparece com "20/NOV" riscado e
 -- "23/NOV" no lugar. 20/11/2026 e sexta-feira e feriado (Consciencia Negra),
 -- 21 e 22 sao fim de semana. Em dezembro o mesmo cartao vence 21/12, porque
@@ -29939,8 +29939,8 @@ GRANT EXECUTE ON FUNCTION public.pessoas_para_pagamento() TO authenticated;
 -- E UMA OPCAO DO CARTAO, LIGADA POR PADRAO
 -- ----------------------------------------
 -- No Minhas Financas isso e o interruptor "Vencimento em dias uteis" do
--- cadastro do cartao, marcado em cartao novo. Os cartoes do Helio la mostram os
--- dois casos: o C6 Helio (marcado) vai de 20/11 para 23/11; o C6 Leticia e o
+-- cadastro do cartao, marcado em cartao novo. Os cartoes do Igor la mostram os
+-- dois casos: o C6 Igor (marcado) vai de 20/11 para 23/11; o C6 Luciana e o
 -- BRB (desmarcados) ficam em 20/11 e 15/11. Aqui e a coluna
 -- `financial_accounts.vencimento_em_dia_util`, DEFAULT true.
 --
@@ -30220,7 +30220,7 @@ ALTER VIEW public.card_invoice_lines SET (security_invoker = true);
 -- ===========================================================================
 -- 083 -- TAGS E "IGNORAR EM ORCAMENTOS" NO LANCAMENTO
 -- ===========================================================================
--- O pedido (Helio, 06/11/2026, comparando com o app Minhas Financas): o
+-- O pedido (Igor, 06/11/2026, comparando com o app Minhas Financas): o
 -- formulario de despesa do Minhas Financas tem "Observacoes e hashtags" (com uma
 -- tela de Tags) e os interruptores "Ignorar nos graficos", "Ignorar em
 -- Orcamentos", "Ignorar em Economia Mensal", "Ignorar nos totais" e "Ignorar no
@@ -30390,7 +30390,7 @@ COMMIT;
 -- ===========================================================================
 -- 084 -- MARCAR UMA CONTA FIXA COMO ASSINATURA
 -- ===========================================================================
--- O pedido (Helio, 07/11/2026): "Nas contas fixas do cartao podemos criar um
+-- O pedido (Igor, 07/11/2026): "Nas contas fixas do cartao podemos criar um
 -- check ou toggle para identificar uma conta fixa como assinatura e
 -- posteriormente ela estar listada nas assinaturas pro usuario ter um controle
 -- de quanto gasta com assinaturas."

@@ -451,7 +451,7 @@ jobs:
       - name: Pagamento de fatura nao conta a despesa duas vezes
         run: $PSQL -f database/tests/card_invoice_payment_test.sql
 
-      # A auditoria e o arquivo que o Helio COLA no SQL Editor de producao
+      # A auditoria e o arquivo que o Igor COLA no SQL Editor de producao
       # antes de aplicar a 015. Um nome de coluna errado ali nao aparece em
       # lugar nenhum ate o momento em que ele precisa da resposta -- e a
       # resposta que ele precisa e sobre dinheiro ja gravado.
@@ -2763,8 +2763,8 @@ jobs:
 
       # A fase 10 (HMO-277): o lado da RECEITA, que ate aqui nao existia -- zero
       # ocorrencias de credito de grupo em qualquer cartao ou lista de receita.
-      # No mes da internet do C6 o Helio tem R$ 106,60 a receber da Lais e da
-      # Bia, e nada na tela dele dizia isso.
+      # No mes da internet do C6 o Igor tem R$ 106,60 a receber da Lara e da
+      # Bel, e nada na tela dele dizia isso.
       #
       # O QUE AS ASSERCOES PROVAM, E POR QUE SAO SEPARADAS POR CARTAO
       # -------------------------------------------------------------
@@ -3398,7 +3398,7 @@ jobs:
       - name: Puxar para atualizar nao vale dentro do menu (em navegador)
         run: npm run test:puxar-no-menu-dom
 
-      # HMO-271 (HMO-245 fase 5). A tela onde o Helio configura a divisao:
+      # HMO-271 (HMO-245 fase 5). A tela onde o Igor configura a divisao:
       # seletor de modo, um slider por membro, e a direita o % e o R$ de cada
       # um. A ARITMETICA dela ja e coberta pelas suites de divisao e de
       # fechamento; o que so esta prova e a FIACAO -- mexer no numero de um
@@ -4639,7 +4639,7 @@ jobs:
       # guarda o que o banco GRAVA, ou o que a tela MOSTRA? Cinco guardavam
       # leitura de painel (cash-flow, previsto-bloco, realizado-e-previsao,
       # periodo-painel, cron-ledger) e foram apagados -- a suite `test:*` de
-      # cada um continua no CI, e o Helio decidiu em 2026-10-07 que a prova de
+      # cada um continua no CI, e o Igor decidiu em 2026-10-07 que a prova de
       # que ela MEDE so se paga onde errar move dinheiro.
       #
       # Estes tres ficaram porque cada um guarda uma linha gravada, e o mutante
@@ -5081,7 +5081,7 @@ jobs:
       # A 061 publica `include_in_total` na `card_invoice_lines` e NAO filtra
       # por ela: desconsiderar uma compra tira a linha so dos RELATORIOS, e o
       # total da FATURA continua inteiro -- Opcao A da HMO-455, decidida pelo
-      # Helio (interaction `1a40529a`, 2026-10-21), porque a fatura do app tem
+      # Igor (interaction `1a40529a`, 2026-10-21), porque a fatura do app tem
       # de bater com a do banco. A secao 3 do teste e o que prende essa decisao
       # em numero (1.700,00 com a linha desmarcada dentro).
       #
@@ -5118,7 +5118,7 @@ jobs:
       #   * `(-t.amount) * include_in_total::int`        secao 3, e SO ela (a
       #     contagem continua 2 e a coluna continua `false`). Este mutante
       #     existe por causa do sitio do de cima: sem ele, o `1700.00` da
-      #     secao 3 -- que e a decisao do Helio em numero -- nao teria nenhuma
+      #     secao 3 -- que e a decisao do Igor em numero -- nao teria nenhuma
       #     mutacao que so ele mate
       #   * `true AS include_in_total`                   secao 2 (o notebook)
       #   * `NOT t.include_in_total`                     secao 2 (a geladeira)
@@ -5654,7 +5654,7 @@ jobs:
       # `group_share_entries` ganha a perna de `expense_splits` (sem grupo),
       # filtrada por auth.uid() numa funcao SECURITY DEFINER. Controle negativo
       # medido: a suite contra um banco parado na 064 fica VERMELHA na primeira
-      # assercao ("o Helio tem UMA parte de pessoa -> esperado 1, obtido 0").
+      # assercao ("o Igor tem UMA parte de pessoa -> esperado 1, obtido 0").
       - name: 066_parte_recebida_de_divisao_com_pessoa
         run: $PSQL -f database/migrations/066_parte_recebida_de_divisao_com_pessoa.sql
 
@@ -5779,7 +5779,7 @@ jobs:
       # (`group_closing_entries` e a terceira perna do rollup do mes) e a conta
       # prevista do grupo sai da previsao de todos quando alguem a paga. O
       # grupo sem dia de fechamento nao muda. Controle negativo medido: a suite
-      # contra um banco parado na 068 fica VERMELHA em "Lais: nenhuma parte do
+      # contra um banco parado na 068 fica VERMELHA em "Lara: nenhuma parte do
       # que OUTRO pagou na Casa -> esperado 0, obtido 1".
       - name: 069_resultado_pelo_fechamento
         run: $PSQL -f database/migrations/069_resultado_pelo_fechamento.sql
@@ -5850,7 +5850,7 @@ jobs:
       # ou a parte muda e recusadas (PDG02) quando um dos lados ja deu baixa. A
       # perna de pessoa que a 066 pos em `group_share_entries` sai. Controle
       # negativo medido: a suite contra um banco parado na 069 fica VERMELHA em
-      # "Lais: A receber de Helio, R$ 71,87, vencendo no dia do lancamento ->
+      # "Lara: A receber de Igor, R$ 71,87, vencendo no dia do lancamento ->
       # esperado income/71.87/..., obtido <NULL>".
       - name: 070_divisao_com_pessoa_no_lancamento
         run: $PSQL -f database/migrations/070_divisao_com_pessoa_no_lancamento.sql
@@ -6839,7 +6839,7 @@ jobs:
       #
       # O controle negativo externo do arquivo de teste: contra um banco parado
       # na 056 ele fica VERMELHO na primeira assercao, com o defeito impresso
-      # ("esperado Ana, Helio, Lais; obtido Helio").
+      # ("esperado Ana, Igor, Lara; obtido Igor").
       - name: O aviso da conta de grupo vai para cada membro, nao so para o dono
         run: $PSQL -f database/tests/057_aviso_de_vencimento_por_destinatario_test.sql
 

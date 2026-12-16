@@ -1,7 +1,7 @@
 -- =====================================================
 -- Teste do cartao pela fatura no Resultado (072)
 -- =====================================================
--- O cartao do Helio atravessando o banco, e prova:
+-- O cartao do Igor atravessando o banco, e prova:
 --
 --   1. a compra no cartao nao entra no Resultado no mes da compra, e o que
 --      ele lancou fora do cartao continua entrando;
@@ -97,36 +97,36 @@ END $$;
 -- =====================================================
 -- Fixture
 -- =====================================================
---   Helio a1, Lais b1, Leticia e1
---   Helio: corrente c1; cartao c2 (fecha dia 28, vence dia 5)
---   Lais: cartao c3 (fecha dia 28, vence dia 5) e corrente c4
+--   Igor a1, Lara b1, Luciana e1
+--   Igor: corrente c1; cartao c2 (fecha dia 28, vence dia 5)
+--   Lara: cartao c3 (fecha dia 28, vence dia 5) e corrente c4
 --
---   Outubro, no cartao do Helio (fatura de outubro, vence em 05/11):
+--   Outubro, no cartao do Igor (fatura de outubro, vence em 05/11):
 --     10/10  Mercado            R$ 300  Alimentacao
 --     12/10  Presente           R$  50  Alimentacao, FORA DOS TOTAIS
 --     15/10  Farmacia           R$  90  Saude
 --     20/10  Estorno do mercado R$  40  Alimentacao (income)
 --     22/10  Estorno do Uber    R$  30  Transporte (income), sem compra
---   29/10, no cartao do Helio:   Livraria R$ 120 Educacao (fatura de novembro)
---   05/10, na corrente do Helio: Feira R$ 200 Alimentacao
+--   29/10, no cartao do Igor:   Livraria R$ 120 Educacao (fatura de novembro)
+--   05/10, na corrente do Igor: Feira R$ 200 Alimentacao
 --
 --   A fatura de outubro soma 300 + 50 + 90 - 40 - 30 = R$ 370 no banco, e
 --   R$ 320 no Resultado (sem os R$ 50 fora dos totais).
 INSERT INTO auth.users (id, email) VALUES
-  ('a0720000-0000-0000-0000-0000000000a1', 'helio@cartao72.local'),
-  ('a0720000-0000-0000-0000-0000000000b1', 'lais@cartao72.local'),
-  ('a0720000-0000-0000-0000-0000000000e1', 'leticia@cartao72.local');
+  ('a0720000-0000-0000-0000-0000000000a1', 'igor@cartao72.local'),
+  ('a0720000-0000-0000-0000-0000000000b1', 'lara@cartao72.local'),
+  ('a0720000-0000-0000-0000-0000000000e1', 'luciana@cartao72.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
-  ('a0720000-0000-0000-0000-0000000000a1', 'Helio', FALSE),
-  ('a0720000-0000-0000-0000-0000000000b1', 'Lais', FALSE),
-  ('a0720000-0000-0000-0000-0000000000e1', 'Leticia', FALSE);
+  ('a0720000-0000-0000-0000-0000000000a1', 'Igor', FALSE),
+  ('a0720000-0000-0000-0000-0000000000b1', 'Lara', FALSE),
+  ('a0720000-0000-0000-0000-0000000000e1', 'Luciana', FALSE);
 
 INSERT INTO public.financial_accounts (id, user_id, name, account_type, closing_day, due_day) VALUES
-  ('a0720000-0000-0000-0000-0000000000c1', 'a0720000-0000-0000-0000-0000000000a1', 'Corrente do Helio', 'checking', NULL, NULL),
-  ('a0720000-0000-0000-0000-0000000000c2', 'a0720000-0000-0000-0000-0000000000a1', 'Cartao do Helio', 'credit_card', 28, 5),
-  ('a0720000-0000-0000-0000-0000000000c3', 'a0720000-0000-0000-0000-0000000000b1', 'Cartao da Lais', 'credit_card', 28, 5),
-  ('a0720000-0000-0000-0000-0000000000c4', 'a0720000-0000-0000-0000-0000000000b1', 'Corrente da Lais', 'checking', NULL, NULL);
+  ('a0720000-0000-0000-0000-0000000000c1', 'a0720000-0000-0000-0000-0000000000a1', 'Corrente do Igor', 'checking', NULL, NULL),
+  ('a0720000-0000-0000-0000-0000000000c2', 'a0720000-0000-0000-0000-0000000000a1', 'Cartao do Igor', 'credit_card', 28, 5),
+  ('a0720000-0000-0000-0000-0000000000c3', 'a0720000-0000-0000-0000-0000000000b1', 'Cartao da Lara', 'credit_card', 28, 5),
+  ('a0720000-0000-0000-0000-0000000000c4', 'a0720000-0000-0000-0000-0000000000b1', 'Corrente da Lara', 'checking', NULL, NULL);
 
 INSERT INTO public.financial_transactions
   (id, user_id, service_id, category_id, account_id, description, amount,
@@ -153,26 +153,26 @@ VALUES
   ('a0720000-0000-0000-0000-000000000f07', 'a0720000-0000-0000-0000-0000000000a1',
    '8730cd96-d656-4c48-863e-673e1016a832', 'b9db286c-ce4f-4fbe-b0bf-f3133185f90f',
    'a0720000-0000-0000-0000-0000000000c1', 'Feira', -200.00, DATE '2026-10-05', 'expense', TRUE),
-  -- A Lais tem uma compra no cartao dela, na fatura de outubro.
+  -- A Lara tem uma compra no cartao dela, na fatura de outubro.
   ('a0720000-0000-0000-0000-000000000f08', 'a0720000-0000-0000-0000-0000000000b1',
    '8730cd96-d656-4c48-863e-673e1016a832', 'b9db286c-ce4f-4fbe-b0bf-f3133185f90f',
    'a0720000-0000-0000-0000-0000000000c3', 'Padaria', -25.00, DATE '2026-10-08', 'expense', TRUE);
 
--- A fatura de outubro do Helio fechada, como o fechamento a grava: a conta a
--- pagar com a chave canonica, vencendo em 05/11. E a da Lais, tambem fechada.
+-- A fatura de outubro do Igor fechada, como o fechamento a grava: a conta a
+-- pagar com a chave canonica, vencendo em 05/11. E a da Lara, tambem fechada.
 INSERT INTO public.scheduled_transactions
   (id, user_id, category_id, account_id, description, amount, due_date, status, notes)
 VALUES
   ('a0720000-0000-0000-0000-000000000d01', 'a0720000-0000-0000-0000-0000000000a1',
    'b9db286c-ce4f-4fbe-b0bf-f3133185f90f', 'a0720000-0000-0000-0000-0000000000c2',
-   'Fatura Cartao do Helio - 10/2026', 370.00, DATE '2026-11-05', 'pending',
+   'Fatura Cartao do Igor - 10/2026', 370.00, DATE '2026-11-05', 'pending',
    'fatura:2026-10-01:a0720000-0000-0000-0000-0000000000c2'),
   ('a0720000-0000-0000-0000-000000000d02', 'a0720000-0000-0000-0000-0000000000b1',
    'b9db286c-ce4f-4fbe-b0bf-f3133185f90f', 'a0720000-0000-0000-0000-0000000000c3',
-   'Fatura Cartao da Lais - 10/2026', 25.00, DATE '2026-11-05', 'pending',
+   'Fatura Cartao da Lara - 10/2026', 25.00, DATE '2026-11-05', 'pending',
    'fatura:2026-10-01:a0720000-0000-0000-0000-0000000000c3');
 
--- A Lais ja pagou a dela, em 03/11. So a perna de saida: a de entrada nao muda
+-- A Lara ja pagou a dela, em 03/11. So a perna de saida: a de entrada nao muda
 -- nada que este teste mede.
 INSERT INTO public.financial_transactions
   (id, user_id, service_id, category_id, account_id, description, amount,
@@ -180,7 +180,7 @@ INSERT INTO public.financial_transactions
 VALUES
   ('a0720000-0000-0000-0000-000000000f13', 'a0720000-0000-0000-0000-0000000000b1',
    '8730cd96-d656-4c48-863e-673e1016a832', '3f2d1c4a-9b6e-4d80-a1f5-2c7e8b30d941',
-   'a0720000-0000-0000-0000-0000000000c4', 'Fatura Cartao da Lais - 10/2026', -25.00,
+   'a0720000-0000-0000-0000-0000000000c4', 'Fatura Cartao da Lara - 10/2026', -25.00,
    DATE '2026-11-03', 'transfer', 'fatura:2026-10-01:a0720000-0000-0000-0000-0000000000c3');
 UPDATE public.scheduled_transactions
    SET status = 'paid', paid_date = DATE '2026-11-03',
@@ -193,7 +193,7 @@ UPDATE public.scheduled_transactions
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0720000-0000-0000-0000-0000000000a1';
 
-SELECT pg_temp.expect_num('o Resultado de outubro do Helio nao tem o cartao, so a feira na corrente',
+SELECT pg_temp.expect_num('o Resultado de outubro do Igor nao tem o cartao, so a feira na corrente',
   pg_temp.resultado(DATE '2026-10-01'), -200.00);
 SELECT pg_temp.expect_num('Alimentacao de outubro e so a feira',
   pg_temp.despesa(DATE '2026-10-01', 'b9db286c-ce4f-4fbe-b0bf-f3133185f90f'), 200.00);
@@ -216,7 +216,7 @@ RESET ROLE;
 -- =====================================================
 -- SECAO 3: a fatura paga entra no mes do vencimento
 -- =====================================================
--- O Helio paga em 30/10, adiantado, R$ 400: mais do que os R$ 370 da fatura.
+-- O Igor paga em 30/10, adiantado, R$ 400: mais do que os R$ 370 da fatura.
 -- A baixa grava as duas pernas `transfer` com a chave, como
 -- app/api/scheduled-transactions/[id]/pay/route.ts.
 INSERT INTO public.financial_transactions
@@ -225,7 +225,7 @@ INSERT INTO public.financial_transactions
 VALUES
   ('a0720000-0000-0000-0000-000000000f11', 'a0720000-0000-0000-0000-0000000000a1',
    '8730cd96-d656-4c48-863e-673e1016a832', '3f2d1c4a-9b6e-4d80-a1f5-2c7e8b30d941',
-   'a0720000-0000-0000-0000-0000000000c1', 'Fatura Cartao do Helio - 10/2026', -400.00,
+   'a0720000-0000-0000-0000-0000000000c1', 'Fatura Cartao do Igor - 10/2026', -400.00,
    DATE '2026-10-30', 'transfer', 'fatura:2026-10-01:a0720000-0000-0000-0000-0000000000c2');
 INSERT INTO public.financial_transactions
   (id, user_id, service_id, category_id, account_id, description, amount,
@@ -233,7 +233,7 @@ INSERT INTO public.financial_transactions
 VALUES
   ('a0720000-0000-0000-0000-000000000f12', 'a0720000-0000-0000-0000-0000000000a1',
    '8730cd96-d656-4c48-863e-673e1016a832', '3f2d1c4a-9b6e-4d80-a1f5-2c7e8b30d941',
-   'a0720000-0000-0000-0000-0000000000c2', 'Pagamento — Fatura Cartao do Helio - 10/2026', 400.00,
+   'a0720000-0000-0000-0000-0000000000c2', 'Pagamento — Fatura Cartao do Igor - 10/2026', 400.00,
    DATE '2026-10-30', 'transfer', 'fatura:2026-10-01:a0720000-0000-0000-0000-0000000000c2',
    'a0720000-0000-0000-0000-000000000f11');
 UPDATE public.scheduled_transactions
@@ -344,16 +344,16 @@ UPDATE public.scheduled_transactions
 -- =====================================================
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0720000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect_text('a Lais ve so a fatura dela',
+SELECT pg_temp.expect_text('a Lara ve so a fatura dela',
   pg_temp.linhas_pagas('TRUE'),
   'Padaria/25.00/2026-11-05/2026-11-01/2026-11-03/true');
-SELECT pg_temp.expect_num('o Resultado de novembro da Lais e a padaria',
+SELECT pg_temp.expect_num('o Resultado de novembro da Lara e a padaria',
   pg_temp.resultado(DATE '2026-11-01'), -25.00);
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0720000-0000-0000-0000-0000000000e1';
-SELECT pg_temp.expect_text('a Leticia nao ve fatura nenhuma',
+SELECT pg_temp.expect_text('a Luciana nao ve fatura nenhuma',
   pg_temp.linhas_pagas('TRUE'), '');
 RESET ROLE;
 

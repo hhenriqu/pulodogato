@@ -89,7 +89,7 @@ import { toCents, toReais } from "@/lib/settlement";
  * O tipo das duas pernas. Ver "POR QUE AS DUAS PERNAS SAO `transfer`" acima.
  *
  * Constante com nome, e nao literal espalhado, porque e a UNICA linha a mudar
- * se o Helio preferir `income` para quem recebe depois de ver a medicao.
+ * se o Igor preferir `income` para quem recebe depois de ver a medicao.
  */
 export const TIPO_DA_PERNA = "transfer" as const;
 

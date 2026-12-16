@@ -21,7 +21,7 @@
 // A BASE NAO E UM NUMERO DIGITADO
 // -------------------------------
 // Na planilha, "Quero" multiplica o % ideal pelo "Valor na Corretora" (M3),
-// digitado a mao. Na planilha do Helio M3 estava em R$ 1.649,11 com R$ 3.100,26
+// digitado a mao. Na planilha do Igor M3 estava em R$ 1.649,11 com R$ 3.100,26
 // em ativos -- e por isso 12 dos 21 ativos apareciam "Aguardar": a soma do
 // "Quero" era METADE do que ele ja tinha. Aqui a base e o valor dos ativos que
 // participam MAIS o aporte que a pessoa digita na tela, e nao ha como as duas
@@ -411,7 +411,7 @@ export function modeloDoTipo(tipo: string): ModeloDaCalculadora {
 /**
  * A media ponderada. Criterio sem valor fica fora da conta (e da soma das
  * importancias), em vez de contar como zero: zero e "pessimo", e nao
- * "nao avaliei". Valor fora de 0 a 10 e preso na faixa -- na planilha do Helio
+ * "nao avaliei". Valor fora de 0 a 10 e preso na faixa -- na planilha do Igor
  * dois criterios estavam com 11 e 12, e o resultado passava do teto.
  * Devolve NULL quando nada foi avaliado.
  */

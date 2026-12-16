@@ -171,7 +171,7 @@ export interface EstimativaDoGrupo extends EstimativaDoMembro {
 }
 
 /**
- * O texto da linha: "Despesas do Grupo Casa", o nome que o Helio pediu. Que e
+ * O texto da linha: "Despesas do Grupo Casa", o nome que o Igor pediu. Que e
  * PREVISTO a linha diz pelo lugar (so o Previsto a recebe) e pelo selo da tela
  * ("previsto até o fechamento de 01/11", `seloDoGrupo`).
  */
@@ -266,13 +266,13 @@ export function separarPeloFechamento<T extends PrevistaDaAgenda>(
  *
  * "O lancamento no grupo de outubro deveria fechar dia 01 e aparecer pras
  * pessoas em novembro apenas. Pode aparecer mas como previsto, e bem claro que
- * e o previsto." O aluguel que o Helio lancou com vencimento em outubro nao e
- * uma conta da Leticia em outubro: o que ela deve do grupo vira UMA conta no
+ * e o previsto." O aluguel que o Igor lancou com vencimento em outubro nao e
+ * uma conta da Luciana em outubro: o que ela deve do grupo vira UMA conta no
  * dia do fechamento (RN017, D3). Ate la ele aparece para ela so dentro da
  * estimativa daquele fechamento, no mes dele, como previsto -- e e
  * `lerEstimativasDoFechamento` que o leva para la, com o detalhe por despesa.
  * Ficar tambem aqui, pela parte dela, era a mesma divida duas vezes, em dois
- * meses (foram os R$ 78,39 que a Leticia viu em outubro numa conta nova).
+ * meses (foram os R$ 78,39 que a Luciana viu em outubro numa conta nova).
  *
  * A MINHA CONTA FICA PELO VALOR CHEIO, que e o que sai da minha conta no dia em
  * que eu a pagar. O que os outros me devem dela entra na estimativa "A receber
