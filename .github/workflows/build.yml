@@ -107,7 +107,7 @@ jobs:
   # IMAGEM DOCKER
   # ---------------------------------------------------------------------------
   # Herdado da Fase 1 (HMO-116): o ambiente do agente nao tem Docker, entao esta
-  # validacao so podia existir aqui ou na maquina do Helio. Ate agora ela nao
+  # validacao so podia existir aqui ou na maquina do Igor. Ate agora ela nao
   # existia em lugar nenhum -- o Dockerfile estava commitado, com estagio de
   # `deps`, `builder` e `runner`, e ninguem nunca o tinha rodado.
   #

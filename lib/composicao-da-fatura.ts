@@ -1,7 +1,7 @@
 // =============================================================================
 // A COMPOSICAO DA FATURA: FIXO, ASSINATURA, PARCELADO E ESPORADICO
 // =============================================================================
-// O pedido (Helio, 22/11/2026): "preciso saber a composicao do meu cartao de
+// O pedido (Igor, 22/11/2026): "preciso saber a composicao do meu cartao de
 // credito. Entre o que e gasto recorrente como fixo ou assinatura, e o que
 // tenho parcelado e esporadico." Uma rosca com a legenda embaixo, o MENSAL
 // dentro da fatura, e nos paineis (Cartoes e o inicial) uma chave para o TOTAL:

@@ -2832,7 +2832,7 @@ A PARTE E O RATEIO DA DESPESA DE GRUPO: OS DOIS RUNNERS QUE VIRAM STEP
 origem: nova (HMO-329, triagem da divida da HMO-322 -- lote 1/4)
 =======================================================================
 A HMO-322 achou 43 runners de mutante que nenhum workflow invocava. A
-regra de triagem (decisao do Helio em 2026-10-07) inverte o onus: apagar
+regra de triagem (decisao do Igor em 2026-10-07) inverte o onus: apagar
 e o DEFAULT, e ganhar step e a excecao que precisa defender a afirmacao
 medida. Estes dois a defendem, e sao os dois mais baratos do lote.
 
@@ -3381,7 +3381,7 @@ A REGRA DO PAGADOR no previsto (HMO-363, fase F1 da HMO-360).
 
 A conta de grupo de R$ 1.000 num grupo 70/30 tem DUAS respostas certas na
 aba Despesas, e qual vale depende de quem LANCOU: R$ 1.000 quando sou eu
-que fronto o pagamento, R$ 300 ("pagar para Leticia") quando e ela.
+que fronto o pagamento, R$ 300 ("pagar para Luciana") quando e ela.
 `previstasComAMinhaParte`, que continua em producao nas outras quatro
 leituras, responde R$ 300 nos dois casos -- ela nunca olha `user_id`.
 

@@ -9,7 +9,7 @@
  * vem preenchido. Quem monta o codigo e `codigoPixCopiaECola`
  * (lib/chave-pix.ts), testado contra o exemplo do manual do Banco Central.
  *
- * SEM CHAVE, O BOTAO COPIA SO O VALOR, e a linha diz por que: "Helio nao
+ * SEM CHAVE, O BOTAO COPIA SO O VALOR, e a linha diz por que: "Igor nao
  * cadastrou chave Pix". Esconder o botao deixaria a pessoa sem o numero na mao
  * justamente no caso em que ela vai ter de digitar tudo.
  *

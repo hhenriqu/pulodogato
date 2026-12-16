@@ -42,22 +42,22 @@
 -- nenhum.
 --
 -- Medido num Postgres 17 com a cadeia 001 -> 056 colada do zero, grupo `Casa`
--- com o dono (Helio) e dois membros ativos (Lais, Ana), uma conta do grupo
+-- com o dono (Igor) e dois membros ativos (Lara, Ana), uma conta do grupo
 -- vencendo em 2 dias e uma conta pessoal do dono no mesmo dia como controle.
 -- Cada leitura feita DUAS vezes: como o cron (`service_role`, RLS desligada) e
 -- como o membro (`SET ROLE authenticated` + `request.jwt.claim.sub`).
 --
 --   1. destinatarios da conta do grupo, como o cron le .......... 1 (o dono)
 --      membros ativos do grupo ..................................... 3
---   2. a Lais ve a conta no sino, com `user_id` do HELIO; e
+--   2. a Lara ve a conta no sino, com `user_id` do IGOR; e
 --      `select count(*) from bill_notifications` como ela ....... 0
 --   3. com so o dono avisado, `already_notified` lido pelo cron ... true
 --      -- a conta sai da varredura de amanha PARA TODOS
---   4. gravado o aviso do dono, o aviso da Lais:
+--   4. gravado o aviso do dono, o aviso da Lara:
 --        INSERT cru ............................ duplicate key (a UNIQUE)
 --        INSERT ... ON CONFLICT DO NOTHING ..... INSERT 0 0, sem erro
 --      (a rota usa `ignoreDuplicates: true`, que e o segundo caso)
---   5. a preferencia e do DONO: com a Lais pedindo 7 dias e o dono nos 3 do
+--   5. a preferencia e do DONO: com a Lara pedindo 7 dias e o dono nos 3 do
 --      default, a conta que vence em 5 dias NAO entra na lista de ninguem --
 --      `days_before` esta no WHERE, entao o "me avise mais cedo" dela nunca e
 --      consultado
@@ -202,8 +202,8 @@ END $$;
 -- ---------------------------------------------------------------------------
 -- O 009 escreveu `UNIQUE (scheduled_transaction_id, kind, reference_date)` e
 -- chamou de "a linha que impede o aplicativo de virar spam". Ela continua
--- impedindo -- so que agora POR PESSOA. Sem `user_id` ali, o aviso da Lais
--- sobre a conta da casa colide com o do Helio sobre a MESMA conta, e o
+-- impedindo -- so que agora POR PESSOA. Sem `user_id` ali, o aviso da Lara
+-- sobre a conta da casa colide com o do Igor sobre a MESMA conta, e o
 -- `ON CONFLICT DO NOTHING` do cron o descarta sem erro (medicao 4).
 --
 -- `DROP CONSTRAINT IF EXISTS` + `ADD CONSTRAINT` solto NAO seria idempotente
@@ -431,7 +431,7 @@ COMMENT ON COLUMN public.bill_alerts.notify_email IS
 --   * e para quem JA ve a conta o LATERAL nao acrescenta nada: a policy
 --     `group_members_select` (002) e `user_id = auth.uid() OR
 --     is_group_member(group_id)`, ou seja membro ja ve o grupo inteiro. Medido:
---     a Lais ve as 3 linhas de `group_members` da Casa com a RLS LIGADA.
+--     a Lara ve as 3 linhas de `group_members` da Casa com a RLS LIGADA.
 --
 -- O ALTER FICA -- pelas razoes que a 050 ja deu, e nao pela que eu ia escrever:
 -- uniformidade da cadeia (o `view_security_invoker_test.sql` cobra de TODAS as

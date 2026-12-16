@@ -3,7 +3,7 @@
 // -----------------------------------------------------------------------------
 // "QUEM ME PAGA" NA ABA RECEITAS -- HMO-422
 // -----------------------------------------------------------------------------
-// A issue, na voz do Helio, olhando a aba Receitas:
+// A issue, na voz do Igor, olhando a aba Receitas:
 //
 //   > Previsto / R$ 508,42 / o que ainda esta previsto entrar no periodo
 //   > inclui R$ 508,42 de reembolso previsto de 2 pessoas em 1 grupo
@@ -47,13 +47,13 @@
 //
 // A SEGUNDA VOLTA DA MESMA ISSUE: A TELA SE CONTRADIZENDO SOBRE A MESMA PESSOA
 // ----------------------------------------------------------------------------
-// Com o painel no ar, o Helio voltou com o print seguinte -- a MESMA aba, dois
+// Com o painel no ar, o Igor voltou com o print seguinte -- a MESMA aba, dois
 // blocos de distancia:
 //
 //   > Acerto de grupo recebido
-//   > «Letícia me pagou (Casa 🏠)» — 01/10/2026   [ja esta na sua conta]
+//   > «Luciana me pagou (Casa 🏠)» — 01/10/2026   [ja esta na sua conta]
 //   > Quem te paga
-//   > Letícia · Casa 🏠 · R$ 270,62               [ainda nao entrou na sua conta]
+//   > Luciana · Casa 🏠 · R$ 270,62               [ainda nao entrou na sua conta]
 //   >
 //   > e isso entao esta errado, nao deveria aparecer ou deveria aparecer o
 //   > valor correto
@@ -121,7 +121,7 @@ export const TITULO_QUEM_ME_PAGA = "Quem te paga";
  *
  * E ela diz PREVISTO em voz alta pela razao escrita em `CartoesDaTela`: o risco
  * de leitura e o contrario do da despesa -- "a receber" numa tela de receita se
- * le como dinheiro que ja entrou, e a Lais pode nao pagar.
+ * le como dinheiro que ja entrou, e a Lara pode nao pagar.
  */
 export const NOTA_QUEM_ME_PAGA =
   "já incluído no Previsto acima — é o reembolso do grupo, e ainda não entrou na sua conta";
@@ -131,7 +131,7 @@ export const NOTA_QUEM_ME_PAGA =
  *
  * O painel nasceu dizendo QUEM deve e QUANTO, e calado sobre QUANDO. A conta de
  * grupo e mensal, o credito e recortado pelos meses da tela (`mesesDoPeriodo` ->
- * `fecharMes`), e "a Letícia te deve R$ 270,62" sem data se le como a divida
+ * `fecharMes`), e "a Luciana te deve R$ 270,62" sem data se le como a divida
  * INTEIRA dela -- entao o acerto que ela pagou ontem parece nao ter entrado.
  *
  * E FUNCAO E NAO CONSTANTE porque o rotulo do periodo e da tela
@@ -150,7 +150,7 @@ export const FRASE_DO_PERIODO = (rotulo: string) => `valores de ${rotulo}`;
  * porque `group_settlements` tem UM `settled_on` e nenhum elo com a despesa nem
  * com o mes que ele quita. Nada no banco diz qual mes o Pix cobriu.
  *
- * Consequencia que o Helio viu em producao: a Leticia pagou R$ 270,62 (que
+ * Consequencia que o Igor viu em producao: a Luciana pagou R$ 270,62 (que
  * quitaram um mes ANTERIOR), a aba Receitas mostrou o acerto recebido em cima e
  * continuou pedindo R$ 270,62 dela embaixo -- as duas frases certas, e a tela
  * se lendo como bug. O conserto exato e o elo acerto <-> divida (migration,
@@ -302,7 +302,7 @@ export function PainelQuemMePaga({
                     diria "voce ja recebeu R$ 508,42" sem dizer de quem, e a
                     pessoa nao conseguiria ligar o pagamento a linha que ele
                     abateu -- que e exatamente a ligacao que faltava na tela do
-                    Helio.
+                    Igor.
                   */}
                   {jaPagou !== null && (
                     <p

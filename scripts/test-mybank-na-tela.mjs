@@ -312,7 +312,7 @@ const umd = (pacote, arquivo) =>
 const CARTEIRA = "c1111111-1111-4111-b111-111111111111";
 const TESOURO = "c2222222-2222-4222-b222-222222222222";
 const CORRENTE = "c3333333-3333-4333-b333-333333333333";
-const LAIS = "d1111111-1111-4111-b111-111111111111";
+const LARA = "d1111111-1111-4111-b111-111111111111";
 const BRUNO = "d2222222-2222-4222-b222-222222222222";
 const CARLA = "d3333333-3333-4333-b333-333333333333";
 const EU = "e0000000-0000-4000-b000-000000000000";
@@ -602,8 +602,8 @@ let LOANS = [
     principal: 24000,
     total_de_parcelas: 24,
     primeiro_vencimento: "2026-09-10",
-    quem_deve_pagar: "Lais",
-    devedor_id: ${JSON.stringify(LAIS)},
+    quem_deve_pagar: "Lara",
+    devedor_id: ${JSON.stringify(LARA)},
     parcelas: PARCELAS_DA_MOTO,
   },
   {
@@ -634,8 +634,8 @@ let LOANS = [
     principal: 2000,
     total_de_parcelas: 2,
     primeiro_vencimento: "2026-05-10",
-    quem_deve_pagar: "Lais",
-    devedor_id: ${JSON.stringify(LAIS)},
+    quem_deve_pagar: "Lara",
+    devedor_id: ${JSON.stringify(LARA)},
     parcelas: [
       { id: "p-q1", valor: 1000, numero: 1, total: 2, rotulo: "1 de 2", vencimento: "2026-05-10", status: "paid", a_confirmar: false },
       { id: "p-q2", valor: 1000, numero: 2, total: 2, rotulo: "2 de 2", vencimento: "2026-06-10", status: "paid", a_confirmar: false },
@@ -728,7 +728,7 @@ let LOANS = [
  * AS CONEXOES, NA FORMA CRUA DE \`/api/connections\`: a lista NUA, com
  * \`requester\`/\`requested\` e \`status\`.
  *
- * A do Bruno esta \`pending\`, e e ela o assunto do caso B. A da Lais vem com o
+ * A do Bruno esta \`pending\`, e e ela o assunto do caso B. A da Lara vem com o
  * MEU lado no \`requested\` e o dela no \`requester\` -- invertido em relacao a
  * do Bruno -- porque o pedido pode ter partido de qualquer um dos dois, e uma
  * leitura que olhasse so um lado perderia metade das conexoes.
@@ -736,10 +736,10 @@ let LOANS = [
 const CONEXOES = [
   {
     id: "x-1",
-    requester_id: ${JSON.stringify(LAIS)},
+    requester_id: ${JSON.stringify(LARA)},
     requested_id: ${JSON.stringify(EU)},
     status: "accepted",
-    requester: { id: ${JSON.stringify(LAIS)}, full_name: "Lais Bernucio", nickname: "Lais" },
+    requester: { id: ${JSON.stringify(LARA)}, full_name: "Lara Souza", nickname: "Lara" },
     requested: { id: ${JSON.stringify(EU)}, full_name: "Eu", nickname: null },
   },
   {
@@ -880,8 +880,8 @@ const LOANS_ENORMES = [
     principal: VALOR_DE_TREZE_DIGITOS,
     total_de_parcelas: 2,
     primeiro_vencimento: "2026-10-10",
-    quem_deve_pagar: "Lais Nogueira de Albuquerque",
-    devedor_id: ${JSON.stringify(LAIS)},
+    quem_deve_pagar: "Lara Costa de Albuquerque",
+    devedor_id: ${JSON.stringify(LARA)},
     parcelas: [
       { id: "p-en1", valor: VALOR_DE_TREZE_DIGITOS / 2, numero: 1, total: 2, rotulo: "1 de 2", vencimento: "2026-10-10", status: "pending", a_confirmar: false },
       { id: "p-en2", valor: VALOR_DE_TREZE_DIGITOS / 2, numero: 2, total: 2, rotulo: "2 de 2", vencimento: "2026-11-10", status: "pending", a_confirmar: false },
@@ -1295,7 +1295,7 @@ const out = {};
   //
   // E o lado da tela do que a F2 mede na rota: mandar uma conta junto com o
   // \`devedor_id\` satisfaz as DUAS guardas de \`previsoesDoEmprestimo\` e cria 24
-  // contas a pagar no meu nome por um dinheiro que a Lais paga.
+  // contas a pagar no meu nome por um dinheiro que a Lara paga.
   digitar(achar("mybank-conta-de-pagamento"), ${JSON.stringify(CORRENTE)});
   await assentar();
   out.b_conta_de_pagamento = achar("mybank-conta-de-pagamento").value;
@@ -1333,7 +1333,7 @@ const out = {};
 
   // (3) CONTROLE POSITIVO: com a conexao ACEITA escolhida, o POST sai.
   CHAMADAS = [];
-  digitar(seletorDeDevedor, ${JSON.stringify(LAIS)});
+  digitar(seletorDeDevedor, ${JSON.stringify(LARA)});
   await assentar();
   clicar(achar("mybank-emprestar"));
   await assentar();
@@ -1648,8 +1648,8 @@ async function preencherEmprestimo(achar, valor) {
       principal: 24000,
       total_de_parcelas: 24,
       primeiro_vencimento: "2026-09-10",
-      quem_deve_pagar: "Lais",
-      devedor_id: ${JSON.stringify(LAIS)},
+      quem_deve_pagar: "Lara",
+      devedor_id: ${JSON.stringify(LARA)},
       parcelas: [
         { id: "p-x", valor: 1000, numero: 3, total: 24, rotulo: "3 de 24", vencimento: "2026-11-10", status: "reported", a_confirmar: true },
         { id: "p-y", valor: 1000, numero: 4, total: 24, rotulo: "4 de 24", vencimento: "2026-12-10", status: "reported", a_confirmar: true },
@@ -1831,8 +1831,8 @@ async function preencherEmprestimo(achar, valor) {
       principal: 24000,
       total_de_parcelas: 24,
       primeiro_vencimento: "2026-09-10",
-      quem_deve_pagar: "Lais",
-      devedor_id: ${JSON.stringify(LAIS)},
+      quem_deve_pagar: "Lara",
+      devedor_id: ${JSON.stringify(LARA)},
       parcelas: [
         { id: "p-i1", valor: 1000, numero: 1, total: 24, rotulo: "1 de 24", vencimento: "2026-09-10", status: "pending", a_confirmar: false },
       ],
@@ -1861,8 +1861,8 @@ async function preencherEmprestimo(achar, valor) {
       principal: 2000,
       total_de_parcelas: 2,
       primeiro_vencimento: "2026-05-10",
-      quem_deve_pagar: "Lais",
-      devedor_id: ${JSON.stringify(LAIS)},
+      quem_deve_pagar: "Lara",
+      devedor_id: ${JSON.stringify(LARA)},
       parcelas: [],
     },
     {
@@ -2029,7 +2029,7 @@ async function preencherEmprestimo(achar, valor) {
     parcela_do_mybank: true,
     mybank_installment_id: id,
     mybank_loan_id: "l-moto",
-    lender_user_id: ${JSON.stringify(LAIS)},
+    lender_user_id: ${JSON.stringify(LARA)},
     user_id: ${JSON.stringify(EU)},
     description: "Moto eletrica",
     amount: 1000,
@@ -2194,8 +2194,8 @@ async function preencherEmprestimo(achar, valor) {
       principal: 600,
       total_de_parcelas: 6,
       primeiro_vencimento: "2026-10-10",
-      quem_deve_pagar: "Lais",
-      devedor_id: ${JSON.stringify(LAIS)},
+      quem_deve_pagar: "Lara",
+      devedor_id: ${JSON.stringify(LARA)},
       parcelas: [
         { id: "p-k1", valor: 100, numero: 1, total: 6, rotulo: "1 de 6", vencimento: "2026-10-10", status: "paid", a_confirmar: false, paid_date: "2026-10-10" },
         { id: "p-k2", valor: 100, numero: 2, total: 6, rotulo: "2 de 6", vencimento: "2026-11-10", status: "pending", a_confirmar: false, paid_date: null },
@@ -2237,8 +2237,8 @@ async function preencherEmprestimo(achar, valor) {
       principal: 200,
       total_de_parcelas: 2,
       primeiro_vencimento: "2026-05-10",
-      quem_deve_pagar: "Lais",
-      devedor_id: ${JSON.stringify(LAIS)},
+      quem_deve_pagar: "Lara",
+      devedor_id: ${JSON.stringify(LARA)},
       parcelas: [
         { id: "p-kp1", valor: 100, numero: 1, total: 2, rotulo: "1 de 2", vencimento: "2026-05-10", status: "paid", a_confirmar: false, paid_date: "2026-05-10" },
         { id: "p-kp2", valor: 100, numero: 2, total: 2, rotulo: "2 de 2", vencimento: "2026-06-10", status: "paid", a_confirmar: false, paid_date: "2026-06-10" },
@@ -2299,8 +2299,8 @@ async function preencherEmprestimo(achar, valor) {
       principal: 100,
       total_de_parcelas: 1,
       primeiro_vencimento: "2026-04-10",
-      quem_deve_pagar: "Lais",
-      devedor_id: ${JSON.stringify(LAIS)},
+      quem_deve_pagar: "Lara",
+      devedor_id: ${JSON.stringify(LARA)},
       parcelas: [
         { id: "p-kq1", valor: 100, numero: 1, total: 1, rotulo: "1 de 1", vencimento: "2026-04-10", status: "paid", a_confirmar: false, paid_date: "2026-04-10" },
       ],
@@ -2573,8 +2573,8 @@ async function preencherEmprestimo(achar, valor) {
       principal: 200,
       total_de_parcelas: 2,
       primeiro_vencimento: "2026-11-10",
-      quem_deve_pagar: "Lais",
-      devedor_id: ${JSON.stringify(LAIS)},
+      quem_deve_pagar: "Lara",
+      devedor_id: ${JSON.stringify(LARA)},
       parcelas: [
         { id: "p-s1", valor: 100, numero: 1, total: 2, rotulo: "1 de 2", vencimento: "2026-11-10", status: "pending", a_confirmar: false, paid_date: null },
         { id: "p-s2", valor: 100, numero: 2, total: 2, rotulo: "2 de 2", vencimento: "2026-12-10", status: "pending", a_confirmar: false, paid_date: null },
@@ -2590,8 +2590,8 @@ async function preencherEmprestimo(achar, valor) {
       principal: 100,
       total_de_parcelas: 2,
       primeiro_vencimento: "2026-05-10",
-      quem_deve_pagar: "Lais",
-      devedor_id: ${JSON.stringify(LAIS)},
+      quem_deve_pagar: "Lara",
+      devedor_id: ${JSON.stringify(LARA)},
       parcelas: [
         { id: "p-sq1", valor: 50, numero: 1, total: 2, rotulo: "1 de 2", vencimento: "2026-05-10", status: "paid", a_confirmar: false, paid_date: "2026-05-10" },
         { id: "p-sq2", valor: 50, numero: 2, total: 2, rotulo: "2 de 2", vencimento: "2026-06-10", status: "paid", a_confirmar: false, paid_date: "2026-06-10" },
@@ -2683,8 +2683,8 @@ async function preencherEmprestimo(achar, valor) {
       interest_rate: 0.2,
       total_de_parcelas: 4,
       primeiro_vencimento: "2026-10-10",
-      quem_deve_pagar: "Lais",
-      devedor_id: ${JSON.stringify(LAIS)},
+      quem_deve_pagar: "Lara",
+      devedor_id: ${JSON.stringify(LARA)},
       parcelas: [
         { id: "p-m1", valor: 300, numero: 1, total: 4, rotulo: "1 de 4", vencimento: "2026-10-10", status: "paid", a_confirmar: false, paid_date: "2026-10-10" },
         { id: "p-m2", valor: 300, numero: 2, total: 4, rotulo: "2 de 4", vencimento: "2026-11-10", status: "pending", a_confirmar: false, paid_date: null },
@@ -2713,8 +2713,8 @@ async function preencherEmprestimo(achar, valor) {
       interest_rate: 0,
       total_de_parcelas: 4,
       primeiro_vencimento: "2026-10-10",
-      quem_deve_pagar: "Lais",
-      devedor_id: ${JSON.stringify(LAIS)},
+      quem_deve_pagar: "Lara",
+      devedor_id: ${JSON.stringify(LARA)},
       parcelas: [
         { id: "p-s1", valor: 250, numero: 1, total: 4, rotulo: "1 de 4", vencimento: "2026-10-10", status: "paid", a_confirmar: false, paid_date: "2026-10-10" },
         { id: "p-s2", valor: 250, numero: 2, total: 4, rotulo: "2 de 4", vencimento: "2026-11-10", status: "pending", a_confirmar: false, paid_date: null },
@@ -2735,8 +2735,8 @@ async function preencherEmprestimo(achar, valor) {
       interest_rate: 0,
       total_de_parcelas: 2,
       primeiro_vencimento: "2026-05-10",
-      quem_deve_pagar: "Lais",
-      devedor_id: ${JSON.stringify(LAIS)},
+      quem_deve_pagar: "Lara",
+      devedor_id: ${JSON.stringify(LARA)},
       parcelas: [
         { id: "p-mq1", valor: 100, numero: 1, total: 2, rotulo: "1 de 2", vencimento: "2026-05-10", status: "paid", a_confirmar: false, paid_date: "2026-05-10" },
         { id: "p-mq2", valor: 100, numero: 2, total: 2, rotulo: "2 de 2", vencimento: "2026-06-10", status: "paid", a_confirmar: false, paid_date: "2026-06-10" },
@@ -3359,7 +3359,7 @@ test("A6: a lista de emprestimos traz o progresso n/m e o devedor", () => {
   assert.ok(moto, JSON.stringify(resultado.a.emprestimos));
   // 1 de 24 paga.
   assert.equal(moto.progresso, "1/24");
-  assert.equal(moto.devedor, "Lais");
+  assert.equal(moto.devedor, "Lara");
 
   const notebook = resultado.a.emprestimos.find((e) => e.id === "l-auto");
   assert.ok(notebook);
@@ -3396,12 +3396,12 @@ test("C2: os tres campos sao os CERTOS, e nao so presentes", () => {
 
   assert.deepEqual(Object.keys(porRotulo).sort(), ["1 de 6", "2 de 24", "3 de 24"]);
 
-  assert.equal(porRotulo["2 de 24"].quemDeve, "Lais");
+  assert.equal(porRotulo["2 de 24"].quemDeve, "Lara");
   assert.equal(porRotulo["2 de 24"].valor, "R$ 1.000,00");
-  assert.equal(porRotulo["3 de 24"].quemDeve, "Lais");
+  assert.equal(porRotulo["3 de 24"].quemDeve, "Lara");
 
   // O AUTO-EMPRESTIMO NA MESMA LISTA, com a frase dele. Sem este par a lista
-  // nao distinguiria "emprestei para a Lais" de "emprestei para mim".
+  // nao distinguiria "emprestei para a Lara" de "emprestei para mim".
   assert.equal(porRotulo["1 de 6"].quemDeve, "Voce mesmo");
   assert.equal(porRotulo["1 de 6"].valor, "R$ 1.000,00");
 });
@@ -3571,13 +3571,13 @@ test("B1: o seletor de devedor oferece SO a conexao aceita", () => {
   // Uma opcao de placeholder (valor vazio) + as DUAS aceitas. O Bruno esta
   // `pending` no fixture e NAO pode estar aqui.
   //
-  // A ordem e alfabetica (`localeCompare` em pt-BR): Carla antes de Lais.
+  // A ordem e alfabetica (`localeCompare` em pt-BR): Carla antes de Lara.
   const comValor = resultado.b_devedores.filter((o) => o.valor !== "");
   assert.deepEqual(
     comValor,
     [
       { valor: CARLA, texto: "Carla Souza" },
-      { valor: LAIS, texto: "Lais" },
+      { valor: LARA, texto: "Lara" },
     ],
     JSON.stringify(resultado.b_devedores)
   );
@@ -3591,9 +3591,9 @@ test("B1: o seletor de devedor oferece SO a conexao aceita", () => {
     "a conexao com o meu embed nulo sumiu do seletor"
   );
 
-  // E o APELIDO vence o nome completo quando existe: "Lais" (nickname) e
+  // E o APELIDO vence o nome completo quando existe: "Lara" (nickname) e
   // "Carla Souza" (sem nickname, cai no full_name).
-  assert.equal(comValor.find((o) => o.valor === LAIS).texto, "Lais");
+  assert.equal(comValor.find((o) => o.valor === LARA).texto, "Lara");
 
   for (const opcao of resultado.b_devedores) {
     assert.ok(
@@ -3640,14 +3640,14 @@ test("B3: controle positivo -- com a conexao ACEITA o POST sai, e com o id dela"
 
   // O `devedor_id` que saiu e o id que entrou no fixture -- a comparacao e real
   // porque o literal esta escrito nos dois lados.
-  assert.equal(post.corpo.devedor_id, LAIS);
+  assert.equal(post.corpo.devedor_id, LARA);
   assert.equal(post.corpo.conta_credora_id, CARTEIRA);
 
   // `conta_de_pagamento_id` NULO no Caso B -- e a assercao NAO E VACUA: o passo
   // (0) da sonda escolheu uma conta de pagamento de verdade no ramo "eu mesmo"
   // antes de trocar o radio, entao o estado esta PREENCHIDO aqui. Sem o
   // ternario do componente, o corpo levaria a conta corrente, as duas guardas de
-  // `previsoesDoEmprestimo` seriam satisfeitas, e emprestar para a Lais criaria
+  // `previsoesDoEmprestimo` seriam satisfeitas, e emprestar para a Lara criaria
   // 24 contas a pagar no meu nome.
   assert.equal(
     resultado.b_conta_de_pagamento,
@@ -4128,7 +4128,7 @@ test("I2: a pergunta RECUSADA nao manda PATCH nenhum", () => {
   assert.match(pergunta, /NÃO amortiza/);
   assert.match(pergunta, /já pagas continuam pagas/i);
   // No Caso B a tela que muda e DE OUTRA PESSOA, e a pergunta a nomeia.
-  assert.match(pergunta, /tela de Lais|tela de Laís/);
+  assert.match(pergunta, /tela de Lara|tela de Lara/);
 
   // Uma acao destrutiva cujo "cancelar" nao cancela e pior que nao ter a
   // pergunta, porque a pessoa confia nela.

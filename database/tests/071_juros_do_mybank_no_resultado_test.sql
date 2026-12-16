@@ -1,7 +1,7 @@
 -- =====================================================
 -- Teste dos juros do MyBank no Resultado (071)
 -- =====================================================
--- O emprestimo do Helio para a Lais atravessando o banco, e prova:
+-- O emprestimo do Igor para a Lara atravessando o banco, e prova:
 --
 --   1. a parcela paga antes da 071 ganhou o juro na colagem (a fixture
 --      071_parcela_paga_antes_da_071.sql), e a que esta em aberto nao;
@@ -166,12 +166,12 @@ END $$;
 -- =====================================================
 -- Fixture desta suite (a da colagem esta em 071_parcela_paga_antes_da_071.sql)
 -- =====================================================
---   Helio a1 (investimento c1), Lais b1, Leticia e1 (sem emprestimo)
+--   Igor a1 (investimento c1), Lara b1, Luciana e1 (sem emprestimo)
 --   d01  Moto: R$ 1.000 em 2x de R$ 550, a 1 paga antes da 071
 --   d02  R$ 1.000 em 3x (366,67 + 366,67 + 366,66): o centavo na ultima
 --   d03  R$ 600 em 2x de R$ 300: sem juro
 --   d04  R$ 0,11 em 4x de R$ 0,03 + R$ 0,01: a ultima nao cabe a sobra
---   d05  o Helio para ele mesmo, R$ 100 em 2x de R$ 55
+--   d05  o Igor para ele mesmo, R$ 100 em 2x de R$ 55
 INSERT INTO public.mybank_loans
   (id, lender_user_id, lender_account_id, borrower_user_id,
    description, principal, installment_count, first_due_date, interest_rate)
@@ -237,16 +237,16 @@ SET LOCAL request.jwt.claim.sub = 'a0710000-0000-0000-0000-0000000000a1';
 UPDATE public.mybank_installments
    SET status = 'paid', paid_date = DATE '2026-11-12'
  WHERE id = 'a0710000-0000-0000-0000-000000000e21';
-SELECT pg_temp.expect_num('Helio confirma a 1/3 do Notebook: o juro gravado e R$ 33,33',
+SELECT pg_temp.expect_num('Igor confirma a 1/3 do Notebook: o juro gravado e R$ 33,33',
   pg_temp.juro_gravado('a0710000-0000-0000-0000-000000000e21'), 33.33);
 
-SELECT pg_temp.expect('Helio grava R$ 999 de juro na mao na parcela paga: a escrita alcanca a linha',
+SELECT pg_temp.expect('Igor grava R$ 999 de juro na mao na parcela paga: a escrita alcanca a linha',
   pg_temp.alcancou($$UPDATE public.mybank_installments SET interest_paid = 999
                       WHERE id = 'a0710000-0000-0000-0000-000000000e21'$$), 1);
 SELECT pg_temp.expect_num('e o juro continua R$ 33,33',
   pg_temp.juro_gravado('a0710000-0000-0000-0000-000000000e21'), 33.33);
 
-SELECT pg_temp.expect('Helio grava juro numa parcela em aberto: a escrita alcanca a linha',
+SELECT pg_temp.expect('Igor grava juro numa parcela em aberto: a escrita alcanca a linha',
   pg_temp.alcancou($$UPDATE public.mybank_installments SET interest_paid = 999
                       WHERE id = 'a0710000-0000-0000-0000-000000000e22'$$), 1);
 SELECT pg_temp.expect_num('e o juro continua nulo',
@@ -268,7 +268,7 @@ SET LOCAL request.jwt.claim.sub = 'a0710000-0000-0000-0000-0000000000b1';
 UPDATE public.mybank_installments
    SET status = 'reported', reported_at = now(), interest_paid = 999
  WHERE id = 'a0710000-0000-0000-0000-000000000e22';
-SELECT pg_temp.expect_text('Lais avisa que pagou a 2/3 e manda juro junto: o aviso passa',
+SELECT pg_temp.expect_text('Lara avisa que pagou a 2/3 e manda juro junto: o aviso passa',
   (SELECT status FROM public.mybank_installments WHERE id = 'a0710000-0000-0000-0000-000000000e22'),
   'reported');
 SELECT pg_temp.expect_num('e o juro dela nao foi gravado',
@@ -301,7 +301,7 @@ RESET ROLE;
 -- =====================================================
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0710000-0000-0000-0000-0000000000e1';
-SELECT pg_temp.expect('Leticia nao ve parcela nenhuma',
+SELECT pg_temp.expect('Luciana nao ve parcela nenhuma',
   pg_temp.linhas('mybank_installment_interest'), 0);
 SELECT pg_temp.expect('nem juro pago nenhum',
   pg_temp.linhas('mybank_interest_entries'), 0);
@@ -309,12 +309,12 @@ RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0710000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect('Lais ve as parcelas dos quatro emprestimos que pegou',
+SELECT pg_temp.expect('Lara ve as parcelas dos quatro emprestimos que pegou',
   pg_temp.linhas('mybank_installment_interest'), 12);
-SELECT pg_temp.expect_text('Lais: o juro pago dela e a 1/2 da Moto e a 1/3 do Notebook, na data da baixa',
+SELECT pg_temp.expect_text('Lara: o juro pago dela e a 1/2 da Moto e a 1/3 do Notebook, na data da baixa',
   pg_temp.juros_pagos(),
   'expense/50.00/2026-09-10/Juros: Moto (1/2) | expense/33.33/2026-11-12/Juros: Notebook (1/3)');
-SELECT pg_temp.expect_text('Lais le o nome da categoria reservada',
+SELECT pg_temp.expect_text('Lara le o nome da categoria reservada',
   (SELECT string_agg(DISTINCT c.name, ',')
      FROM public.mybank_interest_entries j
      JOIN public.transaction_categories c ON c.id = j.category_id
@@ -324,9 +324,9 @@ RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0710000-0000-0000-0000-0000000000a1';
-SELECT pg_temp.expect('Helio ve as parcelas dos cinco emprestimos dele, o dele para ele mesmo incluso',
+SELECT pg_temp.expect('Igor ve as parcelas dos cinco emprestimos dele, o dele para ele mesmo incluso',
   pg_temp.linhas('mybank_installment_interest'), 14);
-SELECT pg_temp.expect('Helio emprestou: o juro pago nao e linha dele',
+SELECT pg_temp.expect('Igor emprestou: o juro pago nao e linha dele',
   pg_temp.linhas('mybank_interest_entries'), 0);
 RESET ROLE;
 
@@ -335,11 +335,11 @@ RESET ROLE;
 -- =====================================================
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0710000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect_num('Lais, setembro: R$ 50 de despesa, o juro da 1/2, e nao a parcela de R$ 550',
+SELECT pg_temp.expect_num('Lara, setembro: R$ 50 de despesa, o juro da 1/2, e nao a parcela de R$ 550',
   pg_temp.despesas(DATE '2026-09-01'), 50.00);
-SELECT pg_temp.expect_num('Lais, novembro: R$ 33,33 de despesa, o juro da 1/3',
+SELECT pg_temp.expect_num('Lara, novembro: R$ 33,33 de despesa, o juro da 1/3',
   pg_temp.despesas(DATE '2026-11-01'), 33.33);
-SELECT pg_temp.expect_text('Lais: o juro entra no relatorio por categoria',
+SELECT pg_temp.expect_text('Lara: o juro entra no relatorio por categoria',
   (SELECT c.name || '/' || t.expense::text
      FROM public.personal_category_monthly_totals t
      JOIN public.transaction_categories c ON c.id = t.category_id
@@ -349,7 +349,7 @@ RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0710000-0000-0000-0000-0000000000a1';
-SELECT pg_temp.expect_num('Helio, setembro: R$ 50 de receita, a perna de juro da confirmacao',
+SELECT pg_temp.expect_num('Igor, setembro: R$ 50 de receita, a perna de juro da confirmacao',
   pg_temp.receitas(DATE '2026-09-01'), 50.00);
 SELECT pg_temp.expect_num('e nenhuma despesa: os R$ 500 de principal sao transferencia',
   pg_temp.despesas(DATE '2026-09-01'), 0);
@@ -364,17 +364,17 @@ UPDATE public.mybank_installments
    SET status = 'paid', paid_date = DATE '2026-12-05'
  WHERE id IN ('a0710000-0000-0000-0000-000000000e51',
               'a0710000-0000-0000-0000-000000000e31');
-SELECT pg_temp.expect_num('a parcela do Helio para ele mesmo tem o juro gravado (R$ 5)',
+SELECT pg_temp.expect_num('a parcela do Igor para ele mesmo tem o juro gravado (R$ 5)',
   pg_temp.juro_gravado('a0710000-0000-0000-0000-000000000e51'), 5.00);
 SELECT pg_temp.expect('mas nao vira juro pago de ninguem',
   pg_temp.linhas('mybank_interest_entries'), 0);
-SELECT pg_temp.expect_num('e o Resultado de dezembro do Helio nao tem despesa',
+SELECT pg_temp.expect_num('e o Resultado de dezembro do Igor nao tem despesa',
   pg_temp.despesas(DATE '2026-12-01'), 0);
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0710000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect_num('a parcela sem juro paga em dezembro nao entra nas Despesas da Lais',
+SELECT pg_temp.expect_num('a parcela sem juro paga em dezembro nao entra nas Despesas da Lara',
   pg_temp.despesas(DATE '2026-12-01'), 0);
 RESET ROLE;
 

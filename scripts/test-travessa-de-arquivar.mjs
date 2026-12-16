@@ -66,7 +66,7 @@ const ROTA_SAIR = await import(
 
 const GRUPO = "grupo-viagem";
 const VIZINHO = "grupo-do-vizinho";
-const ADMIN = "helio";
+const ADMIN = "igor";
 const MEMBRA = "ana";
 
 /**
@@ -98,7 +98,7 @@ const TODOS_EM_ZERO = [
   { group_id: GRUPO, user_id: MEMBRA, member_id: "m-membra", net_balance: 0 },
 ];
 
-/** O grupo devendo: Helio tem R$ 50 a receber de Ana. */
+/** O grupo devendo: Igor tem R$ 50 a receber de Ana. */
 const SALDO_EM_ABERTO = [
   { group_id: GRUPO, user_id: ADMIN, member_id: "m-admin", net_balance: 50 },
   { group_id: GRUPO, user_id: MEMBRA, member_id: "m-membra", net_balance: -50 },

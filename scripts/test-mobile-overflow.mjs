@@ -13,7 +13,7 @@
 // Em producao, logado, com Chromium headless em viewport de celular (390x780 e
 // 320x780), oito das vinte e tres rotas do painel tinham
 // `document.documentElement.scrollWidth > clientWidth` -- a pagina inteira
-// andava para o lado. Era a mesma familia do que o Helio achou a mao na HMO-160
+// andava para o lado. Era a mesma familia do que o Igor achou a mao na HMO-160
 // (os dois botoes da home) e na HMO-161 (o X do menu).
 //
 // Nao eram oito bugs, eram DOIS, e e por isso que este arquivo tem tao poucos
@@ -351,7 +351,7 @@ test("calculadoras: o grid de cada calculadora aperta em vez de crescer", () => 
 // Padrao 4: a linha de lista que nao encolhe (HMO-185)
 // -----------------------------------------------------------------
 // Medido em producao: /dashboard/personal-finance -- a lista de lancamentos,
-// que e a tela que o Helio chamou de "lancamentos de receitas e despesas" --
+// que e a tela que o Igor chamou de "lancamentos de receitas e despesas" --
 // tinha `documentElement.scrollWidth` de 693px no iPhone de 390px E no de
 // 320px. O MESMO 693 nas duas larguras.
 //
@@ -587,7 +587,7 @@ test("cartao Premium: os dois botoes quebram (vale por tres telas)", () => {
 // -----------------------------------------------------------------
 // A ALTURA UTIL DA TELA NO IPHONE (HMO-185)
 // -----------------------------------------------------------------
-// A outra metade da HMO-185, e a que o Helio viu primeiro: "o header fica
+// A outra metade da HMO-185, e a que o Igor viu primeiro: "o header fica
 // vazando pra cima".
 //
 // O app declara `viewport-fit=cover` junto com um status bar translucido. O

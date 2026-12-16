@@ -11,9 +11,9 @@
  * O exemplo da PRD, que o teste reproduz numero por numero: grupo Casa, % de
  * 50/30/20, R$ 2.000 de contas no periodo.
  *
- *   Helio    pagou 1.500   responsabilidade 1.000   A receber   500
- *   Lais     pagou   500   responsabilidade   600   Pagamento   100
- *   Leticia  pagou     0   responsabilidade   400   Pagamento   400
+ *   Igor    pagou 1.500   responsabilidade 1.000   A receber   500
+ *   Lara     pagou   500   responsabilidade   600   Pagamento   100
+ *   Luciana  pagou     0   responsabilidade   400   Pagamento   400
  *
  * O QUE ENTRA NO PERIODO
  * ----------------------
@@ -25,8 +25,8 @@
  *
  * O acerto de antes da fase 3 (um `group_settlements` sem conta gerada) tambem
  * entra (RN018.11): quem mandou o Pix "pagou" aquele valor ao grupo, e quem
- * recebeu deixa de ter aquilo a receber. Sem isso, a Lais que ja pagou R$ 100
- * ao Helio receberia a mesma divida de novo na conta do fechamento.
+ * recebeu deixa de ter aquilo a receber. Sem isso, a Lara que ja pagou R$ 100
+ * ao Igor receberia a mesma divida de novo na conta do fechamento.
  *
  * QUEM NAO E MEMBRO ATIVO
  * -----------------------

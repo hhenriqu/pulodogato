@@ -3,7 +3,7 @@
 -- =====================================================
 -- Migration: 001_baseline
 -- Gerado em: 2026-09-21
--- Projeto de origem: Supabase odxqjvtxsioksguuevqm
+-- Projeto de origem: Supabase <ref-de-producao>
 --
 -- NAO EDITE ESTE ARQUIVO A MAO.
 -- Ele e gerado por `node scripts/gen-baseline.mjs` a partir de um

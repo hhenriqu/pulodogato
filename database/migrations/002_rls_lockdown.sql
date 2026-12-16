@@ -6,7 +6,7 @@
 --
 -- POR QUE ESTE ARQUIVO EXISTE
 -- ---------------------------
--- Auditoria de 2026-09-18 contra producao (odxqjvtxsioksguuevqm), usando
+-- Auditoria de 2026-09-18 contra producao (<ref-de-producao>), usando
 -- SOMENTE a chave anon publica e SEM autenticar:
 --
 --   profiles                2 linhas lidas   (nome, telefone, email, bio)
@@ -37,7 +37,7 @@ BEGIN;
 -- =====================================================
 -- As duas primeiras tentativas de aplicar este arquivo em producao pararam em
 -- deriva - objeto que existe la e nunca passou por aqui - e cada parada custou
--- um dia, porque so o Helio tem credencial no projeto e o Postgres reporta um
+-- um dia, porque so o Igor tem credencial no projeto e o Postgres reporta um
 -- erro por vez: corrige, roda de novo, para no proximo.
 --
 -- Este bloco troca essa fila por uma resposta so. Ele confere de uma vez tudo

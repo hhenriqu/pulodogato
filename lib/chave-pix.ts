@@ -338,7 +338,7 @@ function campoEmv(id: string, valor: string): string {
 
 /**
  * O texto que o padrao aceita: ASCII, sem acento, sem simbolo, cortado.
- * `Letícia 🌸` vira `Leticia`.
+ * `Luciana 🌸` vira `Luciana`.
  */
 function textoDoPix(texto: string, maximo: number): string {
   return texto

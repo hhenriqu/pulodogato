@@ -1,6 +1,6 @@
 # Composição da fatura e total para quitar os cartões
 
-> Pedido do Helio, 22/11/2026: "Agora preciso saber a composição do meu cartão
+> Pedido do Igor, 22/11/2026: "Agora preciso saber a composição do meu cartão
 > de crédito. Entre o que é gasto recorrente como fixo ou assinatura, e o que
 > tenho parcelado e esporádico. Essa composição pode ser mostrada em um gráfico
 > de rosca, e embaixo os valores na legenda. Pra mim é importante saber o

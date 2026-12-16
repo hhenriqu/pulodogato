@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // A COBRANCA NO CARTAO: A CONTA PREVISTA QUE VIRA COMPRA SOZINHA (24/10/2026)
 // ---------------------------------------------------------------------------
-// O pedido do Helio: "Despesas fixas no cartao tem que ser possivel.
+// O pedido do Igor: "Despesas fixas no cartao tem que ser possivel.
 // basicamente ele se repete em toda fatura."
 //
 // A despesa fixa no cartao ja se cadastrava (lancamento de despesa, lugar

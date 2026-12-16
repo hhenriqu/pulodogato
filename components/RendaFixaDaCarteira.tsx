@@ -6,7 +6,7 @@
 // Dois componentes, um de leitura e um de escrita:
 //
 //   RendaFixaDaCarteira  o rendimento de cada ativo -- BRUTO em destaque,
-//                        LIQUIDO estimado ao lado (decisao fechada pelo Helio
+//                        LIQUIDO estimado ao lado (decisao fechada pelo Igor
 //                        na HMO-192);
 //   CamposDeRendaFixa    os seis campos da migration 031, usados tanto no
 //                        cadastro de um ativo novo quanto no preenchimento de um

@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // LIMITE DO CARTAO E SITUACAO DA FATURA (comparacao com o Minhas Financas)
 // ---------------------------------------------------------------------------
-// O pedido (Helio, 06/11/2026): o Minhas Financas mostra em cada cartao o
+// O pedido (Igor, 06/11/2026): o Minhas Financas mostra em cada cartao o
 // Limite, o valor Em aberto, o Limite disponivel com uma barra de uso, e um
 // selo "Aberta" ou "Fechada" na fatura do mes. O Pulo do Gato so mostrava o
 // limite cadastrado.

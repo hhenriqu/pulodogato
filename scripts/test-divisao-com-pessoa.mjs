@@ -43,13 +43,13 @@ const ROTA_LANCAMENTO = await import(
 );
 const ROTA_PARTES = await import(`${RAIZ}/app/api/personal-finance/splits/route.js`);
 
-const HELIO = "11111111-1111-1111-1111-111111111111";
-const LAIS = "22222222-2222-2222-2222-222222222222";
-const LETICIA = "33333333-3333-3333-3333-333333333333";
+const IGOR = "11111111-1111-1111-1111-111111111111";
+const LARA = "22222222-2222-2222-2222-222222222222";
+const LUCIANA = "33333333-3333-3333-3333-333333333333";
 const PARTE = "parte-1";
 const DESPESA = "despesa-1";
 const SERVICO = "servico-1";
-const CORRENTE_DO_HELIO = "conta-corrente-helio";
+const CORRENTE_DO_IGOR = "conta-corrente-igor";
 const PAGAMENTO_A_PESSOA = "546f8740-14f1-42bd-a202-870f0f444874";
 
 const RECUSA_DA_070 = {
@@ -65,11 +65,11 @@ const gravada = (id, participant_id, percentage) => ({ id, participant_id, perce
 
 test("editar sem mexer na divisao nao grava parte nenhuma", () => {
   // A coluna e numeric(5,2) e chega como texto: "90.00" e 90 sao a mesma parte.
-  const partes = [gravada("p1", HELIO, "90.00"), gravada("p2", LETICIA, "5.50")];
+  const partes = [gravada("p1", IGOR, "90.00"), gravada("p2", LUCIANA, "5.50")];
   assert.deepEqual(
     mudancasDaDivisao(partes, [
-      { participanteId: HELIO, percentual: 90 },
-      { participanteId: LETICIA, percentual: 5.5 },
+      { participanteId: IGOR, percentual: 90 },
+      { participanteId: LUCIANA, percentual: 5.5 },
     ]),
     { inserir: [], atualizar: [], apagar: [] }
   );
@@ -77,22 +77,22 @@ test("editar sem mexer na divisao nao grava parte nenhuma", () => {
   // outra fica como esta.
   assert.deepEqual(
     mudancasDaDivisao(partes, [
-      { participanteId: HELIO, percentual: 40 },
-      { participanteId: LETICIA, percentual: 5.5 },
+      { participanteId: IGOR, percentual: 40 },
+      { participanteId: LUCIANA, percentual: 5.5 },
     ]),
     { inserir: [], atualizar: [{ id: "p1", percentual: 40 }], apagar: [] }
   );
 });
 
 test("quem sai e apagado, quem entra e inserido, e a pessoa e a chave", () => {
-  const partes = [gravada("p1", HELIO, "50.00"), gravada("p2", LETICIA, "20.00")];
+  const partes = [gravada("p1", IGOR, "50.00"), gravada("p2", LUCIANA, "20.00")];
   assert.deepEqual(
     mudancasDaDivisao(partes, [
-      { participanteId: HELIO, percentual: 50 },
-      { participanteId: LAIS, percentual: 20 },
+      { participanteId: IGOR, percentual: 50 },
+      { participanteId: LARA, percentual: 20 },
     ]),
     {
-      inserir: [{ participanteId: LAIS, percentual: 20 }],
+      inserir: [{ participanteId: LARA, percentual: 20 }],
       atualizar: [],
       apagar: ["p2"],
     }
@@ -100,7 +100,7 @@ test("quem sai e apagado, quem entra e inserido, e a pessoa e a chave", () => {
 });
 
 test("lancamento posto num grupo (lista vazia) apaga todas as partes", () => {
-  const partes = [gravada("p1", HELIO, "90.00")];
+  const partes = [gravada("p1", IGOR, "90.00")];
   assert.deepEqual(mudancasDaDivisao(partes, []), {
     inserir: [],
     atualizar: [],
@@ -108,8 +108,8 @@ test("lancamento posto num grupo (lista vazia) apaga todas as partes", () => {
   });
   // Controle: sem nada gravado, a lista do formulario e toda insercao -- e o
   // caminho do lancamento novo.
-  assert.deepEqual(mudancasDaDivisao([], [{ participanteId: HELIO, percentual: 90 }]), {
-    inserir: [{ participanteId: HELIO, percentual: 90 }],
+  assert.deepEqual(mudancasDaDivisao([], [{ participanteId: IGOR, percentual: 90 }]), {
+    inserir: [{ participanteId: IGOR, percentual: 90 }],
     atualizar: [],
     apagar: [],
   });
@@ -139,12 +139,12 @@ test("avisoDaDivisaoPaga casa pelo codigo PDG02, e so por ele", () => {
 // -----------------------------------------------------
 const CONTA = "conta-prevista-1";
 
-/** O "Pagamento a Lais" do Helio, ou uma conta comum com os mesmos dados. */
+/** O "Pagamento a Lara" do Igor, ou uma conta comum com os mesmos dados. */
 function contaPrevista({ daDivisao = true, status = "pending", semAColuna = false } = {}) {
   const linha = {
     id: CONTA,
-    user_id: HELIO,
-    description: "Pagamento a Lais — Agropecuaria",
+    user_id: IGOR,
+    description: "Pagamento a Lara — Agropecuaria",
     amount: "71.87",
     due_date: "2026-10-20",
     status,
@@ -152,7 +152,7 @@ function contaPrevista({ daDivisao = true, status = "pending", semAColuna = fals
     direction: "expense",
     category_id: PAGAMENTO_A_PESSOA,
     subcategory_id: null,
-    account_id: CORRENTE_DO_HELIO,
+    account_id: CORRENTE_DO_IGOR,
     group_id: null,
     notes: null,
     recurring_rule_id: null,
@@ -168,7 +168,7 @@ function contaPrevista({ daDivisao = true, status = "pending", semAColuna = fals
 }
 
 /** Chama um handler com o duble e devolve `{ status, corpo, escritas, lidas }`. */
-async function chamar(handler, { usuario = HELIO, tabelas, corpo = {}, params, errosDeEscrita }) {
+async function chamar(handler, { usuario = IGOR, tabelas, corpo = {}, params, errosDeEscrita }) {
   const d = criarDuble({ user: { id: usuario }, tabelas, errosDeEscrita });
   globalThis.__dubleDeSupabase = { sessao: () => d.client };
   let resposta;
@@ -194,7 +194,7 @@ const daAgenda = (opcoes) => ({
 test("editar e excluir a conta da divisao respondem 409 com a frase, e nao gravam nada", async () => {
   const editar = await chamar(ROTA_PREVISTA.PATCH, {
     tabelas: daAgenda(),
-    corpo: { description: "Pagamento a Lais — Agropecuaria", amount: 50, due_date: "2026-10-20" },
+    corpo: { description: "Pagamento a Lara — Agropecuaria", amount: 50, due_date: "2026-10-20" },
     params: { id: CONTA },
   });
   assert.equal(editar.status, 409);
@@ -202,7 +202,7 @@ test("editar e excluir a conta da divisao respondem 409 com a frase, e nao grava
   assert.deepEqual(editar.escritas, []);
 
   // Excluir uma avulsa e um DELETE de verdade; pular uma de serie e `skipped`.
-  // Nenhum dos dois pode sumir com a divida que o lancamento da Lais diz que
+  // Nenhum dos dois pode sumir com a divida que o lancamento da Lara diz que
   // existe.
   const excluir = await chamar(ROTA_PREVISTA.DELETE, {
     tabelas: daAgenda(),
@@ -264,7 +264,7 @@ test("a baixa comum quita a conta da divisao: despesa na categoria e na conta de
   assert.equal(linha.amount, -71.87);
   assert.equal(linha.transaction_type, "expense");
   assert.equal(linha.category_id, PAGAMENTO_A_PESSOA);
-  assert.equal(linha.account_id, CORRENTE_DO_HELIO);
+  assert.equal(linha.account_id, CORRENTE_DO_IGOR);
 
   const baixa = r.escritas.find(
     (e) => e.tabela === "scheduled_transactions" && e.verbo === "update"
@@ -280,7 +280,7 @@ const doLancamento = () => ({
   financial_transactions: [
     {
       id: DESPESA,
-      user_id: LAIS,
+      user_id: LARA,
       amount: -79.86,
       transaction_type: "expense",
       category_id: "moradia",
@@ -291,13 +291,13 @@ const doLancamento = () => ({
   ],
   transaction_categories: [{ id: "moradia", is_expense: true }],
   expense_splits: [
-    { id: PARTE, transaction_id: DESPESA, participant_id: HELIO, percentage: "90.00", status: "pending" },
+    { id: PARTE, transaction_id: DESPESA, participant_id: IGOR, percentage: "90.00", status: "pending" },
   ],
 });
 
 test("editar o valor do lancamento ja acertado: 409 com a frase, e nao o 500", async () => {
   const r = await chamar(ROTA_LANCAMENTO.PATCH, {
-    usuario: LAIS,
+    usuario: LARA,
     tabelas: doLancamento(),
     corpo: { amount: -100 },
     params: { id: DESPESA },
@@ -308,7 +308,7 @@ test("editar o valor do lancamento ja acertado: 409 com a frase, e nao o 500", a
 
   // Controle: outra recusa de escrita continua sendo o 500 de antes.
   const outra = await chamar(ROTA_LANCAMENTO.PATCH, {
-    usuario: LAIS,
+    usuario: LARA,
     tabelas: doLancamento(),
     corpo: { amount: -100 },
     params: { id: DESPESA },
@@ -319,7 +319,7 @@ test("editar o valor do lancamento ja acertado: 409 com a frase, e nao o 500", a
 
 test("apagar o lancamento ja acertado: 409 com a frase; sem a recusa, apaga", async () => {
   const r = await chamar(ROTA_LANCAMENTO.DELETE, {
-    usuario: LAIS,
+    usuario: LARA,
     tabelas: doLancamento(),
     params: { id: DESPESA },
     errosDeEscrita: { financial_transactions: { delete: RECUSA_DA_070 } },
@@ -328,7 +328,7 @@ test("apagar o lancamento ja acertado: 409 com a frase; sem a recusa, apaga", as
   assert.equal(r.corpo.error, MENSAGEM_DA_DIVISAO_PAGA);
 
   const livre = await chamar(ROTA_LANCAMENTO.DELETE, {
-    usuario: LAIS,
+    usuario: LARA,
     tabelas: doLancamento(),
     params: { id: DESPESA },
   });

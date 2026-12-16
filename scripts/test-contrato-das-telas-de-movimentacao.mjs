@@ -1670,7 +1670,7 @@ test("a aba Receitas NOMEIA quem deve o reembolso que esta no «Previsto» (HMO-
     lista,
     /tipo === "income" && podeMostrarNumero\(estado\) && \(\s*<PainelQuemMePaga/,
     "O painel nao esta preso a aba Receitas e ao `podeMostrarNumero`: " +
-      '"a Laís te deve R$ 508,42" dito sobre um cache de ontem pode ja ter ' +
+      '"a Lara te deve R$ 508,42" dito sobre um cache de ontem pode ja ter ' +
       "sido pago."
   );
 
@@ -1711,8 +1711,8 @@ test("a aba Receitas NOMEIA quem deve o reembolso que esta no «Previsto» (HMO-
 test("o painel diz DE QUANDO e DE QUEM JA PAGOU -- a 2a volta da HMO-422", () => {
   // O print que reabriu a issue, na MESMA aba, dois blocos de distancia:
   //
-  //   «Letícia me pagou (Casa 🏠)» 01/10/2026  -- ja esta na sua conta
-  //   «Letícia · Casa 🏠 · R$ 270,62»          -- ainda nao entrou na sua conta
+  //   «Luciana me pagou (Casa 🏠)» 01/10/2026  -- ja esta na sua conta
+  //   «Luciana · Casa 🏠 · R$ 270,62»          -- ainda nao entrou na sua conta
   //
   // As duas frases estavam CERTAS (o acerto dela quitou um mes anterior, e o
   // teto desconta sobre a posicao acumulada do par, nao sobre o mes). O defeito

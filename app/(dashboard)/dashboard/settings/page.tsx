@@ -454,7 +454,7 @@ export default function ConfiguracoesPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {/* O QUE FICA, ESCRITO ANTES DO CLIQUE (24/10/2026). A Leticia
+              {/* O QUE FICA, ESCRITO ANTES DO CLIQUE (24/10/2026). A Luciana
                   apagou tudo e a aba Despesas continuou com R$ 78 do grupo
                   Casa: o reset tinha feito o certo, e a tela nao tinha dito.
                   A lista e a de lib/account-reset.ts ("O QUE FICA"). */}

@@ -217,9 +217,8 @@ Rotas de API **sem nenhuma tela chamando** (fora as de cron, que a Vercel chama)
 Arquivos que sobraram:
 
 - `app/api/expense-groups/route-backup.ts`, `route-fixed.ts`, `route-emergency.ts`;
-- `PROBLEMA_RESOLVIDO.md` na raiz (nota de um conserto antigo);
-- `deploy.sh`, `setup-ssl.sh`, `docker-compose.yml` (deploy por Docker/nginx;
-  produção é Vercel — o `Dockerfile` ainda é construído no CI);
+- `docker-compose.yml` (para quem quiser hospedar por Docker; produção é
+  Vercel — o `Dockerfile` ainda é construído no CI);
 - `app/(dashboard)/dashboard/transactions` (só redireciona) e `migrations`
   (tela de admin que só reporta);
 - `package.json` ainda chama o projeto de `pulodogato-investments`.

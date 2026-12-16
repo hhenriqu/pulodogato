@@ -69,14 +69,14 @@ import {
 } from "../.tmp-perna-da-contraparte/acerto-em-lancamento.js";
 
 const ANA = "aaaaaaaa-0000-0000-0000-00000000a001";
-const BIA = "bbbbbbbb-0000-0000-0000-00000000b001";
+const BEL = "bbbbbbbb-0000-0000-0000-00000000b001";
 const CAIO = "cccccccc-0000-0000-0000-00000000c001";
 
-/** Bia pagou R$ 200 para a Ana, e a BIA registrou. */
+/** Bel pagou R$ 200 para a Ana, e a BEL registrou. */
 const ACERTO = {
-  from_user_id: BIA,
+  from_user_id: BEL,
   to_user_id: ANA,
-  created_by: BIA,
+  created_by: BEL,
 };
 
 const CONTA = { id: "conta-corrente", account_type: "checking", currency: "BRL" };
@@ -113,7 +113,7 @@ function pernaComoARotaMonta(userId, temPerna = false) {
 // =====================================================
 
 test("o MESMO acerto da direcoes opostas nas duas sessoes -- com uma sessao so isto nao se mede", () => {
-  const quemPaga = pernaComoARotaMonta(BIA);
+  const quemPaga = pernaComoARotaMonta(BEL);
   const quemRecebe = pernaComoARotaMonta(ANA);
 
   // O par, e nao cada lado por si: uma funcao que devolvesse SEMPRE "paguei"
@@ -124,7 +124,7 @@ test("o MESMO acerto da direcoes opostas nas duas sessoes -- com uma sessao so i
 });
 
 test("quem deve leva `transfer` NEGATIVA -- `expense` cobraria a parte dela duas vezes", () => {
-  const { perna } = pernaComoARotaMonta(BIA);
+  const { perna } = pernaComoARotaMonta(BEL);
 
   // O mutante da issue. `expense` aqui NAO mexeria no saldo -- so inflaria a
   // despesa dela em cima da parte que o rateio ja tomou.
@@ -146,7 +146,7 @@ test("quem recebe leva `transfer` POSITIVA -- `income` apagaria a parte dela no 
 });
 
 test("as duas pernas somam ZERO e nenhuma delas e Receita ou Despesa", () => {
-  const paga = pernaComoARotaMonta(BIA).perna;
+  const paga = pernaComoARotaMonta(BEL).perna;
   const recebe = pernaComoARotaMonta(ANA).perna;
 
   // A invariante da fase, numa linha: um acerto nunca muda a Receita nem a
@@ -217,7 +217,7 @@ test("acerto entre outras duas pessoas NAO ganha rotulo -- ali a frase seria men
 
   assert.equal(visao.estado, "nao_sou_parte");
   // `null`, e nao ROTULO_A_LANCAR: "ainda nao lancado na SUA conta" num acerto
-  // entre a Bia e a Ana afirmaria uma divida que o Caio nao tem.
+  // entre a Bel e a Ana afirmaria uma divida que o Caio nao tem.
   assert.equal(visao.rotulo, null);
   assert.equal(visao.direcao, null);
   assert.equal(visao.podeLancar, false);
@@ -259,7 +259,7 @@ test("os dois desfazeres nunca sao o mesmo booleano", () => {
   // Quem registrou, com a perna da fase 11 no extrato.
   const quemRegistrou = comoEuVejoOAcerto({
     acerto: ACERTO,
-    userId: BIA,
+    userId: BEL,
     temPerna: true,
   });
   // A contraparte, depois de confirmar.
@@ -290,7 +290,7 @@ test("os dois desfazeres nunca sao o mesmo booleano", () => {
 test("a recusa de remover so a minha perna MANDA usar o Desfazer, para quem registrou", () => {
   const recusa = recusaDeRemoverSoAMinhaPerna({
     acerto: ACERTO,
-    userId: BIA,
+    userId: BEL,
     temPerna: true,
   });
 
@@ -340,7 +340,7 @@ test("quem nao e parte tampouco remove perna", () => {
 test("acerto de ANTES da fase 11 nao tem perna, e quem registrou pode lancar a dele", () => {
   // A fase 11 subiu com `group_settlements` ja povoada: aquelas quitacoes nao
   // tem perna nenhuma, e o dinheiro nunca entrou na conta de ninguem.
-  const visao = comoEuVejoOAcerto({ acerto: ACERTO, userId: BIA, temPerna: false });
+  const visao = comoEuVejoOAcerto({ acerto: ACERTO, userId: BEL, temPerna: false });
 
   assert.equal(visao.estado, "a_lancar");
   assert.equal(visao.podeLancar, true);
@@ -351,7 +351,7 @@ test("acerto de ANTES da fase 11 nao tem perna, e quem registrou pode lancar a d
 });
 
 test("o admin que registrou acerto entre OUTROS dois desfaz o proprio registro", () => {
-  const acertoAlheio = { from_user_id: BIA, to_user_id: ANA, created_by: CAIO };
+  const acertoAlheio = { from_user_id: BEL, to_user_id: ANA, created_by: CAIO };
   const visao = comoEuVejoOAcerto({
     acerto: acertoAlheio,
     userId: CAIO,

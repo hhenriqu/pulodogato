@@ -21,7 +21,7 @@
 //   2. A LINHA DE "A RECEBER" PERDER O "QUEM DEVE PAGAR". A issue nomeia TRES
 //      campos (valor, `n de m`, quem deve pagar) e os tres existem no corpo que
 //      `GET /api/mybank/loans` devolve. Uma linha que imprime dois deles fica
-//      com aparencia perfeita -- e com um emprestimo para a Lais e um
+//      com aparencia perfeita -- e com um emprestimo para a Lara e um
 //      auto-emprestimo na mesma lista, indistinguiveis.
 //
 // Com as duas perguntas em funcao pura, cada uma e uma assercao de uma linha, e
@@ -756,7 +756,7 @@ export interface ParcelaQueEuDevo {
 }
 
 /**
- * "MyBank — Lais": o selo que a parcela leva em Contas a Pagar.
+ * "MyBank — Lara": o selo que a parcela leva em Contas a Pagar.
  *
  * O NOME FALTANDO NAO ESCONDE A DIVIDA
  * ------------------------------------

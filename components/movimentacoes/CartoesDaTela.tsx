@@ -163,7 +163,7 @@ export function CartoesDaTela({
 
             E ela diz PREVISTO em voz alta, porque o risco de leitura e o
             contrario: "a receber" num cartao verde se le como dinheiro que ja
-            entrou. A Lais pode nao pagar, e a conta do grupo tambem pode nao
+            entrou. A Lara pode nao pagar, e a conta do grupo tambem pode nao
             ser paga -- as duas pontas sao promessa, e e por isso que as duas
             estao no previsto e nenhuma no realizado.
 
@@ -200,7 +200,7 @@ export function CartoesDaTela({
             `resumoComAReceberDoMyBank`), e por isso a frase e uma segunda
             linha e nao um texto mais longo na de cima. Quem tem grupo E MyBank
             le as duas, e e assim que "R$ 1.300 a receber" se desmancha em
-            R$ 300 do grupo Casa e R$ 1.000 da moto da Lais.
+            R$ 300 do grupo Casa e R$ 1.000 da moto da Lara.
 
             A SEGUNDA ORACAO sai de `LEGENDA_DO_A_RECEBER_DO_MYBANK`, onde a
             F2 a escreveu e de onde ela nunca saiu: ela diz que o numero NAO

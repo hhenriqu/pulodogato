@@ -1,10 +1,10 @@
 // ---------------------------------------------------------------------------
 // O VINCULO ENTRE A CONTA PREVISTA E UM LANCAMENTO QUE JA EXISTE
 // ---------------------------------------------------------------------------
-// O sintoma, medido em producao em 22/10/2026: o Helio lancou Aluguel,
+// O sintoma, medido em producao em 22/10/2026: o Igor lancou Aluguel,
 // Condominio e IPTU do grupo Casa A MAO no dia 09/10, e as tres contas
 // previstas das mesmas despesas continuaram `pending`. O dashboard somou as
-// duas pontas -- o realizado (o lancamento) e o previsto (a conta) -- e a Lais
+// duas pontas -- o realizado (o lancamento) e o previsto (a conta) -- e a Lara
 // viu R$ 406,73 de despesa onde o certo era R$ 237,81.
 //
 // A causa e que `POST /api/scheduled-transactions/{id}/pay` era a UNICA ponte
@@ -145,8 +145,8 @@ export function problemaDoVinculo(params: {
 
   // O MESMO DONO. A prevista de grupo e uma linha so, do dono dela, e o
   // realizado de grupo sai do lancamento pelo trigger (`group_share_entries`,
-  // 033). Vincular ao lancamento de OUTRO membro faria a prevista do Helio
-  // ficar paga com o dinheiro da Lais -- e o estorno (apagar o lancamento)
+  // 033). Vincular ao lancamento de OUTRO membro faria a prevista do Igor
+  // ficar paga com o dinheiro da Lara -- e o estorno (apagar o lancamento)
   // dependeria de uma pessoa que nao e dona da prevista.
   if (lancamento.user_id !== prevista.user_id) return "lancamento_de_outro";
 

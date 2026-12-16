@@ -17,22 +17,22 @@
  * O `OR` existe para a tela do grupo funcionar, e o efeito colateral e que a
  * consulta SEM filtro devolve, alem das minhas linhas, as linhas de grupo de
  * todos os outros membros. Medido num Postgres local com as migrations reais
- * (001 -> 025), uma regra de aluguel de R$ 3.000 do Helio no grupo Casa:
+ * (001 -> 025), uma regra de aluguel de R$ 3.000 do Igor no grupo Casa:
  *
  *   quem                      regras   soma      previstas   soma
- *   Helio (dono da regra)          1   3000.00           1   3000.00
- *   Lais  (nao tem regra nenhuma)  1   3000.00           1   3000.00
+ *   Igor (dono da regra)          1   3000.00           1   3000.00
+ *   Lara  (nao tem regra nenhuma)  1   3000.00           1   3000.00
  *   alguem de fora (controle)      0         0           0         0
  *
- * Entao o Helio via o dobro da parte dele, e a Lais -- que nao cadastrou nada
+ * Entao o Igor via o dobro da parte dele, e a Lara -- que nao cadastrou nada
  * -- via um custo fixo de R$ 3.000 saido de uma regra que nao e dela, e uma
- * conta a pagar no nome do Helio. O controle negativo (quem nao e do grupo ve
+ * conta a pagar no nome do Igor. O controle negativo (quem nao e do grupo ve
  * zero) e o que prova que isso e a RLS falando, e nao superusuario furando ela.
  *
  * A CORRECAO E A MESMA NOS DOIS CASOS
  * -----------------------------------
- * Contar, da linha de grupo, so a parte de um membro. Para o Helio isso da
- * R$ 1.500 e para a Lais tambem R$ 1.500 -- e a soma das duas continua sendo
+ * Contar, da linha de grupo, so a parte de um membro. Para o Igor isso da
+ * R$ 1.500 e para a Lara tambem R$ 1.500 -- e a soma das duas continua sendo
  * o aluguel inteiro. Nao e coincidencia: e por isso que "a minha parte" e a
  * unica leitura que fecha para os dois lados ao mesmo tempo.
  *

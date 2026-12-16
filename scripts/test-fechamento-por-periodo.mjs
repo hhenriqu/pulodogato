@@ -9,7 +9,7 @@
 // filtro esquecido na consulta aparece aqui como numero errado.
 //
 // Cada bloco tem o CONTROLE junto: o numero que a conta errada produziria. Sem
-// isso, "a Lais paga R$ 100" passaria verde numa conta que nem olhasse o %.
+// isso, "a Lara paga R$ 100" passaria verde numa conta que nem olhasse o %.
 // O npm script roda a suite em America/Sao_Paulo e em UTC: as datas sao string
 // e nao podem depender do fuso da maquina.
 // =====================================================
@@ -32,10 +32,10 @@ const { lerOQueNaoFechou, fecharOGrupo } = await import(
   "../.tmp-fechamento-por-periodo/services/fechamento-dos-grupos.js"
 );
 
-const HELIO = "11111111-1111-1111-1111-111111111111";
-const LAIS = "22222222-2222-2222-2222-222222222222";
-const LETICIA = "33333333-3333-3333-3333-333333333333";
-const BIA = "44444444-4444-4444-4444-444444444444";
+const IGOR = "11111111-1111-1111-1111-111111111111";
+const LARA = "22222222-2222-2222-2222-222222222222";
+const LUCIANA = "33333333-3333-3333-3333-333333333333";
+const BEL = "44444444-4444-4444-4444-444444444444";
 const CASA = "cccccccc-cccc-cccc-cccc-cccccccccccc";
 const OUTRO = "dddddddd-dddd-dddd-dddd-dddddddddddd";
 
@@ -52,9 +52,9 @@ const contaDe = (f, id) => f.contas.find((c) => c.user_id === id);
 
 // O grupo Casa da PRD: 50/30/20 em centesimos de ponto, como a configuracao grava.
 const CASA_50_30_20 = [
-  { user_id: HELIO, peso: 5000 },
-  { user_id: LAIS, peso: 3000 },
-  { user_id: LETICIA, peso: 2000 },
+  { user_id: IGOR, peso: 5000 },
+  { user_id: LARA, peso: 3000 },
+  { user_id: LUCIANA, peso: 2000 },
 ];
 
 // -----------------------------------------------------
@@ -131,12 +131,12 @@ test("periodoParaFechar: so no dia, com a tolerancia do cron, e depois do ultimo
 // -----------------------------------------------------
 // O fechamento: o exemplo da PRD, numero por numero
 // -----------------------------------------------------
-test("o exemplo da PRD: 50/30/20, R$ 2.000, Helio recebe 500, Lais paga 100, Leticia 400", () => {
+test("o exemplo da PRD: 50/30/20, R$ 2.000, Igor recebe 500, Lara paga 100, Luciana 400", () => {
   const f = fecharPeriodo({
     despesas: [
-      despesa("aluguel", HELIO, 1000, "2026-10-12"),
-      despesa("condominio", HELIO, 500, "2026-11-02"),
-      despesa("mercado", LAIS, 500, "2026-10-20"),
+      despesa("aluguel", IGOR, 1000, "2026-10-12"),
+      despesa("condominio", IGOR, 500, "2026-11-02"),
+      despesa("mercado", LARA, 500, "2026-10-20"),
     ],
     acertos: [],
     membros: CASA_50_30_20,
@@ -146,20 +146,20 @@ test("o exemplo da PRD: 50/30/20, R$ 2.000, Helio recebe 500, Lais paga 100, Let
   assert.equal(f.total, 2000);
   assert.equal(f.fecha, true);
   assert.deepEqual(f.contas, [
-    { user_id: HELIO, tipo: "income", valor: 500 },
-    { user_id: LAIS, tipo: "expense", valor: 100 },
-    { user_id: LETICIA, tipo: "expense", valor: 400 },
+    { user_id: IGOR, tipo: "income", valor: 500 },
+    { user_id: LARA, tipo: "expense", valor: 100 },
+    { user_id: LUCIANA, tipo: "expense", valor: 400 },
   ]);
 
   // O Resultado de cada um fecha na responsabilidade: pago - saldo.
-  for (const [id, resp] of [[HELIO, 1000], [LAIS, 600], [LETICIA, 400]]) {
+  for (const [id, resp] of [[IGOR, 1000], [LARA, 600], [LUCIANA, 400]]) {
     const p = posicaoDe(f, id);
     assert.equal(p.responsabilidade, resp);
     assert.equal(Math.round((p.pago - p.saldo) * 100) / 100, resp);
   }
 
-  // Controle: dividir IGUAL daria a Lais 666,67 de parte e 166,67 a pagar.
-  assert.notEqual(contaDe(f, LAIS).valor, 166.67);
+  // Controle: dividir IGUAL daria a Lara 666,67 de parte e 166,67 a pagar.
+  assert.notEqual(contaDe(f, LARA).valor, 166.67);
 
   // A foto guarda o % que valeu.
   assert.deepEqual(
@@ -173,12 +173,12 @@ test("a soma dos saldos e zero, e a das responsabilidades e o total, em centavos
   // R$ 100 entre tres iguais: 33,34 + 33,33 + 33,33. Arredondar cada parte por
   // conta propria daria 33,33 x 3 = 99,99 e um centavo sem dono.
   const f = fecharPeriodo({
-    despesas: [despesa("luz", HELIO, 100, "2026-10-15")],
+    despesas: [despesa("luz", IGOR, 100, "2026-10-15")],
     acertos: [],
     membros: [
-      { user_id: HELIO, peso: 1 },
-      { user_id: LAIS, peso: 1 },
-      { user_id: LETICIA, peso: 1 },
+      { user_id: IGOR, peso: 1 },
+      { user_id: LARA, peso: 1 },
+      { user_id: LUCIANA, peso: 1 },
     ],
     fim: "2026-11-09",
   });
@@ -206,10 +206,10 @@ test("entra a despesa ate o fim do periodo, inclusive a de data antiga; fica for
   const f = fecharPeriodo({
     despesas: [
       // lancada depois do fechamento do periodo dela: entra no proximo (RN018.3)
-      despesa("atrasada", LAIS, 100, "2026-09-25"),
-      despesa("no-dia", HELIO, 200, "2026-11-09"),
+      despesa("atrasada", LARA, 100, "2026-09-25"),
+      despesa("no-dia", IGOR, 200, "2026-11-09"),
       // do periodo que vem
-      despesa("depois", HELIO, 999, "2026-11-10"),
+      despesa("depois", IGOR, 999, "2026-11-10"),
     ],
     acertos: [],
     membros: CASA_50_30_20,
@@ -225,9 +225,9 @@ test("entra a despesa ate o fim do periodo, inclusive a de data antiga; fica for
 test("despesa de valor zero ou invalido nao vira item", () => {
   const f = fecharPeriodo({
     despesas: [
-      despesa("zero", HELIO, 0, "2026-10-15"),
-      despesa("sem-data", HELIO, 50, ""),
-      despesa("boa", HELIO, 10, "2026-10-15"),
+      despesa("zero", IGOR, 0, "2026-10-15"),
+      despesa("sem-data", IGOR, 50, ""),
+      despesa("boa", IGOR, 10, "2026-10-15"),
     ],
     acertos: [],
     membros: CASA_50_30_20,
@@ -242,52 +242,52 @@ test("despesa de valor zero ou invalido nao vira item", () => {
 test("o acerto antigo entra: quem ja mandou o Pix nao recebe a divida de novo (RN018.11)", () => {
   const f = fecharPeriodo({
     despesas: [
-      despesa("aluguel", HELIO, 1500, "2026-10-12"),
-      despesa("mercado", LAIS, 500, "2026-10-20"),
+      despesa("aluguel", IGOR, 1500, "2026-10-12"),
+      despesa("mercado", LARA, 500, "2026-10-20"),
     ],
     acertos: [
-      { settlement_id: "pix", de_user_id: LAIS, para_user_id: HELIO, valor: 100, data: "2026-10-30" },
+      { settlement_id: "pix", de_user_id: LARA, para_user_id: IGOR, valor: 100, data: "2026-10-30" },
     ],
     membros: CASA_50_30_20,
     fim: "2026-11-09",
   });
-  // A Lais devia 100 e ja mandou 100: sem conta. O Helio tinha 500 a receber
+  // A Lara devia 100 e ja mandou 100: sem conta. O Igor tinha 500 a receber
   // e ja recebeu 100.
-  assert.equal(contaDe(f, LAIS), undefined);
-  assert.deepEqual(contaDe(f, HELIO), { user_id: HELIO, tipo: "income", valor: 400 });
-  assert.equal(posicaoDe(f, LAIS).acertos, 100);
-  assert.equal(posicaoDe(f, HELIO).acertos, -100);
-  // Controle: ignorar o acerto cobraria R$ 100 da Lais de novo.
-  assert.notDeepEqual(contaDe(f, LAIS), { user_id: LAIS, tipo: "expense", valor: 100 });
+  assert.equal(contaDe(f, LARA), undefined);
+  assert.deepEqual(contaDe(f, IGOR), { user_id: IGOR, tipo: "income", valor: 400 });
+  assert.equal(posicaoDe(f, LARA).acertos, 100);
+  assert.equal(posicaoDe(f, IGOR).acertos, -100);
+  // Controle: ignorar o acerto cobraria R$ 100 da Lara de novo.
+  assert.notDeepEqual(contaDe(f, LARA), { user_id: LARA, tipo: "expense", valor: 100 });
   assert.deepEqual(
     f.itens.filter((i) => i.kind === "acerto"),
-    [{ kind: "acerto", settlement_id: "pix", from_user_id: LAIS, to_user_id: HELIO, amount: 100, item_date: "2026-10-30" }]
+    [{ kind: "acerto", settlement_id: "pix", from_user_id: LARA, to_user_id: IGOR, amount: 100, item_date: "2026-10-30" }]
   );
 });
 
 test("quem saiu do grupo e pagou uma conta sai com A receber, e a parte e so dos ativos", () => {
   const f = fecharPeriodo({
-    despesas: [despesa("gas", BIA, 90, "2026-10-15")],
+    despesas: [despesa("gas", BEL, 90, "2026-10-15")],
     acertos: [],
     membros: [
-      { user_id: HELIO, peso: 1 },
-      { user_id: LAIS, peso: 1 },
+      { user_id: IGOR, peso: 1 },
+      { user_id: LARA, peso: 1 },
     ],
     fim: "2026-11-09",
   });
-  const bia = posicaoDe(f, BIA);
-  assert.equal(bia.responsabilidade, 0);
-  assert.equal(bia.percentual, 0);
-  assert.deepEqual(contaDe(f, BIA), { user_id: BIA, tipo: "income", valor: 90 });
-  assert.equal(posicaoDe(f, HELIO).responsabilidade, 45);
+  const bel = posicaoDe(f, BEL);
+  assert.equal(bel.responsabilidade, 0);
+  assert.equal(bel.percentual, 0);
+  assert.deepEqual(contaDe(f, BEL), { user_id: BEL, tipo: "income", valor: 90 });
+  assert.equal(posicaoDe(f, IGOR).responsabilidade, 45);
   assert.equal(f.fecha, true);
-  // Controle: dividir entre os tres daria 30 de parte para a Bia.
-  assert.notEqual(posicaoDe(f, HELIO).responsabilidade, 30);
+  // Controle: dividir entre os tres daria 30 de parte para a Bel.
+  assert.notEqual(posicaoDe(f, IGOR).responsabilidade, 30);
 });
 
 test("sem membro ativo, a despesa nao tem quem responda por ela: nao fecha", () => {
   const f = fecharPeriodo({
-    despesas: [despesa("gas", BIA, 90, "2026-10-15")],
+    despesas: [despesa("gas", BEL, 90, "2026-10-15")],
     acertos: [],
     membros: [],
     fim: "2026-11-09",
@@ -319,21 +319,21 @@ function dubleDaCasa({ rpc, acertosExtras = [], alocacoes = [] } = {}) {
         { group_id: OUTRO, transaction_id: "t-outro" },
       ],
       financial_transactions: [
-        { id: "t-fechada", description: "Aluguel", amount: -1000, exchange_rate: 1, transaction_date: "2026-09-12", user_id: HELIO, transaction_type: "expense" },
-        { id: "t-aberta", description: "Mercado", amount: -500, exchange_rate: 1, transaction_date: "2026-10-20", user_id: LAIS, transaction_type: "expense" },
-        { id: "t-receita", description: "Reembolso", amount: 80, exchange_rate: 1, transaction_date: "2026-10-21", user_id: HELIO, transaction_type: "income" },
-        { id: "t-outro", description: "Outro", amount: -50, exchange_rate: 1, transaction_date: "2026-10-15", user_id: BIA, transaction_type: "expense" },
+        { id: "t-fechada", description: "Aluguel", amount: -1000, exchange_rate: 1, transaction_date: "2026-09-12", user_id: IGOR, transaction_type: "expense" },
+        { id: "t-aberta", description: "Mercado", amount: -500, exchange_rate: 1, transaction_date: "2026-10-20", user_id: LARA, transaction_type: "expense" },
+        { id: "t-receita", description: "Reembolso", amount: 80, exchange_rate: 1, transaction_date: "2026-10-21", user_id: IGOR, transaction_type: "income" },
+        { id: "t-outro", description: "Outro", amount: -50, exchange_rate: 1, transaction_date: "2026-10-15", user_id: BEL, transaction_type: "expense" },
       ],
       group_settlements: [
-        { id: "s-fechado", group_id: CASA, from_user_id: LAIS, to_user_id: HELIO, amount: 30, exchange_rate: 1, settled_on: "2026-09-30" },
-        { id: "s-aberto", group_id: CASA, from_user_id: LETICIA, to_user_id: HELIO, amount: 40, exchange_rate: 1, settled_on: "2026-10-25" },
+        { id: "s-fechado", group_id: CASA, from_user_id: LARA, to_user_id: IGOR, amount: 30, exchange_rate: 1, settled_on: "2026-09-30" },
+        { id: "s-aberto", group_id: CASA, from_user_id: LUCIANA, to_user_id: IGOR, amount: 40, exchange_rate: 1, settled_on: "2026-10-25" },
         ...acertosExtras,
       ],
       group_settlement_allocations: alocacoes,
       group_members: [
-        { group_id: CASA, user_id: HELIO, joined_at: "2026-01-01", percentage: 50, status: "active" },
-        { group_id: CASA, user_id: LAIS, joined_at: "2026-01-02", percentage: 30, status: "active" },
-        { group_id: CASA, user_id: LETICIA, joined_at: "2026-01-03", percentage: 20, status: "active" },
+        { group_id: CASA, user_id: IGOR, joined_at: "2026-01-01", percentage: 50, status: "active" },
+        { group_id: CASA, user_id: LARA, joined_at: "2026-01-02", percentage: 30, status: "active" },
+        { group_id: CASA, user_id: LUCIANA, joined_at: "2026-01-03", percentage: 20, status: "active" },
       ],
       expense_groups: [{ id: CASA, default_split_type: "percentage", closing_day: 9 }],
       group_closings: [{ group_id: CASA, period_end: "2026-10-09" }],
@@ -359,7 +359,7 @@ test("lerOQueNaoFechou: so despesa do grupo, ainda nao fechada; so acerto ainda 
   );
   assert.deepEqual(r.despesas[0], {
     transaction_id: "t-aberta",
-    pagador_user_id: LAIS,
+    pagador_user_id: LARA,
     valor: 500,
     data: "2026-10-20",
     descricao: "Mercado",
@@ -373,28 +373,28 @@ test("lerOQueNaoFechou: so despesa do grupo, ainda nao fechada; so acerto ainda 
 test("lerOQueNaoFechou: do acerto que deu baixa (068), so a sobra entra; o consumido inteiro sai", async () => {
   const { client } = dubleDaCasa({
     acertosExtras: [
-      // R$ 300 da Lais ao Helio: R$ 250 quitaram as contas, sobram 50.
-      { id: "s-parcial", group_id: CASA, from_user_id: LAIS, to_user_id: HELIO, amount: 300, exchange_rate: 1, settled_on: "2026-10-26" },
-      // R$ 100 da Leticia a Lais, consumidos inteiros pela baixa.
-      { id: "s-baixado", group_id: CASA, from_user_id: LETICIA, to_user_id: LAIS, amount: 100, exchange_rate: 1, settled_on: "2026-10-27" },
-      // US$ 10 a 5,20 do Helio a Leticia: R$ 52, R$ 20,01 de baixa, sobram 31,99.
-      { id: "s-cambio", group_id: CASA, from_user_id: HELIO, to_user_id: LETICIA, amount: 10, exchange_rate: 5.2, settled_on: "2026-10-28" },
+      // R$ 300 da Lara ao Igor: R$ 250 quitaram as contas, sobram 50.
+      { id: "s-parcial", group_id: CASA, from_user_id: LARA, to_user_id: IGOR, amount: 300, exchange_rate: 1, settled_on: "2026-10-26" },
+      // R$ 100 da Luciana a Lara, consumidos inteiros pela baixa.
+      { id: "s-baixado", group_id: CASA, from_user_id: LUCIANA, to_user_id: LARA, amount: 100, exchange_rate: 1, settled_on: "2026-10-27" },
+      // US$ 10 a 5,20 do Igor a Luciana: R$ 52, R$ 20,01 de baixa, sobram 31,99.
+      { id: "s-cambio", group_id: CASA, from_user_id: IGOR, to_user_id: LUCIANA, amount: 10, exchange_rate: 5.2, settled_on: "2026-10-28" },
     ],
     alocacoes: [
       // A baixa e simetrica: o mesmo valor do lado de quem paga e de quem
       // recebe. So o lado do pagador pode ser descontado, senao conta dobrado.
-      { group_id: CASA, kind: "acerto", settlement_id: "s-parcial", user_id: LAIS, amount: 200 },
-      { group_id: CASA, kind: "acerto", settlement_id: "s-parcial", user_id: LAIS, amount: "50.00" },
-      { group_id: CASA, kind: "acerto", settlement_id: "s-parcial", user_id: HELIO, amount: 250 },
-      { group_id: CASA, kind: "acerto", settlement_id: "s-baixado", user_id: LETICIA, amount: 100 },
-      { group_id: CASA, kind: "acerto", settlement_id: "s-baixado", user_id: LAIS, amount: 100 },
-      { group_id: CASA, kind: "acerto", settlement_id: "s-cambio", user_id: HELIO, amount: 20.01 },
-      { group_id: CASA, kind: "acerto", settlement_id: "s-cambio", user_id: LETICIA, amount: 20.01 },
+      { group_id: CASA, kind: "acerto", settlement_id: "s-parcial", user_id: LARA, amount: 200 },
+      { group_id: CASA, kind: "acerto", settlement_id: "s-parcial", user_id: LARA, amount: "50.00" },
+      { group_id: CASA, kind: "acerto", settlement_id: "s-parcial", user_id: IGOR, amount: 250 },
+      { group_id: CASA, kind: "acerto", settlement_id: "s-baixado", user_id: LUCIANA, amount: 100 },
+      { group_id: CASA, kind: "acerto", settlement_id: "s-baixado", user_id: LARA, amount: 100 },
+      { group_id: CASA, kind: "acerto", settlement_id: "s-cambio", user_id: IGOR, amount: 20.01 },
+      { group_id: CASA, kind: "acerto", settlement_id: "s-cambio", user_id: LUCIANA, amount: 20.01 },
       // A compensacao do mesmo membro nao tem acerto e nao desconta nada.
-      { group_id: CASA, kind: "compensacao", settlement_id: null, user_id: HELIO, amount: 70 },
+      { group_id: CASA, kind: "compensacao", settlement_id: null, user_id: IGOR, amount: 70 },
       // Uma baixa de OUTRO grupo apontando para s-aberto (impossivel no banco,
       // de proposito aqui): sem o recorte do grupo, s-aberto perderia os 40.
-      { group_id: OUTRO, kind: "acerto", settlement_id: "s-aberto", user_id: LETICIA, amount: 40 },
+      { group_id: OUTRO, kind: "acerto", settlement_id: "s-aberto", user_id: LUCIANA, amount: 40 },
     ],
   });
   const r = await lerOQueNaoFechou(client, CASA);
@@ -427,13 +427,13 @@ test("fecharOGrupo no dia: chama a funcao do banco com o periodo e as contas", a
   assert.equal(args.p_group_id, CASA);
   assert.equal(args.p_period_start, "2026-10-10");
   assert.equal(args.p_period_end, "2026-11-09");
-  // R$ 500 de mercado da Lais, 50/30/20, e o Pix de 40 da Leticia ao Helio:
-  //   Helio  0 - 40 - 250 = -290   Lais  500 - 150 = +350   Leticia 40 - 100 = -60
+  // R$ 500 de mercado da Lara, 50/30/20, e o Pix de 40 da Luciana ao Igor:
+  //   Igor  0 - 40 - 250 = -290   Lara  500 - 150 = +350   Luciana 40 - 100 = -60
   assert.equal(args.p_fechamento.total, 500);
   assert.deepEqual(args.p_fechamento.contas, [
-    { user_id: HELIO, tipo: "expense", valor: 290 },
-    { user_id: LAIS, tipo: "income", valor: 350 },
-    { user_id: LETICIA, tipo: "expense", valor: 60 },
+    { user_id: IGOR, tipo: "expense", valor: 290 },
+    { user_id: LARA, tipo: "income", valor: 350 },
+    { user_id: LUCIANA, tipo: "expense", valor: 60 },
   ]);
 });
 

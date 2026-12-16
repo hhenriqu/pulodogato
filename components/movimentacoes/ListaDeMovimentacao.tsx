@@ -464,15 +464,15 @@ export function ListaDeMovimentacao({
         setLinhas([]);
         setAcertos(null);
         // Pelo MESMO motivo das duas acima: um painel "pague R$ 300 para a
-        // Leticia" sobrevivendo a uma leitura que falhou e uma divida afirmada
+        // Luciana" sobrevivendo a uma leitura que falhou e uma divida afirmada
         // sobre o periodo ANTERIOR, debaixo do titulo do novo.
         setPraQuemPagar([]);
         setParcelasDoMyBank([]);
-        // Pelo MESMO motivo: um painel "a Lais te deve R$ 508,42" sobrevivendo a
+        // Pelo MESMO motivo: um painel "a Lara te deve R$ 508,42" sobrevivendo a
         // uma leitura que falhou e um credito afirmado sobre o periodo ANTERIOR,
         // debaixo do titulo do novo.
         setQuemMePaga(null);
-        // Pelo MESMO motivo: um "Transferir R$ 250 para Helio" sobrevivendo a
+        // Pelo MESMO motivo: um "Transferir R$ 250 para Igor" sobrevivendo a
         // uma leitura que falhou e uma divida do periodo ANTERIOR.
         setGruposNaLista([]);
         setChavesPix({});
@@ -988,7 +988,7 @@ export function ListaDeMovimentacao({
             proprio painel diz isso por escrito.
 
             `podeMostrarNumero` tambem aqui, e pelo motivo do vencido e do
-            reembolso em `CartoesDaTela`: "pague R$ 300 para a Leticia" dito
+            reembolso em `CartoesDaTela`: "pague R$ 300 para a Luciana" dito
             sobre um cache de ontem pode ja ter sido pago. O componente devolve
             `null` com a lista vazia, entao quem nao tem grupo nao ve nada.
           */}
@@ -1019,14 +1019,14 @@ export function ListaDeMovimentacao({
             do meio e a decisao da HMO-379, que esta issue nao reverte.
 
             `podeMostrarNumero` tambem aqui, e pelo motivo do vencido e do
-            reembolso em `CartoesDaTela`: "a Lais te deve R$ 508,42" dito sobre
+            reembolso em `CartoesDaTela`: "a Lara te deve R$ 508,42" dito sobre
             um cache de ontem pode ja ter sido pago. O componente devolve `null`
             com `null` e com lista vazia, entao quem nao tem grupo nao ve nada.
           */}
           {/*
             O ROTULO DO PERIODO DESCE PARA O PAINEL (HMO-422, 2a volta).
 
-            "A Letícia te deve R$ 270,62" sem dizer de quando se le como a
+            "A Luciana te deve R$ 270,62" sem dizer de quando se le como a
             divida INTEIRA dela -- e o acerto que ela registrou ontem, que
             aparece poucos blocos acima no mesmo scroll, passa a parecer nao ter
             entrado. E o MESMO texto que o cabecalho e a frase de vazio desta

@@ -38,7 +38,7 @@
 //
 //   `sem_o_backfill` (apagar o bloco DO que chama
 //   `public.backfill_tipo_do_lancamento()`) e um no-op. O que esse bloco
-//   protege e a COLAGEM A MAO num banco que tem historico -- o do Helio, o
+//   protege e a COLAGEM A MAO num banco que tem historico -- o do Igor, o
 //   unico lugar onde pode haver linha nula, e o unico que nenhum CI alcanca.
 //
 //   `backfill_depois_da_trava` (mover o bloco para DEPOIS do ALTER) e no-op

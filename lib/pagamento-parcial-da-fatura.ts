@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // PAGAMENTO PARCIAL DA FATURA, COM O RESTANTE NA PROXIMA (como no Minhas Financas)
 // ---------------------------------------------------------------------------
-// O pedido (Helio, 06/11/2026): pagar menos que o total da fatura e mandar o
+// O pedido (Igor, 06/11/2026): pagar menos que o total da fatura e mandar o
 // que faltou para a fatura seguinte, com encargos opcionais -- o que o Minhas
 // Financas faz no "Registrar pagamento".
 //

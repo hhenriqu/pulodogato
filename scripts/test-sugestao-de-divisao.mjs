@@ -98,7 +98,7 @@ function membro(id, userId, percentage, nome) {
   };
 }
 
-const NOME_A = "Hélio";
+const NOME_A = "Igor";
 const NOME_B = "Convidada";
 const NOME_C = "Terceiro";
 

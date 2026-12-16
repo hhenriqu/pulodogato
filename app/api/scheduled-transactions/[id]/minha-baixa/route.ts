@@ -6,24 +6,24 @@
 // ---------------------------------------------------------------------------
 // `scheduled_transactions` tem UMA coluna `status` e ela e do DONO. A rota de
 // baixa (`../pay`) filtra `.eq("user_id", user.id)` e por isso responde
-// **404 "Conta prevista nao encontrada"** para quem nao e o dono: a Lais ve a
+// **404 "Conta prevista nao encontrada"** para quem nao e o dono: a Lara ve a
 // conta do grupo Casa na agenda dela, aperta o botao de pagar e leva 404. Esta
 // rota e o gesto que faltava -- e ela escreve em OUTRA tabela
-// (`group_bill_payments`, migration 055), nunca na conta prevista do Helio.
+// (`group_bill_payments`, migration 055), nunca na conta prevista do Igor.
 //
 // ---------------------------------------------------------------------------
 // DECISAO D1: SO O STATUS. NENHUM LANCAMENTO. (aprovada no plano da HMO-407)
 // ---------------------------------------------------------------------------
-// A tentacao obvia e gravar um lancamento no "paguei" da Lais, para o dinheiro
+// A tentacao obvia e gravar um lancamento no "paguei" da Lara, para o dinheiro
 // aparecer no realizado dela. **Isso contaria a parte dela duas vezes.**
 //
-// Quando o Helio da baixa na conta do grupo, a trigger
-// `auto_create_group_transaction` rateia a despesa e a parte da Lais JA fica
+// Quando o Igor da baixa na conta do grupo, a trigger
+// `auto_create_group_transaction` rateia a despesa e a parte da Lara JA fica
 // realizada nos relatorios dela, via `group_share_entries`. Um segundo
 // lancamento aqui seria a MESMA parte, pela segunda vez, com outra origem --
-// e o sintoma nao seria erro nenhum, seria a Lais vendo o dobro do que gastou.
+// e o sintoma nao seria erro nenhum, seria a Lara vendo o dobro do que gastou.
 //
-// E o dinheiro que ela de fato passa para o Helio tambem ja tem lugar: e o
+// E o dinheiro que ela de fato passa para o Igor tambem ja tem lugar: e o
 // ACERTO do grupo, que existe desde sempre e que a HMO-404 arrumou (o acerto
 // registrado virou TETO do credito a receber). Esta rota nao tem nada a dizer
 // sobre ele.

@@ -32,7 +32,7 @@ const dataCurta = (iso: string) => {
 };
 
 /**
- * "Helio te pagou R$ 607,95 -- a lancar" (081). Aparece no painel de quem
+ * "Igor te pagou R$ 607,95 -- a lancar" (081). Aparece no painel de quem
  * recebeu enquanto houver pagamento sem confirmar. Confirmar lanca a receita na
  * conta escolhida; "Nao recebi" avisa quem pagou.
  */

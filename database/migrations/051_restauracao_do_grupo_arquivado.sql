@@ -73,7 +73,7 @@
 -- alcancavel. E `POST /api/expense-groups/invite` ACEITA convidar (o guard dele
 -- so olha `group_members`), responde 201, e o convite nunca aparece no sino de
 -- ninguem porque `list_my_group_invitations()` (030) filtra `g.is_active = TRUE`.
--- Reproduzido em prod: convite 15a4b3c5-6eee-4007-bd64-9409229a85d7, 201, sino
+-- Reproduzido em prod: convite 44444444-4444-4444-8444-444444444444, 201, sino
 -- da convidada vazio.
 --
 -- Por isso a autorizacao aqui aceita `status IN ('active','archived')`: o admin

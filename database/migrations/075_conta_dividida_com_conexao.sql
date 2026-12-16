@@ -1,7 +1,7 @@
 -- ===========================================================================
 -- 075 -- A CONTA FIXA E A PREVISTA DIVIDIDAS COM UMA CONEXAO (RN020.8 a RN020.11)
 -- ===========================================================================
--- O pedido (Helio, 27/10/2026, testando entre a conta dele e a da Lais):
+-- O pedido (Igor, 27/10/2026, testando entre a conta dele e a da Lara):
 -- "Conexoes devem funcionar assim como grupos: quando lancar contas, ficar
 -- registrado na conexao, aparecer pra quem vai receber como receita prevista e
 -- pra quem paga como despesa, pra saber o quanto tem que pagar por mes."
@@ -13,8 +13,8 @@
 -- para o outro. Mas o formulario oferece "Dividir esta despesa" tambem na
 -- despesa FIXA (vira `recurring_rules`), na PREVISTA (vira
 -- `scheduled_transactions`) e na compra PARCELADA -- e nos tres a divisao com
--- pessoa era descartada em silencio. O aluguel dividido com a Lais virava uma
--- conta so do Helio, e a Lais nao via nada. No grupo isso funciona porque a
+-- pessoa era descartada em silencio. O aluguel dividido com a Lara virava uma
+-- conta so do Igor, e a Lara nao via nada. No grupo isso funciona porque a
 -- conta do grupo tem `group_id`, e a 067 cuida do resto.
 --
 -- O QUE ESTA MIGRATION FAZ
@@ -34,15 +34,15 @@
 --
 -- COMO FICA, NO EXEMPLO
 -- ---------------------
--- O Helio lanca "Aluguel" fixo de R$ 2.000, todo dia 10, dividido 40% com a
--- Lais. A cada mes da agenda:
---   * o Helio tem a conta "Aluguel" de R$ 2.000 (despesa prevista, inteira:
+-- O Igor lanca "Aluguel" fixo de R$ 2.000, todo dia 10, dividido 40% com a
+-- Lara. A cada mes da agenda:
+--   * o Igor tem a conta "Aluguel" de R$ 2.000 (despesa prevista, inteira:
 --     quem paga conta a despesa inteira, como na RN020.2);
---   * o Helio tem "A receber de Lais — Aluguel" de R$ 800 (receita prevista);
---   * a Lais tem "Pagamento a Helio — Aluguel" de R$ 800 (despesa prevista).
--- As tres vencem no dia 10. Quitadas, o Resultado do Helio e -R$ 1.200 e o da
--- Lais e -R$ 800. Cada lado quita a propria conta com a baixa de sempre
--- (RN020.6), e o Helio pagar o aluguel nao quita a parte da Lais.
+--   * o Igor tem "A receber de Lara — Aluguel" de R$ 800 (receita prevista);
+--   * a Lara tem "Pagamento a Igor — Aluguel" de R$ 800 (despesa prevista).
+-- As tres vencem no dia 10. Quitadas, o Resultado do Igor e -R$ 1.200 e o da
+-- Lara e -R$ 800. Cada lado quita a propria conta com a baixa de sempre
+-- (RN020.6), e o Igor pagar o aluguel nao quita a parte da Lara.
 --
 -- A OCORRENCIA DA REGRA HERDA A PARTE
 -- -----------------------------------
@@ -56,7 +56,7 @@
 -- QUANDO A CONTA PREVISTA NAO VALE MAIS
 -- -------------------------------------
 -- Pular ou cancelar a conta (ou a regra ser encerrada) tira as duas contas
--- geradas. Pagar a conta mantem as duas: a divida da Lais continua ate ela
+-- geradas. Pagar a conta mantem as duas: a divida da Lara continua ate ela
 -- pagar a dela. Se uma conta gerada ja foi paga e a conta prevista mudou de
 -- valor ou de data, ou foi pulada, o banco recusa -- o mesmo criterio da
 -- RN020.3. Quem precisa mudar desfaz a baixa antes.

@@ -17,7 +17,7 @@
 // aparece no `tsc`, no `next build` nem em teste puro, e o sandbox nao tem
 // PostgREST para perguntar.
 //
-// Medido em 2026-10-09 contra `odxqjvtxsioksguuevqm`, com a conta de teste:
+// Medido em 2026-10-09 contra `<ref-de-producao>`, com a conta de teste:
 //
 //   select=id,subcategory:transaction_subcategories(id,name)   -> 200
 //   select=id,xoxo:transaction_xoxo(id,name)   (controle)      -> 400 PGRST200

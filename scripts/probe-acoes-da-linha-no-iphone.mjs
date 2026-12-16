@@ -346,7 +346,7 @@ const CASOS = [
     // larga que um botao de 44px, e ela divide a linha com um valor em reais.
     // A 320px e aqui que o aperto aparece primeiro, se aparecer.
     nome: "de outro membro (sem botao, com texto)",
-    descricao: "Supermercado (Leticia)",
+    descricao: "Supermercado (Luciana)",
     detalhe: "· 11/10 · Alimentacao · Conta do grupo",
     valor: "R$ 287,40",
     botoes: [],

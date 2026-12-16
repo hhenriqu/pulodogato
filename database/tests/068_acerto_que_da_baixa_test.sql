@@ -3,15 +3,15 @@
 -- =====================================================
 -- Parte do fechamento do exemplo da RN018 (grupo Casa, 50/30/20, R$ 2.000):
 --
---   Helio    A receber do grupo   R$ 500
---   Lais     Pagamento ao grupo   R$ 100
---   Leticia  Pagamento ao grupo   R$ 400
+--   Igor    A receber do grupo   R$ 500
+--   Lara     Pagamento ao grupo   R$ 100
+--   Luciana  Pagamento ao grupo   R$ 400
 --
 -- e prova, com os Pix de cada um:
 --
---   1. o acerto da Lais (R$ 100) quita a conta dela e R$ 100 da do Helio, no
+--   1. o acerto da Lara (R$ 100) quita a conta dela e R$ 100 da do Igor, no
 --      mesmo INSERT, pelo mesmo valor nos dois lados (RN019.1, RN019.3);
---   2. o acerto parcial da Leticia (R$ 150) deixa R$ 250 em aberto dos dois
+--   2. o acerto parcial da Luciana (R$ 150) deixa R$ 250 em aberto dos dois
 --      lados (RN019.4), e o Pix para quem nao tem a receber nao quita nada;
 --   3. editar o valor do acerto refaz a baixa;
 --   4. o acerto maior que a divida quita o que havia e a SOBRA vai para o
@@ -104,21 +104,21 @@ $$;
 -- =====================================================
 -- Fixture
 -- =====================================================
---   Helio a1, Lais b1, Leticia c1, Bia e1 (fora da Casa)
+--   Igor a1, Lara b1, Luciana c1, Bel e1 (fora da Casa)
 --   grupo Casa d1 (com fechamento), grupo Outro d2 (sem fechamento)
 --   servico  8730cd96-d656-4c48-863e-673e1016a832  (personal_finance)
 --   Moradia  b61d7949-2abc-430d-9bd0-02a146c1d9d8  (despesa, do seed)
 INSERT INTO auth.users (id, email) VALUES
-  ('a0680000-0000-0000-0000-0000000000a1', 'helio@acerto.local'),
-  ('a0680000-0000-0000-0000-0000000000b1', 'lais@acerto.local'),
-  ('a0680000-0000-0000-0000-0000000000c1', 'leticia@acerto.local'),
-  ('a0680000-0000-0000-0000-0000000000e1', 'bia@acerto.local');
+  ('a0680000-0000-0000-0000-0000000000a1', 'igor@acerto.local'),
+  ('a0680000-0000-0000-0000-0000000000b1', 'lara@acerto.local'),
+  ('a0680000-0000-0000-0000-0000000000c1', 'luciana@acerto.local'),
+  ('a0680000-0000-0000-0000-0000000000e1', 'bel@acerto.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
-  ('a0680000-0000-0000-0000-0000000000a1', 'Helio', FALSE),
-  ('a0680000-0000-0000-0000-0000000000b1', 'Lais', FALSE),
-  ('a0680000-0000-0000-0000-0000000000c1', 'Leticia', FALSE),
-  ('a0680000-0000-0000-0000-0000000000e1', 'Bia', FALSE);
+  ('a0680000-0000-0000-0000-0000000000a1', 'Igor', FALSE),
+  ('a0680000-0000-0000-0000-0000000000b1', 'Lara', FALSE),
+  ('a0680000-0000-0000-0000-0000000000c1', 'Luciana', FALSE),
+  ('a0680000-0000-0000-0000-0000000000e1', 'Bel', FALSE);
 
 INSERT INTO public.expense_groups (id, name, created_by, group_code, closing_day) VALUES
   ('a0680000-0000-0000-0000-0000000000d1', 'Casa', 'a0680000-0000-0000-0000-0000000000a1', 'ACER68', 9),
@@ -129,7 +129,7 @@ INSERT INTO public.group_members (group_id, user_id, role, status) VALUES
   ('a0680000-0000-0000-0000-0000000000d2', 'a0680000-0000-0000-0000-0000000000b1', 'member', 'active');
 
 INSERT INTO public.financial_accounts (id, user_id, name, account_type) VALUES
-  ('a0680000-0000-0000-0000-0000000000ab', 'a0680000-0000-0000-0000-0000000000b1', 'Conta da Lais', 'checking');
+  ('a0680000-0000-0000-0000-0000000000ab', 'a0680000-0000-0000-0000-0000000000b1', 'Conta da Lara', 'checking');
 
 -- As despesas do periodo 1 (o trigger do 024/042 cria `group_transactions`).
 INSERT INTO public.financial_transactions
@@ -169,9 +169,9 @@ RESET ROLE;
 CREATE TEMP TABLE conta (quem text PRIMARY KEY, id uuid) ON COMMIT DROP;
 INSERT INTO conta
 SELECT CASE st.user_id
-         WHEN 'a0680000-0000-0000-0000-0000000000a1' THEN 'helio'
-         WHEN 'a0680000-0000-0000-0000-0000000000b1' THEN 'lais'
-         WHEN 'a0680000-0000-0000-0000-0000000000c1' THEN 'leticia'
+         WHEN 'a0680000-0000-0000-0000-0000000000a1' THEN 'igor'
+         WHEN 'a0680000-0000-0000-0000-0000000000b1' THEN 'lara'
+         WHEN 'a0680000-0000-0000-0000-0000000000c1' THEN 'luciana'
        END, st.id
   FROM public.scheduled_transactions st
  WHERE st.group_closing_id IS NOT NULL
@@ -183,7 +183,7 @@ GRANT SELECT ON conta TO authenticated, service_role;
 SELECT pg_temp.expect('o fechamento gerou as tres contas', (SELECT count(*) FROM conta), 3);
 
 -- =====================================================
--- SECAO 1: o acerto da Lais quita a conta dela e R$ 100 da do Helio
+-- SECAO 1: o acerto da Lara quita a conta dela e R$ 100 da do Igor
 -- =====================================================
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0680000-0000-0000-0000-0000000000b1';
@@ -198,22 +198,22 @@ RESET ROLE;
 SELECT pg_temp.expect('o acerto deu baixa nas duas contas, no mesmo INSERT',
   (SELECT count(*) FROM public.group_settlement_allocations
     WHERE settlement_id = 'a0680000-0000-0000-0000-000000000051'), 2);
-SELECT pg_temp.expect_text('a conta da Lais esta paga',
-  pg_temp.status((SELECT id FROM conta WHERE quem = 'lais')), 'paid');
+SELECT pg_temp.expect_text('a conta da Lara esta paga',
+  pg_temp.status((SELECT id FROM conta WHERE quem = 'lara')), 'paid');
 SELECT pg_temp.expect_text('paga na data do acerto, sem lancamento proprio',
   (SELECT paid_date::text || '/' || COALESCE(transaction_id::text, 'sem lancamento')
-     FROM public.scheduled_transactions WHERE id = (SELECT id FROM conta WHERE quem = 'lais')),
+     FROM public.scheduled_transactions WHERE id = (SELECT id FROM conta WHERE quem = 'lara')),
   '2026-11-10/sem lancamento');
-SELECT pg_temp.expect_num('o Helio ainda tem R$ 400 a receber',
-  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'helio')), 400.00);
+SELECT pg_temp.expect_num('o Igor ainda tem R$ 400 a receber',
+  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'igor')), 400.00);
 SELECT pg_temp.expect_text('e a conta dele continua aberta',
-  pg_temp.status((SELECT id FROM conta WHERE quem = 'helio')), 'pending');
--- Controle: a Leticia nao pagou nada e nao pode ter baixa nenhuma.
-SELECT pg_temp.expect_num('a conta da Leticia nao foi tocada',
-  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'leticia')), 400.00);
+  pg_temp.status((SELECT id FROM conta WHERE quem = 'igor')), 'pending');
+-- Controle: a Luciana nao pagou nada e nao pode ter baixa nenhuma.
+SELECT pg_temp.expect_num('a conta da Luciana nao foi tocada',
+  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'luciana')), 400.00);
 
 -- =====================================================
--- SECAO 2: o acerto parcial da Leticia (RN019.4)
+-- SECAO 2: o acerto parcial da Luciana (RN019.4)
 -- =====================================================
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0680000-0000-0000-0000-0000000000c1';
@@ -225,16 +225,16 @@ VALUES
    150.00, DATE '2026-11-11', 'a0680000-0000-0000-0000-0000000000c1');
 RESET ROLE;
 
-SELECT pg_temp.expect_num('a Leticia ainda deve R$ 250',
-  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'leticia')), 250.00);
+SELECT pg_temp.expect_num('a Luciana ainda deve R$ 250',
+  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'luciana')), 250.00);
 SELECT pg_temp.expect_text('e a conta dela continua aberta',
-  pg_temp.status((SELECT id FROM conta WHERE quem = 'leticia')), 'pending');
-SELECT pg_temp.expect_num('o Helio ainda tem R$ 250 a receber',
-  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'helio')), 250.00);
+  pg_temp.status((SELECT id FROM conta WHERE quem = 'luciana')), 'pending');
+SELECT pg_temp.expect_num('o Igor ainda tem R$ 250 a receber',
+  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'igor')), 250.00);
 
--- O Pix para quem nao tem nada a receber do grupo nao quita nada: a Leticia
--- manda R$ 30 para a Lais, que DEVE ao grupo. Quitar a conta da Leticia sem
--- quitar nada do outro lado deixaria o grupo devendo R$ 30 ao Helio sem
+-- O Pix para quem nao tem nada a receber do grupo nao quita nada: a Luciana
+-- manda R$ 30 para a Lara, que DEVE ao grupo. Quitar a conta da Luciana sem
+-- quitar nada do outro lado deixaria o grupo devendo R$ 30 ao Igor sem
 -- ninguem para cobrar.
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0680000-0000-0000-0000-0000000000c1';
@@ -248,8 +248,8 @@ RESET ROLE;
 SELECT pg_temp.expect('o Pix para quem nao tem a receber nao quita nada',
   (SELECT count(*) FROM public.group_settlement_allocations
     WHERE settlement_id = 'a0680000-0000-0000-0000-00000000005a'), 0);
-SELECT pg_temp.expect_num('e a Leticia continua devendo R$ 250',
-  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'leticia')), 250.00);
+SELECT pg_temp.expect_num('e a Luciana continua devendo R$ 250',
+  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'luciana')), 250.00);
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0680000-0000-0000-0000-0000000000c1';
 DELETE FROM public.group_settlements WHERE id = 'a0680000-0000-0000-0000-00000000005a';
@@ -258,12 +258,12 @@ RESET ROLE;
 -- So membro ve o que esta em aberto; para quem nao e membro, nenhuma linha.
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0680000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect('a Lais ve as duas contas em aberto do grupo',
+SELECT pg_temp.expect('a Lara ve as duas contas em aberto do grupo',
   (SELECT count(*) FROM public.contas_em_aberto_do_grupo('a0680000-0000-0000-0000-0000000000d1')), 2);
 SELECT pg_temp.expect_num('com o que falta em cada uma',
   (SELECT SUM(aberto) FROM public.contas_em_aberto_do_grupo('a0680000-0000-0000-0000-0000000000d1')), 500.00);
 SET LOCAL request.jwt.claim.sub = 'a0680000-0000-0000-0000-0000000000e1';
-SELECT pg_temp.expect('a Bia, de fora, nao ve nada',
+SELECT pg_temp.expect('a Bel, de fora, nao ve nada',
   (SELECT count(*) FROM public.contas_em_aberto_do_grupo('a0680000-0000-0000-0000-0000000000d1')), 0);
 RESET ROLE;
 
@@ -276,12 +276,12 @@ UPDATE public.group_settlements SET amount = 40.00
  WHERE id = 'a0680000-0000-0000-0000-000000000051';
 RESET ROLE;
 
-SELECT pg_temp.expect_num('com R$ 40, a Lais volta a dever R$ 60',
-  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'lais')), 60.00);
+SELECT pg_temp.expect_num('com R$ 40, a Lara volta a dever R$ 60',
+  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'lara')), 60.00);
 SELECT pg_temp.expect_text('e a conta dela reabre',
-  pg_temp.status((SELECT id FROM conta WHERE quem = 'lais')), 'pending');
-SELECT pg_temp.expect_num('o Helio volta a ter R$ 310 a receber',
-  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'helio')), 310.00);
+  pg_temp.status((SELECT id FROM conta WHERE quem = 'lara')), 'pending');
+SELECT pg_temp.expect_num('o Igor volta a ter R$ 310 a receber',
+  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'igor')), 310.00);
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0680000-0000-0000-0000-0000000000b1';
@@ -289,16 +289,16 @@ UPDATE public.group_settlements SET amount = 100.00
  WHERE id = 'a0680000-0000-0000-0000-000000000051';
 RESET ROLE;
 
-SELECT pg_temp.expect_text('de volta a R$ 100, a conta da Lais esta paga de novo',
-  pg_temp.status((SELECT id FROM conta WHERE quem = 'lais')), 'paid');
-SELECT pg_temp.expect_num('e o Helio de volta a R$ 250',
-  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'helio')), 250.00);
+SELECT pg_temp.expect_text('de volta a R$ 100, a conta da Lara esta paga de novo',
+  pg_temp.status((SELECT id FROM conta WHERE quem = 'lara')), 'paid');
+SELECT pg_temp.expect_num('e o Igor de volta a R$ 250',
+  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'igor')), 250.00);
 
 -- =====================================================
 -- SECAO 4: o acerto maior que a divida
 -- =====================================================
--- A Leticia manda R$ 300 e devia R$ 250: quita os R$ 250 dela e os R$ 250
--- do Helio. Os R$ 50 de sobra vao para o proximo fechamento (SECAO 8).
+-- A Luciana manda R$ 300 e devia R$ 250: quita os R$ 250 dela e os R$ 250
+-- do Igor. Os R$ 50 de sobra vao para o proximo fechamento (SECAO 8).
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0680000-0000-0000-0000-0000000000c1';
 INSERT INTO public.group_settlements
@@ -312,10 +312,10 @@ RESET ROLE;
 SELECT pg_temp.expect_num('a baixa e de R$ 250 de cada lado, nao R$ 300',
   (SELECT SUM(amount) FROM public.group_settlement_allocations
     WHERE settlement_id = 'a0680000-0000-0000-0000-000000000053'), 500.00);
-SELECT pg_temp.expect_text('a conta da Leticia esta paga',
-  pg_temp.status((SELECT id FROM conta WHERE quem = 'leticia')), 'paid');
-SELECT pg_temp.expect_text('a do Helio tambem',
-  pg_temp.status((SELECT id FROM conta WHERE quem = 'helio')), 'paid');
+SELECT pg_temp.expect_text('a conta da Luciana esta paga',
+  pg_temp.status((SELECT id FROM conta WHERE quem = 'luciana')), 'paid');
+SELECT pg_temp.expect_text('a do Igor tambem',
+  pg_temp.status((SELECT id FROM conta WHERE quem = 'igor')), 'paid');
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0680000-0000-0000-0000-0000000000a1';
@@ -334,19 +334,19 @@ RESET ROLE;
 SELECT pg_temp.expect('a baixa do acerto desfeito sumiu',
   (SELECT count(*) FROM public.group_settlement_allocations
     WHERE settlement_id = 'a0680000-0000-0000-0000-000000000053'), 0);
-SELECT pg_temp.expect_text('a conta da Leticia reabriu',
-  pg_temp.status((SELECT id FROM conta WHERE quem = 'leticia')), 'pending');
+SELECT pg_temp.expect_text('a conta da Luciana reabriu',
+  pg_temp.status((SELECT id FROM conta WHERE quem = 'luciana')), 'pending');
 SELECT pg_temp.expect_text('sem data de baixa',
   COALESCE((SELECT paid_date::text FROM public.scheduled_transactions
-             WHERE id = (SELECT id FROM conta WHERE quem = 'leticia')), 'sem data'),
+             WHERE id = (SELECT id FROM conta WHERE quem = 'luciana')), 'sem data'),
   'sem data');
 SELECT pg_temp.expect_num('com os R$ 250 de antes',
-  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'leticia')), 250.00);
-SELECT pg_temp.expect_text('a do Helio tambem reabriu',
-  pg_temp.status((SELECT id FROM conta WHERE quem = 'helio')), 'pending');
+  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'luciana')), 250.00);
+SELECT pg_temp.expect_text('a do Igor tambem reabriu',
+  pg_temp.status((SELECT id FROM conta WHERE quem = 'igor')), 'pending');
 -- Controle: os outros dois acertos continuam valendo.
-SELECT pg_temp.expect_text('a conta da Lais continua paga',
-  pg_temp.status((SELECT id FROM conta WHERE quem = 'lais')), 'paid');
+SELECT pg_temp.expect_text('a conta da Lara continua paga',
+  pg_temp.status((SELECT id FROM conta WHERE quem = 'lara')), 'paid');
 
 -- De novo, para o fechamento da SECAO 8.
 SET LOCAL ROLE authenticated;
@@ -365,18 +365,18 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0680000-0000-0000-0000-0000000000b1';
 
-SELECT pg_temp.expect_erro_com('a Lais nao reabre a propria conta pelo botao comum',
+SELECT pg_temp.expect_erro_com('a Lara nao reabre a propria conta pelo botao comum',
   $$UPDATE public.scheduled_transactions SET status = 'pending', paid_date = NULL
-     WHERE id = (SELECT id FROM conta WHERE quem = 'lais')$$,
+     WHERE id = (SELECT id FROM conta WHERE quem = 'lara')$$,
   'se quita pelo acerto');
 
 SELECT pg_temp.expect_erro_com('nem escolhe conta de pagamento para ela',
   $$UPDATE public.scheduled_transactions SET account_id = 'a0680000-0000-0000-0000-0000000000ab'
-     WHERE id = (SELECT id FROM conta WHERE quem = 'lais')$$,
+     WHERE id = (SELECT id FROM conta WHERE quem = 'lara')$$,
   'se quita pelo acerto');
 
 SELECT pg_temp.expect_erro_com('nem a apaga',
-  $$DELETE FROM public.scheduled_transactions WHERE id = (SELECT id FROM conta WHERE quem = 'lais')$$,
+  $$DELETE FROM public.scheduled_transactions WHERE id = (SELECT id FROM conta WHERE quem = 'lara')$$,
   'nao se apaga');
 
 -- A conta prevista comum continua livre.
@@ -408,19 +408,19 @@ RESET ROLE;
 -- =====================================================
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0680000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect('a Lais, membro, le a baixa do grupo',
+SELECT pg_temp.expect('a Lara, membro, le a baixa do grupo',
   (SELECT count(*) FROM public.group_settlement_allocations
     WHERE group_id = 'a0680000-0000-0000-0000-0000000000d1'), 6);
 SELECT pg_temp.expect_erro_com('mas nao escreve nela',
   $$INSERT INTO public.group_settlement_allocations (settlement_id, scheduled_id, group_id, user_id, amount)
-    VALUES ('a0680000-0000-0000-0000-000000000051', (SELECT id FROM conta WHERE quem = 'helio'),
+    VALUES ('a0680000-0000-0000-0000-000000000051', (SELECT id FROM conta WHERE quem = 'igor'),
             'a0680000-0000-0000-0000-0000000000d1', 'a0680000-0000-0000-0000-0000000000a1', 1)$$,
   'permission denied');
 SELECT pg_temp.expect_erro_com('nem chama a baixa na mao',
   $$SELECT public.alocar_acerto_nas_contas('a0680000-0000-0000-0000-000000000051')$$,
   'permission denied');
 SET LOCAL request.jwt.claim.sub = 'a0680000-0000-0000-0000-0000000000e1';
-SELECT pg_temp.expect('a Bia, de fora, nao le a baixa da Casa',
+SELECT pg_temp.expect('a Bel, de fora, nao le a baixa da Casa',
   (SELECT count(*) FROM public.group_settlement_allocations
     WHERE group_id = 'a0680000-0000-0000-0000-0000000000d1'), 0);
 RESET ROLE;
@@ -428,12 +428,12 @@ RESET ROLE;
 -- =====================================================
 -- SECAO 8: o segundo fechamento leva so a sobra
 -- =====================================================
--- Periodo 2: a Lais paga a luz de R$ 300 em 20/11. O acerto de R$ 300 da
--- Leticia quitou R$ 250 e sobrou R$ 50, que entram como acerto:
+-- Periodo 2: a Lara paga a luz de R$ 300 em 20/11. O acerto de R$ 300 da
+-- Luciana quitou R$ 250 e sobrou R$ 50, que entram como acerto:
 --
---   Helio    pago 0    acertos -50  parte 150  saldo -200
---   Lais     pago 300  acertos 0    parte  90  saldo +210
---   Leticia  pago 0    acertos +50  parte  60  saldo  -10
+--   Igor    pago 0    acertos -50  parte 150  saldo -200
+--   Lara     pago 300  acertos 0    parte  90  saldo +210
+--   Luciana  pago 0    acertos +50  parte  60  saldo  -10
 INSERT INTO public.financial_transactions
   (id, user_id, service_id, category_id, group_id, description, amount, transaction_date, transaction_type)
 VALUES
@@ -470,7 +470,7 @@ SELECT pg_temp.expect_erro_com('o fechamento nao leva o acerto pelo valor cheio'
     jsonb_set((SELECT corpo FROM fechamento WHERE nome = 'p2'), '{itens,1,amount}', '300.00')),
   'entra pelo que sobrou da baixa');
 
--- O acerto da Lais quitou tudo: nao sobrou nada para entrar.
+-- O acerto da Lara quitou tudo: nao sobrou nada para entrar.
 SELECT pg_temp.expect_erro_com('nem o acerto que a baixa consumiu inteiro',
   format($$SELECT public.registrar_fechamento_do_grupo('a0680000-0000-0000-0000-0000000000d1', DATE '2026-11-10', DATE '2026-12-09', %L)$$,
     jsonb_insert((SELECT corpo FROM fechamento WHERE nome = 'p2'), '{itens,2}',
@@ -485,9 +485,9 @@ RESET ROLE;
 
 INSERT INTO conta
 SELECT CASE st.user_id
-         WHEN 'a0680000-0000-0000-0000-0000000000a1' THEN 'helio2'
-         WHEN 'a0680000-0000-0000-0000-0000000000b1' THEN 'lais2'
-         WHEN 'a0680000-0000-0000-0000-0000000000c1' THEN 'leticia2'
+         WHEN 'a0680000-0000-0000-0000-0000000000a1' THEN 'igor2'
+         WHEN 'a0680000-0000-0000-0000-0000000000b1' THEN 'lara2'
+         WHEN 'a0680000-0000-0000-0000-0000000000c1' THEN 'luciana2'
        END, st.id
   FROM public.scheduled_transactions st
   JOIN public.group_closings c ON c.id = st.group_closing_id
@@ -500,7 +500,7 @@ SELECT pg_temp.expect('o periodo 2 gerou tres contas', (SELECT count(*) FROM con
 -- =====================================================
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0680000-0000-0000-0000-0000000000c1';
-SELECT pg_temp.expect_erro_com('a Leticia nao desfaz o acerto que entrou no fechamento',
+SELECT pg_temp.expect_erro_com('a Luciana nao desfaz o acerto que entrou no fechamento',
   $$DELETE FROM public.group_settlements WHERE id = 'a0680000-0000-0000-0000-000000000054'$$,
   'ja entrou no fechamento');
 SELECT pg_temp.expect_erro_com('nem muda o valor dele',
@@ -511,7 +511,7 @@ RESET ROLE;
 -- =====================================================
 -- SECAO 10: o ciclo fecha
 -- =====================================================
--- O Helio deve R$ 200 e a Leticia R$ 10, a Lais tem R$ 210 a receber.
+-- O Igor deve R$ 200 e a Luciana R$ 10, a Lara tem R$ 210 a receber.
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0680000-0000-0000-0000-0000000000a1';
 INSERT INTO public.group_settlements
@@ -538,18 +538,18 @@ SELECT pg_temp.expect('as seis contas geradas estao pagas',
 -- =====================================================
 -- SECAO 10b: quem deve e tem a receber do mesmo grupo compensa
 -- =====================================================
--- Dezembro: o Helio paga o gas de R$ 1.000. O fechamento gera A receber de
--- R$ 500 para ele, e Pagamento de R$ 300 (Lais) e R$ 200 (Leticia). Ninguem
--- acerta. Janeiro: a Lais paga o mercado de R$ 600, e o fechamento gera
--- Pagamento de R$ 300 para o Helio, A receber de R$ 420 para a Lais e
--- Pagamento de R$ 120 para a Leticia.
+-- Dezembro: o Igor paga o gas de R$ 1.000. O fechamento gera A receber de
+-- R$ 500 para ele, e Pagamento de R$ 300 (Lara) e R$ 200 (Luciana). Ninguem
+-- acerta. Janeiro: a Lara paga o mercado de R$ 600, e o fechamento gera
+-- Pagamento de R$ 300 para o Igor, A receber de R$ 420 para a Lara e
+-- Pagamento de R$ 120 para a Luciana.
 --
--- Sem compensar, o Helio ficaria com R$ 500 a receber E R$ 300 a pagar, e
+-- Sem compensar, o Igor ficaria com R$ 500 a receber E R$ 300 a pagar, e
 -- nenhum acerto fecharia isso (ele nao paga a si mesmo). Compensado:
 --
---   Helio    A receber R$ 200 (dez)     Pagamento quitado (jan)
---   Lais     Pagamento quitado (dez)    A receber R$ 120 (jan)
---   Leticia  Pagamento R$ 200 (dez)     Pagamento R$ 120 (jan)
+--   Igor    A receber R$ 200 (dez)     Pagamento quitado (jan)
+--   Lara     Pagamento quitado (dez)    A receber R$ 120 (jan)
+--   Luciana  Pagamento R$ 200 (dez)     Pagamento R$ 120 (jan)
 INSERT INTO public.financial_transactions
   (id, user_id, service_id, category_id, group_id, description, amount, transaction_date, transaction_type)
 VALUES
@@ -608,33 +608,33 @@ RESET ROLE;
 
 INSERT INTO conta
 SELECT CASE st.user_id
-         WHEN 'a0680000-0000-0000-0000-0000000000a1' THEN 'helio' || to_char(c.period_end, 'MM')
-         WHEN 'a0680000-0000-0000-0000-0000000000b1' THEN 'lais' || to_char(c.period_end, 'MM')
-         WHEN 'a0680000-0000-0000-0000-0000000000c1' THEN 'leticia' || to_char(c.period_end, 'MM')
+         WHEN 'a0680000-0000-0000-0000-0000000000a1' THEN 'igor' || to_char(c.period_end, 'MM')
+         WHEN 'a0680000-0000-0000-0000-0000000000b1' THEN 'lara' || to_char(c.period_end, 'MM')
+         WHEN 'a0680000-0000-0000-0000-0000000000c1' THEN 'luciana' || to_char(c.period_end, 'MM')
        END, st.id
   FROM public.scheduled_transactions st
   JOIN public.group_closings c ON c.id = st.group_closing_id
  WHERE c.group_id = 'a0680000-0000-0000-0000-0000000000d1'
    AND c.period_end IN (DATE '2027-01-09', DATE '2027-02-09');
 
-SELECT pg_temp.expect_text('o Pagamento de janeiro do Helio esta quitado pela compensacao',
-  pg_temp.status((SELECT id FROM conta WHERE quem = 'helio02')), 'paid');
+SELECT pg_temp.expect_text('o Pagamento de janeiro do Igor esta quitado pela compensacao',
+  pg_temp.status((SELECT id FROM conta WHERE quem = 'igor02')), 'paid');
 SELECT pg_temp.expect_text('na data do fechamento de janeiro, sem lancamento',
   (SELECT paid_date::text || '/' || COALESCE(transaction_id::text, 'sem lancamento')
-     FROM public.scheduled_transactions WHERE id = (SELECT id FROM conta WHERE quem = 'helio02')),
+     FROM public.scheduled_transactions WHERE id = (SELECT id FROM conta WHERE quem = 'igor02')),
   '2027-02-09/sem lancamento');
 SELECT pg_temp.expect_num('e o A receber de dezembro dele fica em R$ 200',
-  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'helio01')), 200.00);
-SELECT pg_temp.expect_text('o Pagamento de dezembro da Lais esta quitado',
-  pg_temp.status((SELECT id FROM conta WHERE quem = 'lais01')), 'paid');
+  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'igor01')), 200.00);
+SELECT pg_temp.expect_text('o Pagamento de dezembro da Lara esta quitado',
+  pg_temp.status((SELECT id FROM conta WHERE quem = 'lara01')), 'paid');
 SELECT pg_temp.expect_num('e o A receber de janeiro dela fica em R$ 120',
-  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'lais02')), 120.00);
--- Controle: a Leticia so tem contas a pagar. Nada compensa.
-SELECT pg_temp.expect_num('a Leticia continua devendo R$ 200 de dezembro',
-  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'leticia01')), 200.00);
+  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'lara02')), 120.00);
+-- Controle: a Luciana so tem contas a pagar. Nada compensa.
+SELECT pg_temp.expect_num('a Luciana continua devendo R$ 200 de dezembro',
+  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'luciana01')), 200.00);
 SELECT pg_temp.expect_num('e R$ 120 de janeiro',
-  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'leticia02')), 120.00);
-SELECT pg_temp.expect('quatro linhas de compensacao, duas do Helio e duas da Lais',
+  pg_temp.aberto((SELECT id FROM conta WHERE quem = 'luciana02')), 120.00);
+SELECT pg_temp.expect('quatro linhas de compensacao, duas do Igor e duas da Lara',
   (SELECT count(*) FROM public.group_settlement_allocations
     WHERE group_id = 'a0680000-0000-0000-0000-0000000000d1' AND kind = 'compensacao'), 4);
 

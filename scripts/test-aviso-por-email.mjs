@@ -567,7 +567,7 @@ test("a requisicao leva o remetente, o destino e a chave de idempotencia", async
         () => aceito("msg_1"),
         async () => {
           await enviarEmails([
-            { id: "n-abc", destino: "helio@exemplo.com", title: "Aluguel", body: "R$ 1,00" },
+            { id: "n-abc", destino: "igor@exemplo.com", title: "Aluguel", body: "R$ 1,00" },
           ]);
         }
       );
@@ -583,7 +583,7 @@ test("a requisicao leva o remetente, o destino e a chave de idempotencia", async
 
       const corpo = JSON.parse(chamadas[0].init.body);
       assert.equal(corpo.from, "PuloDoGato <avisos@exemplo.com>");
-      assert.deepEqual(corpo.to, ["helio@exemplo.com"]);
+      assert.deepEqual(corpo.to, ["igor@exemplo.com"]);
       assert.equal(corpo.subject, "Aluguel");
       assert.ok(corpo.html);
       assert.ok(corpo.text);

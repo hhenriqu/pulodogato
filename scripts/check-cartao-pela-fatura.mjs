@@ -137,7 +137,7 @@ const EXIGENCIAS = [
   // -------------------------------------------------------------------------
   // A LEGENDA QUE SEPARA AS DUAS LEITURAS (HMO-266, fase 6)
   // -------------------------------------------------------------------------
-  // A HMO-266 decidiu (opcao "consumo", escolhida pelo Helio) que a tela de
+  // A HMO-266 decidiu (opcao "consumo", escolhida pelo Igor) que a tela de
   // relatorios NAO adotava a regra acima, e as duas telas mostravam totais
   // diferentes para o mesmo periodo -- medidos R$ 7.545 contra R$ 3.345 na
   // fixture de 6 meses. A fase 6 (decisao D1) desfez isso: o relatorio pessoal

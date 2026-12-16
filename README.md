@@ -196,3 +196,18 @@ governança da PRD (`docs/PRD-Governance.md`) descreve como mudá-la.
 > Um aviso sobre `docs/`: documento que se declara **FINAL** costuma ser o menos
 > confiável da pasta. Este repositório já teve um `STATUS_FINAL` anunciando
 > pronto uma pendência que o guia ao lado listava como aberta.
+
+## Licença
+
+Copyright (C) 2025-2026 Helio Moraes.
+
+O Pulo do Gato é software livre, distribuído sob a
+[GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). Você pode usar,
+estudar, modificar e redistribuir o código. Se oferecer uma versão modificada pela
+internet, precisa disponibilizar o código-fonte dessa versão aos usuários, sob a
+mesma licença.
+
+Para usar o código sem as obrigações da AGPL (por exemplo, dentro de um produto
+fechado), fale com o autor sobre uma licença comercial.
+
+Contribuições são bem-vindas; veja [CONTRIBUTING.md](CONTRIBUTING.md).

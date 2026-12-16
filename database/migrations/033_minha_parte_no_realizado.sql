@@ -16,7 +16,7 @@
 --
 --   quem                              realizado pessoal (expense)
 --   Ana (PAGOU os 400)                      0,00
---   Bia (deve 200 do rateio)                0,00
+--   Bel (deve 200 do rateio)                0,00
 --
 -- Os dois zeros sao o defeito. O dinheiro existe, o rateio existe
 -- (`group_expense_splits`, duas linhas de R$ 200,00), e o painel pessoal de
@@ -29,21 +29,21 @@
 -- dos relatorios, e a razao e concreta. Sem o filtro:
 --
 --   * a Ana passaria a ver R$ 400 -- o hotel INTEIRO, incluindo os R$ 200 que a
---     Bia ja devolveu. O mes pessoal dela fecharia no vermelho por causa de
+--     Bel ja devolveu. O mes pessoal dela fecharia no vermelho por causa de
 --     dinheiro que nao e dela;
---   * a Bia continuaria vendo ZERO, porque a linha de `financial_transactions`
+--   * a Bel continuaria vendo ZERO, porque a linha de `financial_transactions`
 --     e da Ana. Quem nao pagou nao ganharia despesa nenhuma.
 --
 -- Trocar um numero FALTANDO por um numero ERRADO e pior: o faltando a pessoa
 -- percebe.
 --
 -- O conserto e contar A MINHA PARTE, o mesmo criterio que o previsto ja usa.
--- Para a Ana isso substitui o valor cheio pela parte dela; para a Bia
+-- Para a Ana isso substitui o valor cheio pela parte dela; para a Bel
 -- acrescenta a parte dela. A soma entre os membros continua sendo a despesa
 -- inteira -- e e por isso que "a minha parte" e a unica leitura que fecha para
 -- os dois lados ao mesmo tempo:
 --
---   Ana 200,00  +  Bia 200,00  =  400,00  = o hotel
+--   Ana 200,00  +  Bel 200,00  =  400,00  = o hotel
 --
 -- ===========================================================================
 -- A PARTE E LIDA, NUNCA RECALCULADA
@@ -260,7 +260,7 @@ COMMENT ON VIEW public.group_share_entries IS
 --
 -- `transaction_count` conta as PARTES, e isso e load-bearing. A rota divide o
 -- total pelos meses COM movimento para dar a media; com a contagem em zero, a
--- Bia -- que nao pagou nada -- veria `total_expense = 200` e
+-- Bel -- que nao pagou nada -- veria `total_expense = 200` e
 -- `average_expense = 0` no mesmo bloco, e `months_with_activity = 0` apagaria o
 -- mes dela da media.
 -- NAO TEM COLUNA `net`, ao contrario de `category_monthly_totals`.

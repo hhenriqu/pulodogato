@@ -153,7 +153,7 @@ interface PropsVariavel {
 /**
  * A linha do gasto variavel, separada dos seis numeros acima.
  *
- * Decisao de produto do Helio (HMO-145, opcao "separado"): a media de gasto do
+ * Decisao de produto do Igor (HMO-145, opcao "separado"): a media de gasto do
  * dia a dia NAO entra em Previsao nem em Total esperado. Ela aparece aqui, com
  * o valor editavel, e a leitura pretendida na tela e "ainda vou gastar R$ 800
  * em contas + R$ 1.500 estimados de gasto variavel".

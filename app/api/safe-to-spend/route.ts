@@ -356,7 +356,7 @@ export async function GET() {
     //
     //   * o DEVEDOR entra aqui. A parcela dele nao esta em
     //     `scheduled_transactions` (o credor nao pode gravar no nome dele), e
-    //     sem esta leitura o «Quanto ainda posso gastar» da Lais ignora
+    //     sem esta leitura o «Quanto ainda posso gastar» da Lara ignora
     //     R$ 1.000 que vao sair da conta dela no dia 10 -- a unica direcao de
     //     erro que esta tela nao pode ter;
     //   * o CREDOR nao entra em lugar nenhum, e isso ja era verdade antes

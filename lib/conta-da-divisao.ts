@@ -1,14 +1,14 @@
 /**
  * A CONTA DA DIVISAO COM PESSOA MUDA PELO LANCAMENTO (RN020, fase 5).
  *
- * A Lais paga R$ 79,86 na Agropecuaria e divide 90% com o Helio. A 070 faz
- * nascer duas contas previstas desse lancamento: "A receber de Helio" na agenda
- * dela e "Pagamento a Lais" na dele, as duas de R$ 71,87. Cada lado quita a
+ * A Lara paga R$ 79,86 na Agropecuaria e divide 90% com o Igor. A 070 faz
+ * nascer duas contas previstas desse lancamento: "A receber de Igor" na agenda
+ * dela e "Pagamento a Lara" na dele, as duas de R$ 71,87. Cada lado quita a
  * propria com a baixa de sempre (Pagar, Receber ou "Ja lancei"), na conta que
  * quiser.
  *
  * O que nao serve para elas e o editar e o excluir da agenda: o valor, a data e
- * a pessoa sao do lancamento. Mudar so a conta do Helio deixaria a da Lais
+ * a pessoa sao do lancamento. Mudar so a conta do Igor deixaria a da Lara
  * esperando outro numero, e apagar a dele sumiria com uma divida que o
  * lancamento dela ainda diz que existe.
  *

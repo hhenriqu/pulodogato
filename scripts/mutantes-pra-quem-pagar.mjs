@@ -22,8 +22,8 @@
 // OS DOIS QUE A ISSUE NOMEIA ESTAO NO TOPO
 // ----------------------------------------
 //   * `rotulo_pelo_nome_cru` -- a tela imprime `destino.nome` em vez do rotulo
-//     pronto. Com o perfil legivel a diferenca e cosmetica ("Letícia" em vez de
-//     "Pagar para Letícia"); com o perfil ILEGIVEL o elemento renderiza NADA, e
+//     pronto. Com o perfil legivel a diferenca e cosmetica ("Luciana" em vez de
+//     "Pagar para Luciana"); com o perfil ILEGIVEL o elemento renderiza NADA, e
 //     a linha de pagamento sem destinatario se le como conta propria -- o
 //     usuario conclui que a divida e dele. E o defeito inteiro da issue, e ele
 //     nao da sintoma nenhum: nao quebra build, nao fica vazio na maioria dos

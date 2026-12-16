@@ -19,7 +19,7 @@
 --   950,00  "so a minha parte" -- O PAINEL PRINCIPAL     (RECUSADO em 08/10,
 --                                                         e sem rotulo na tela)
 --
--- O 950 era a convencao que o Helio descartou ao escolher 1.010,00 na
+-- O 950 era a convencao que o Igor descartou ao escolher 1.010,00 na
 -- interaction da HMO-258, e ela viveu nove dias na tela mais aberta do app. A
 -- 046 nao a removeu: ela mudou as VIEWS, e o painel nao le view nenhuma
 -- (linha 2b). Quem a removeu foi a HMO-418, nos dois filtros da ROTA.
@@ -216,7 +216,7 @@ relatorios AS (
 -- Consequencia que custou uma migration: a 046 mudou as VIEWS e declarou, no
 -- proprio cabecalho, "painel ... 950,00 -> 1.010,00". O commit dela (b9fb8c4)
 -- nao toca um unico arquivo de `app/`, e o painel continuou em 950,00 -- a
--- TERCEIRA convencao, a que o Helio recusou em 08/10 ao escolher 1.010,00. O
+-- TERCEIRA convencao, a que o Igor recusou em 08/10 ao escolher 1.010,00. O
 -- medidor certificou a correcao porque media a view pelo nome do painel.
 --
 -- OS DOIS FILTROS ABAIXO SAO OS DA ROTA, E A HMO-418 TROCOU OS DOIS. O que cada

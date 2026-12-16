@@ -26,7 +26,7 @@
 --
 -- O CRITERIO E O MESMO, E ELE JA ESTAVA DECIDIDO
 -- ---------------------------------------------
--- Em 08/10/2026, na interaction da HMO-258, o Helio escolheu **bruto +
+-- Em 08/10/2026, na interaction da HMO-258, o Igor escolheu **bruto +
 -- reembolso**: INTEIRO quando EU paguei, MINHA PARTE quando OUTRO pagou. E o
 -- criterio da HMO-275 em Financas Pessoais e, desde a 046, o do painel e dos
 -- relatorios. Nenhuma decisao nova e tomada aqui.

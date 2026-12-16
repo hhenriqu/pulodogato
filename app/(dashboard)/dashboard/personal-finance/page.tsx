@@ -1248,7 +1248,7 @@ function Lancamentos() {
   // Despesas. O saldo continuava certo, porque as pernas se anulam, e por isso o
   // erro nao aparecia em lugar nenhum.
   //
-  // A PARTE DE GRUPO ENTRA EM "Despesas" (HMO-275). Decisao do Helio em
+  // A PARTE DE GRUPO ENTRA EM "Despesas" (HMO-275). Decisao do Igor em
   // 04/10/2026: o cartao significa O QUE ME CUSTOU -- inteiro quando eu paguei,
   // minha parte quando outro pagou. Antes desta issue a parte ficava
   // deliberadamente de fora dos tres cartoes, escrita embaixo do saldo.
@@ -1651,7 +1651,7 @@ function Lancamentos() {
               entrava em cartão nenhum. (A ressalva está parafraseada de
               propósito -- a string exata não vive mais neste arquivo, e um grep
               por ela tem que dar zero.)
-              A decisão do Hélio em 04/10/2026 fechou o critério -- o cartão
+              A decisão do Igor em 04/10/2026 fechou o critério -- o cartão
               significa O QUE ME CUSTOU, inteiro quando eu paguei e minha parte
               quando outro pagou --, então a parte entrou aqui e a frase mudou de
               lugar e de função: ela não avisa mais de um valor omitido, ela ABRE
@@ -1740,14 +1740,14 @@ function Lancamentos() {
         -------------------------------------------------------
         Até esta fase o lado da receita NÃO EXISTIA: zero ocorrências de crédito
         de grupo em qualquer cartão ou lista de receita. No mês da internet do
-        C6 o Hélio tem R$ 106,60 a receber da Lais e da Bia, e nada na tela
+        C6 o Igor tem R$ 106,60 a receber da Lara e da Bel, e nada na tela
         dele dizia isso.
 
         A RECEBER, E NÃO RECEBIDO -- A DECISÃO QUE ESTE BLOCO CARREGA
         O valor sai de `fecharMes`, que soma PREVISTO JUNTO COM REALIZADO por
         desenho (é o pedido da HMO-245: para dividir o mês, "já aconteceu" e
         "vence dia 15" saem do mesmo bolso dentro do mesmo mês). Logo o crédito
-        pode ser inteiramente sobre conta que ninguém pagou -- e a Lais pode não
+        pode ser inteiramente sobre conta que ninguém pagou -- e a Lara pode não
         pagar. Então ele é previsto, rotulado, e FORA do cartão de Receitas. A
         receita realizada do grupo é a quitação, e só ela (HMO-276 e a fase 12).
 
@@ -2088,7 +2088,7 @@ function Lancamentos() {
                       linha so e, embaixo dele, uma fila de selo + categoria +
                       ponto + data + selo do grupo que tambem nao quebrava.
 
-                      Esta e a tela que o Helio chamou de "lancamentos de
+                      Esta e a tela que o Igor chamou de "lancamentos de
                       receitas e despesas". As telas de CADASTRO
                       (/movimentacoes/receita e /despesa) foram medidas junto e
                       estao limpas nas duas larguras -- o vazamento e da lista.

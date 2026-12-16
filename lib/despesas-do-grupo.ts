@@ -1,5 +1,5 @@
 /**
- * A DESPESA DE GRUPO NA ABA DESPESAS, NUMA LINHA SO (pedido do Helio, 24/10/2026).
+ * A DESPESA DE GRUPO NA ABA DESPESAS, NUMA LINHA SO (pedido do Igor, 24/10/2026).
  *
  * "Um custo lancado em um grupo por outra pessoa deve ser exibido o total
  * nomeado Despesas do Grupo {nome}, e um chevron que voce pode clicar e ele
@@ -126,7 +126,7 @@ export const ROTULO_JA_PAGUEI = "Você já pagou";
 export const ROTULO_VOU_PAGAR = "Contas que você lançou";
 export const ROTULO_ACERTOS = "Acertos já feitos";
 
-/** "Despesas do Grupo Casa" -- o nome que o Helio pediu, letra por letra. */
+/** "Despesas do Grupo Casa" -- o nome que o Igor pediu, letra por letra. */
 export function tituloDoGrupo(g: Pick<GrupoNaLista, "tipo" | "nome" | "direcao">): string {
   const nome = g.nome ?? "do grupo";
   if (g.direcao === "income") return `A receber do Grupo ${nome}`;
@@ -160,7 +160,7 @@ export function caminhoDoGrupo(groupId: string): string {
 const reais = (valor: number) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(valor);
 
-/** "Transferir R$ 250,00 para Helio". */
+/** "Transferir R$ 250,00 para Igor". */
 export function textoDaTransferencia(t: Pick<TransferenciaDoAcerto, "nome" | "valor">): string {
   return `Transferir ${reais(t.valor)} para ${t.nome ?? "outro membro do grupo"}`;
 }
@@ -297,7 +297,7 @@ export function recebimentosDoMembro(
     }));
 }
 
-/** "Leticia te paga R$ 71,68" -- a frase da linha do recebimento. */
+/** "Luciana te paga R$ 71,68" -- a frase da linha do recebimento. */
 export function textoDoRecebimento(r: Pick<RecebimentoDoAcerto, "nome" | "valor">): string {
   return `${r.nome ?? "Outro membro do grupo"} te paga ${reais(r.valor)}`;
 }

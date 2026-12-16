@@ -1,16 +1,16 @@
 -- =====================================================
 -- Teste da parte recebida de divisao com pessoa (066)
 -- =====================================================
--- O caso de producao em miniatura: a Lais lanca R$ 100,00 PESSOAL (sem grupo)
--- e divide com o Helio, 90%. Prova:
+-- O caso de producao em miniatura: a Lara lanca R$ 100,00 PESSOAL (sem grupo)
+-- e divide com o Igor, 90%. Prova:
 --
---   1. o Helio le a parte dele em `group_share_entries` (R$ 90,00, sem grupo,
---      paguei_eu falso, pago_por = Lais, com a descricao) e ela entra no
+--   1. o Igor le a parte dele em `group_share_entries` (R$ 90,00, sem grupo,
+--      paguei_eu falso, pago_por = Lara, com a descricao) e ela entra no
 --      realizado dele (`personal_monthly_cash_flow`);
---   2. a Lais continua vendo os R$ 100,00 inteiros (HMO-258: INTEIRO quando eu
+--   2. a Lara continua vendo os R$ 100,00 inteiros (HMO-258: INTEIRO quando eu
 --      paguei) e nao ganha linha de parte dela mesma;
---   3. RLS: a Leticia, terceira pessoa, nao le a parte do Helio; o Helio nao
---      passa a ler a linha de `financial_transactions` da Lais; anon nao
+--   3. RLS: a Luciana, terceira pessoa, nao le a parte do Igor; o Igor nao
+--      passa a ler a linha de `financial_transactions` da Lara; anon nao
 --      executa a funcao;
 --   4. nenhuma parte entra duas vezes: despesa de GRUPO com `expense_splits`
 --      pendurado so entra pela perna do grupo; rateio recusado nao entra.
@@ -57,18 +57,18 @@ END $$;
 -- =====================================================
 --   servico     8730cd96-d656-4c48-863e-673e1016a832  (personal_finance)
 --   categoria   b9db286c-ce4f-4fbe-b0bf-f3133185f90f  (despesa, do seed)
---   Helio a1, Lais b1, Leticia c1
+--   Igor a1, Lara b1, Luciana c1
 INSERT INTO auth.users (id, email) VALUES
-  ('a0660000-0000-0000-0000-0000000000a1', 'helio@pessoa.local'),
-  ('a0660000-0000-0000-0000-0000000000b1', 'lais@pessoa.local'),
-  ('a0660000-0000-0000-0000-0000000000c1', 'leticia@pessoa.local');
+  ('a0660000-0000-0000-0000-0000000000a1', 'igor@pessoa.local'),
+  ('a0660000-0000-0000-0000-0000000000b1', 'lara@pessoa.local'),
+  ('a0660000-0000-0000-0000-0000000000c1', 'luciana@pessoa.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
-  ('a0660000-0000-0000-0000-0000000000a1', 'Helio', FALSE),
-  ('a0660000-0000-0000-0000-0000000000b1', 'Lais', FALSE),
-  ('a0660000-0000-0000-0000-0000000000c1', 'Leticia', FALSE);
+  ('a0660000-0000-0000-0000-0000000000a1', 'Igor', FALSE),
+  ('a0660000-0000-0000-0000-0000000000b1', 'Lara', FALSE),
+  ('a0660000-0000-0000-0000-0000000000c1', 'Luciana', FALSE);
 
--- A Agropecuaria: despesa PESSOAL da Lais, dividida com o Helio em 90%.
+-- A Agropecuaria: despesa PESSOAL da Lara, dividida com o Igor em 90%.
 INSERT INTO public.financial_transactions
   (id, user_id, service_id, category_id, description, amount, transaction_date, transaction_type)
 VALUES
@@ -79,7 +79,7 @@ VALUES
 INSERT INTO public.expense_splits (transaction_id, participant_id, percentage, amount, status)
 VALUES ('a0660000-0000-0000-0000-0000000000f1', 'a0660000-0000-0000-0000-0000000000a1', 90, 90.00, 'pending');
 
--- Uma divisao RECUSADA pela Leticia, noutra despesa da Lais: nao pode entrar.
+-- Uma divisao RECUSADA pela Luciana, noutra despesa da Lara: nao pode entrar.
 INSERT INTO public.financial_transactions
   (id, user_id, service_id, category_id, description, amount, transaction_date, transaction_type)
 VALUES
@@ -90,8 +90,8 @@ VALUES
 INSERT INTO public.expense_splits (transaction_id, participant_id, percentage, amount, status)
 VALUES ('a0660000-0000-0000-0000-0000000000f2', 'a0660000-0000-0000-0000-0000000000c1', 50, 20.00, 'rejected');
 
--- Uma despesa de GRUPO (Helio + Lais) que tambem tem `expense_splits`
--- pendurado: a parte da Lais so pode entrar pela perna do grupo.
+-- Uma despesa de GRUPO (Igor + Lara) que tambem tem `expense_splits`
+-- pendurado: a parte da Lara so pode entrar pela perna do grupo.
 INSERT INTO public.expense_groups (id, name, created_by, group_code) VALUES
   ('a0660000-0000-0000-0000-0000000000d1', 'Par', 'a0660000-0000-0000-0000-0000000000a1', 'PES066');
 INSERT INTO public.group_members (group_id, user_id, role, status) VALUES
@@ -108,12 +108,12 @@ INSERT INTO public.expense_splits (transaction_id, participant_id, percentage, a
 VALUES ('a0660000-0000-0000-0000-0000000000f3', 'a0660000-0000-0000-0000-0000000000b1', 50, 30.00, 'pending');
 
 -- =====================================================
--- SECAO 1: o Helio recebe a parte
+-- SECAO 1: o Igor recebe a parte
 -- =====================================================
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0660000-0000-0000-0000-0000000000a1';
 
-SELECT pg_temp.expect('o Helio tem UMA parte de pessoa',
+SELECT pg_temp.expect('o Igor tem UMA parte de pessoa',
   (SELECT count(*) FROM public.group_share_entries
     WHERE user_id = 'a0660000-0000-0000-0000-0000000000a1' AND group_id IS NULL), 1);
 
@@ -121,7 +121,7 @@ SELECT pg_temp.expect_num('a parte e R$ 90,00',
   (SELECT amount FROM public.group_share_entries
     WHERE transaction_id = 'a0660000-0000-0000-0000-0000000000f1'), 90.00);
 
-SELECT pg_temp.expect_text('pago_por e a Lais',
+SELECT pg_temp.expect_text('pago_por e a Lara',
   (SELECT pago_por::text FROM public.group_share_entries
     WHERE transaction_id = 'a0660000-0000-0000-0000-0000000000f1'),
   'a0660000-0000-0000-0000-0000000000b1');
@@ -134,53 +134,53 @@ SELECT pg_temp.expect_text('paguei_eu e falso',
   (SELECT paguei_eu::text FROM public.group_share_entries
     WHERE transaction_id = 'a0660000-0000-0000-0000-0000000000f1'), 'false');
 
--- O realizado do Helio em outubro: a parte de pessoa (90) mais a despesa de
+-- O realizado do Igor em outubro: a parte de pessoa (90) mais a despesa de
 -- grupo que ELE pagou, inteira (60) -- e nada da recusada.
-SELECT pg_temp.expect_num('o realizado do Helio soma a parte recebida',
+SELECT pg_temp.expect_num('o realizado do Igor soma a parte recebida',
   (SELECT sum(expense) FROM public.personal_monthly_cash_flow
     WHERE user_id = 'a0660000-0000-0000-0000-0000000000a1' AND month = DATE '2026-10-01'), 150.00);
 
--- A RLS de lancamentos NAO abriu: a linha da Lais continua invisivel para ele.
-SELECT pg_temp.expect('o Helio nao le o lancamento da Lais',
+-- A RLS de lancamentos NAO abriu: a linha da Lara continua invisivel para ele.
+SELECT pg_temp.expect('o Igor nao le o lancamento da Lara',
   (SELECT count(*) FROM public.financial_transactions
     WHERE id = 'a0660000-0000-0000-0000-0000000000f1'), 0);
 
 RESET ROLE;
 
 -- =====================================================
--- SECAO 2: a Lais, que pagou
+-- SECAO 2: a Lara, que pagou
 -- =====================================================
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0660000-0000-0000-0000-0000000000b1';
 
-SELECT pg_temp.expect('a Lais nao ganha parte de pessoa da propria despesa',
+SELECT pg_temp.expect('a Lara nao ganha parte de pessoa da propria despesa',
   (SELECT count(*) FROM public.group_share_entries
     WHERE user_id = 'a0660000-0000-0000-0000-0000000000b1' AND group_id IS NULL), 0);
 
 -- A parte dela no mercado do par entra UMA vez, pela perna do grupo.
-SELECT pg_temp.expect('o mercado do par entra uma vez para a Lais',
+SELECT pg_temp.expect('o mercado do par entra uma vez para a Lara',
   (SELECT count(*) FROM public.group_share_entries
     WHERE user_id = 'a0660000-0000-0000-0000-0000000000b1'
       AND transaction_id = 'a0660000-0000-0000-0000-0000000000f3'), 1);
 
 -- 100 (Agropecuaria, inteira) + 40 (Farmacia) + 30 (parte do mercado do par).
-SELECT pg_temp.expect_num('o realizado da Lais: o que ela pagou inteiro + a parte do grupo',
+SELECT pg_temp.expect_num('o realizado da Lara: o que ela pagou inteiro + a parte do grupo',
   (SELECT sum(expense) FROM public.personal_monthly_cash_flow
     WHERE user_id = 'a0660000-0000-0000-0000-0000000000b1' AND month = DATE '2026-10-01'), 170.00);
 
 RESET ROLE;
 
 -- =====================================================
--- SECAO 3: a Leticia nao le a parte de ninguem
+-- SECAO 3: a Luciana nao le a parte de ninguem
 -- =====================================================
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0660000-0000-0000-0000-0000000000c1';
 
-SELECT pg_temp.expect('a Leticia nao le a parte do Helio',
+SELECT pg_temp.expect('a Luciana nao le a parte do Igor',
   (SELECT count(*) FROM public.group_share_entries
     WHERE transaction_id = 'a0660000-0000-0000-0000-0000000000f1'), 0);
 
-SELECT pg_temp.expect('a recusada nao entra para a Leticia',
+SELECT pg_temp.expect('a recusada nao entra para a Luciana',
   (SELECT count(*) FROM public.group_share_entries
     WHERE transaction_id = 'a0660000-0000-0000-0000-0000000000f2'), 0);
 

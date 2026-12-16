@@ -647,8 +647,8 @@ export interface PrevistaCrua {
    *
    * ERA `status`, E A TROCA DE NOME E O PONTO. A rota desta tela traz a conta
    * de grupo do OUTRO membro de proposito (o `.or(group_id.not.is.null)` da
-   * HMO-303), e `scheduled_transactions.status` e do DONO: a conta que o Helio
-   * pagou saia do previsto da Lais no mesmo instante, sem que ela tivesse
+   * HMO-303), e `scheduled_transactions.status` e do DONO: a conta que o Igor
+   * pagou saia do previsto da Lara no mesmo instante, sem que ela tivesse
    * resolvido a parte dela. A view 055 resolve isso por linha, e para conta
    * que nao e de grupo `my_status = status::text` sempre -- a troca nao muda
    * numero nenhum fora do grupo.
@@ -2296,7 +2296,7 @@ export function previstoSemLinha(resumo: ResumoDoCartao | null): number {
  * dinheiro que ninguem pagou -- a familia de
  * `a-vencer-soma-receita-prevista-como-conta-a-pagar`. Essa recusa continua de
  * pe, e o que muda e o BALDE: aqui o destino e o previsto, e a simetria e
- * exata, porque a despesa correspondente tambem nao foi paga. A Lais pode nao
+ * exata, porque a despesa correspondente tambem nao foi paga. A Lara pode nao
  * pagar; a conta do grupo tambem pode nao ser paga.
  *
  * E ELE TEM DE ENTRAR, OU A F1b MENTE
@@ -2367,7 +2367,7 @@ export function resumoComReembolsoPrevisto(
  *     sobreviverem (`unificar-criterio-duplicado-apaga-a-medicao-do-outro-modulo`);
  *   * a tela perderia a frase que diz de onde vem cada parte. "R$ 1.300 a
  *     receber" sem dizer que R$ 300 sao do grupo Casa e R$ 1.000 sao da moto da
- *     Lais e o quinto numero sem rotulo da familia
+ *     Lara e o quinto numero sem rotulo da familia
  *     `despesa-de-grupo-tem-tres-convencoes`.
  *
  * A COMPOSICAO E ASSOCIATIVA, E ISSO E O QUE A PERMITE: a rota chama

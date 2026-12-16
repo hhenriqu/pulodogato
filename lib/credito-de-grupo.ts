@@ -5,8 +5,8 @@
  * *o que me custou* -- inteiro quando eu paguei, minha parte quando outro pagou.
  * O lado de la daquela mesma decisao -- "bruto + reembolso" -- simplesmente NAO
  * EXISTIA na tela: zero ocorrencias de credito de grupo em qualquer cartao ou
- * lista de receita. No mes da internet do C6 o Helio tem R$ 106,60 a receber da
- * Lais e da Bia, e nada na tela dele dizia isso.
+ * lista de receita. No mes da internet do C6 o Igor tem R$ 106,60 a receber da
+ * Lara e da Bel, e nada na tela dele dizia isso.
  *
  * ESTE CREDITO NAO E RECEITA REALIZADA, E O MODULO INTEIRO EXISTE POR ISSO
  * -----------------------------------------------------------------------
@@ -29,8 +29,8 @@
  *     quem registra) e a fase 12 (a perna da contraparte). Quem paga vira
  *     lancamento; quem deve fica aqui.
  *
- * E a mesma regua que o Helio fixou na HMO-265 -- *conta quando a fatura e paga,
- * nao na compra*. A Lais pode nao pagar.
+ * E a mesma regua que o Igor fixou na HMO-265 -- *conta quando a fatura e paga,
+ * nao na compra*. A Lara pode nao pagar.
  *
  * A RECUSA CONTINUA DE PE, E O BALDE MUDOU (HMO-364, fase F3 da HMO-360)
  * ---------------------------------------------------------------------
@@ -39,7 +39,7 @@
  * aberta na recusa de cima -- e a leitura exata dela.
  *
  * O que a recusa protege e o REALIZADO: credito sobre conta que ninguem pagou
- * nao pode entrar em "o que voce ja recebeu", porque a Lais pode nao pagar e o
+ * nao pode entrar em "o que voce ja recebeu", porque a Lara pode nao pagar e o
  * saldo nao denunciaria. No «Previsto» a simetria e exata -- a despesa
  * correspondente tambem nao foi paga, e ela esta no «Previsto» da aba Despesas
  * pelo valor BRUTO desde a mesma issue (`previstasPelaRegraDoPagador`). As duas
@@ -114,7 +114,7 @@ export interface GrupoDoCredito {
 }
 
 /**
- * Uma linha do credito: "a Lais te deve R$ 53,30 na Casa".
+ * Uma linha do credito: "a Lara te deve R$ 53,30 na Casa".
  *
  * `devedor` e `null` quando o perfil nao e legivel, e esse caminho e NORMAL --
  * nenhuma policy de SELECT de `profiles` olha `group_members`, entao dividir a
@@ -154,8 +154,8 @@ export interface CreditoDeGrupo {
    * PainelQuemMePaga.tsx), e e por isso que a frase diz "neste grupo" e nao
    * "neste periodo".
    *
-   * HMO-422: o Helio leu, na MESMA aba, "Leticia me pagou (Casa)" em cima e
-   * "Leticia · Casa · R$ 270,62" embaixo, sem nada dizendo que as duas frases
+   * HMO-422: o Igor leu, na MESMA aba, "Luciana me pagou (Casa)" em cima e
+   * "Luciana · Casa · R$ 270,62" embaixo, sem nada dizendo que as duas frases
    * falam de meses diferentes do mesmo grupo. As duas estavam certas.
    */
   ja_pago: number | null;

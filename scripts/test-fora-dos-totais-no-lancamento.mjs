@@ -111,7 +111,7 @@ async function criar({ valor = SEM_CAMPO, group_id = null } = {}) {
     tabelas: {
       financial_services: [{ id: SERVICO, name: "personal_finance" }],
       // `is_expense: false` -- o caso real da issue e uma RECEITA de ajuste de
-      // saldo, que e exatamente a linha que o Helio quer tirar do total de
+      // saldo, que e exatamente a linha que o Igor quer tirar do total de
       // receitas. Uma despesa aqui mediria o mesmo caminho e com o exemplo
       // errado.
       transaction_categories: [{ id: CATEGORIA, is_expense: false }],

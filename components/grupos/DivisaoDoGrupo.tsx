@@ -615,7 +615,7 @@ export function DivisaoDoGrupo({
           </button>
           {/*
             A legenda diz as DUAS coisas que a pessoa precisa saber antes de
-            clicar, e as duas sao decisoes do Helio: o periodo (recebida +
+            clicar, e as duas sao decisoes do Igor: o periodo (recebida +
             prevista, a mesma regua da despesa do mes) e que a divisao fica
             PARADA depois. Sem a segunda frase o botao se le como "passar a
             dividir pela renda", que e outra feature.

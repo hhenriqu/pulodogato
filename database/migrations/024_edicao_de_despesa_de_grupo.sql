@@ -38,7 +38,7 @@
 -- `calculate_equal_split` e BEFORE **INSERT** de group_expense_splits, entao
 -- ele nunca ve uma edicao: quem nao insere parte nova nao passa por ele.
 --
--- A DECISAO DE PRODUTO (opcao "b", escolhida por H. Moraes na HMO-176)
+-- A DECISAO DE PRODUTO (opcao "b", escolhida por Igor Silva na HMO-176)
 -- -------------------------------------------------------------------
 -- O que fazer com uma parte que alguem JA aprovou quando o valor muda:
 --   a) recalcular tudo e devolver todo mundo para 'pending'  -- apaga a

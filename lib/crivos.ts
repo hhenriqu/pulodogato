@@ -132,7 +132,7 @@ export const FONTE_DECLARADA: Record<DefinicaoDeCrivo["campo"], string> = {
 /**
  * Os crivos desta entrega, na ordem em que a tela os mostra.
  *
- * Os limites iniciais vieram da decisao do Helio em 30/09: ROE acima de 15%,
+ * Os limites iniciais vieram da decisao do Igor em 30/09: ROE acima de 15%,
  * divida liquida sobre patrimonio abaixo de 1,0x, margem liquida acima de 10%.
  */
 export const CRIVOS: DefinicaoDeCrivo[] = [

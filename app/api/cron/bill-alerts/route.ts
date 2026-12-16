@@ -476,7 +476,7 @@ export async function GET(request: NextRequest) {
     // de ser gravados. E dai que vem a idempotencia do canal: a UNIQUE
     // (scheduled_transaction_id, user_id, kind, reference_date) da 057 faz o
     // segundo cron do dia devolver `novos` vazio, entao ele nao manda e-mail
-    // nenhum. Por PESSOA desde a 057: o aviso que a Lais ja recebeu nao cala
+    // nenhum. Por PESSOA desde a 057: o aviso que a Lara ja recebeu nao cala
     // mais o da Ana sobre a mesma conta.
     // Nao ha contagem separada a manter; o que ja protegia o push protege o
     // e-mail pela mesma linha.

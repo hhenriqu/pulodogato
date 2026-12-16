@@ -12,9 +12,9 @@
 --     mesmo valor;
 --   * as duas vencem na data do lancamento.
 --
--- Exemplo da RN020.5: a Lais pagou R$ 79,86 e dividiu 90% com o Helio. Ela fica
--- com a despesa de R$ 79,86 e "A receber de Helio" de R$ 71,87; ele fica com
--- "Pagamento a Lais" de R$ 71,87. Quitadas as duas, o Resultado dela e
+-- Exemplo da RN020.5: a Lara pagou R$ 79,86 e dividiu 90% com o Igor. Ela fica
+-- com a despesa de R$ 79,86 e "A receber de Igor" de R$ 71,87; ele fica com
+-- "Pagamento a Lara" de R$ 71,87. Quitadas as duas, o Resultado dela e
 -- -R$ 7,99 e o dele e -R$ 71,87.
 --
 -- O QUE ESTA MIGRATION FAZ
@@ -50,8 +50,8 @@
 --
 -- POR QUE A PERNA DE PESSOA DA 066 SAI (SECAO 6)
 -- ----------------------------------------------
--- A 066 levava a parte do Helio para o realizado dele por `group_share_entries`,
--- no dia da despesa da Lais. Com a conta "Pagamento a Lais" a mesma parte
+-- A 066 levava a parte do Igor para o realizado dele por `group_share_entries`,
+-- no dia da despesa da Lara. Com a conta "Pagamento a Lara" a mesma parte
 -- entraria de novo pela baixa. A divida passa a ser a conta, e a parte deixa
 -- de ser linha da view.
 --
@@ -191,7 +191,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS scheduled_transactions_expense_split_user_key
 -- SECAO 4: A TRAVA DA CONTA DA DIVISAO
 -- ===========================================================================
 -- O molde e o da 067. A conta e do dono, e a policy de UPDATE do 005 deixa o
--- dono mexer em tudo na linha dele -- inclusive baixar "Pagamento a Lais" de
+-- dono mexer em tudo na linha dele -- inclusive baixar "Pagamento a Lara" de
 -- R$ 71,87 para R$ 0,01. Entao, na sessao do app:
 --
 --   * nao nasce conta com `expense_split_id`: ela so nasce da divisao;

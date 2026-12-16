@@ -874,7 +874,7 @@ test("cartao antigo, sem o campo gravado, abre LIGADO", () => {
 test("cartao desligado reabre desligado", () => {
   const desligado = valoresDaConta({
     id: "x",
-    name: "C6 Leticia",
+    name: "C6 Luciana",
     account_type: "credit_card",
     current_balance: 0,
     is_active: true,

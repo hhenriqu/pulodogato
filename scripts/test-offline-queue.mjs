@@ -570,7 +570,7 @@ test("esquecerCatalogo apaga", () => {
 // pedem quatro comportamentos diferentes.** Enquanto isso fosse um `if` de uma
 // linha dentro da pagina, nao havia onde perguntar "e os outros tres casos?".
 
-const usuario = { id: "u-1", email: "helio@exemplo.com" };
+const usuario = { id: "u-1", email: "igor@exemplo.com" };
 
 test("servidor confirmou: segue o carregamento normal", () => {
   const d = decidirAbertura({

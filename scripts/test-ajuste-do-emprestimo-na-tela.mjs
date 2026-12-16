@@ -388,7 +388,7 @@ test("D1: formulario intocado nao tem previa (e nao uma de zeros)", () => {
 });
 
 test("D2: {taxa: 50} -- o emprestado fica PARADO e a taxa se move", () => {
-  // A decisao da HMO-478 (opcao A, confirmada pelo Helio) medida na tela.
+  // A decisao da HMO-478 (opcao A, confirmada pelo Igor) medida na tela.
   const previa = previaDoAjuste({
     emprestimo: emprestimoBase(),
     parcelas: parcelasBase(),

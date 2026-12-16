@@ -767,7 +767,7 @@ function PainelCompleto() {
         {/* ----------------------------------------------------------------
             O RESULTADO DO MES, NOS CARTOES PRINCIPAIS (05/11/2026)
             ----------------------------------------------------------------
-            Pedido do Helio: o Resultado do mes e um numero de topo, e nao uma
+            Pedido do Igor: o Resultado do mes e um numero de topo, e nao uma
             linha dentro do Previsto x Realizado nem um rodape miudo abaixo dos
             tiles ("Saldo realizado do período", que morava aqui embaixo e foi
             absorvido por este cartao, com a dica e o link dele).
@@ -860,7 +860,7 @@ function PainelCompleto() {
         {/* ----------------------------------------------------------------
             A LINHA DO GASTO VARIAVEL, DE FORA DOS SEIS NUMEROS
             ----------------------------------------------------------------
-            Decisao de produto do Helio (HMO-145, opcao "separado"): a media de
+            Decisao de produto do Igor (HMO-145, opcao "separado"): a media de
             mercado, restaurante e posto NAO entra em Previsao nem em Total
             esperado. Ela mora aqui, editavel, e a leitura pretendida e "ainda
             vou gastar R$ 800 em contas + R$ 1.500 estimados de gasto

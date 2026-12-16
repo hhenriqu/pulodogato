@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 // O CAMPO DA COTACAO DO DIA DA COMPRA (HMO-182)
 // ---------------------------------------------------------------------------
-// Aparece so quando a moeda do lancamento nao e real. A decisao do Helio foi
+// Aparece so quando a moeda do lancamento nao e real. A decisao do Igor foi
 // `ptax_editavel`: o numero vem do Banco Central e ele pode corrigir.
 //
 // A REGRA DE PREENCHIMENTO, QUE E A PARTE QUE PODE DAR ERRADO

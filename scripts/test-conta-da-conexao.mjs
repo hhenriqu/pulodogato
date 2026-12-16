@@ -28,22 +28,22 @@ import {
   resumoDaConexao,
 } from "../.tmp-conta-da-conexao/conta-da-conexao.js";
 
-const HELIO = "a1";
-const LAIS = "b1";
-const LETICIA = "e1";
+const IGOR = "a1";
+const LARA = "b1";
+const LUCIANA = "e1";
 
 // ---------------------------------------------------------------------------
 // O QUE O FORMULARIO MANDA
 // ---------------------------------------------------------------------------
 
-test("a despesa dividida com a Lais leva a parte dela", () => {
+test("a despesa dividida com a Lara leva a parte dela", () => {
   assert.deepEqual(
     divisaoParaGravar({
       compartilhado: true,
       grupoId: "",
-      rateios: [{ participanteId: LAIS, percentual: 40 }],
+      rateios: [{ participanteId: LARA, percentual: 40 }],
     }),
-    [{ participant_id: LAIS, percentage: 40 }]
+    [{ participant_id: LARA, percentage: 40 }]
   );
 });
 
@@ -52,7 +52,7 @@ test("com grupo nao vai parte de pessoa: o grupo ja diz quem paga (RN020.4)", ()
     divisaoParaGravar({
       compartilhado: true,
       grupoId: "casa",
-      rateios: [{ participanteId: LAIS, percentual: 40 }],
+      rateios: [{ participanteId: LARA, percentual: 40 }],
     }),
     []
   );
@@ -63,7 +63,7 @@ test("desmarcar 'Dividir esta despesa' nao manda a parte que ficou no estado", (
     divisaoParaGravar({
       compartilhado: false,
       grupoId: "",
-      rateios: [{ participanteId: LAIS, percentual: 40 }],
+      rateios: [{ participanteId: LARA, percentual: 40 }],
     }),
     []
   );
@@ -75,11 +75,11 @@ test("parte zerada nao vai", () => {
       compartilhado: true,
       grupoId: "",
       rateios: [
-        { participanteId: LAIS, percentual: 0 },
-        { participanteId: LETICIA, percentual: 30 },
+        { participanteId: LARA, percentual: 0 },
+        { participanteId: LUCIANA, percentual: 30 },
       ],
     }),
-    [{ participant_id: LETICIA, percentage: 30 }]
+    [{ participant_id: LUCIANA, percentage: 30 }]
   );
 });
 
@@ -92,57 +92,57 @@ test("o link da tela da conexao e o leitor do formulario usam o mesmo nome", () 
 // ---------------------------------------------------------------------------
 
 test("sem campo ou lista vazia e 'sem divisao'", () => {
-  assert.deepEqual(conferirDivisao(undefined, HELIO), { ok: true, partes: [] });
-  assert.deepEqual(conferirDivisao(null, HELIO), { ok: true, partes: [] });
-  assert.deepEqual(conferirDivisao([], HELIO), { ok: true, partes: [] });
+  assert.deepEqual(conferirDivisao(undefined, IGOR), { ok: true, partes: [] });
+  assert.deepEqual(conferirDivisao(null, IGOR), { ok: true, partes: [] });
+  assert.deepEqual(conferirDivisao([], IGOR), { ok: true, partes: [] });
 });
 
 test("a parte valida passa, com o percentual em centesimos", () => {
   assert.deepEqual(
-    conferirDivisao([{ participant_id: LAIS, percentage: "33.333" }], HELIO),
-    { ok: true, partes: [{ participant_id: LAIS, percentage: 33.33 }] }
+    conferirDivisao([{ participant_id: LARA, percentage: "33.333" }], IGOR),
+    { ok: true, partes: [{ participant_id: LARA, percentage: 33.33 }] }
   );
 });
 
 test("33,33 + 33,33 + 33,34 fecha 100 sem o erro do ponto flutuante", () => {
   const r = conferirDivisao(
     [
-      { participant_id: LAIS, percentage: 33.33 },
-      { participant_id: LETICIA, percentage: 33.33 },
+      { participant_id: LARA, percentage: 33.33 },
+      { participant_id: LUCIANA, percentage: 33.33 },
       { participant_id: "c1", percentage: 33.34 },
     ],
-    HELIO
+    IGOR
   );
   assert.equal(r.ok, true);
 });
 
 test("o que a rota recusa, cada um com a frase dele", () => {
   const casos = [
-    ["nao e lista", { participant_id: LAIS }, /lista/],
+    ["nao e lista", { participant_id: LARA }, /lista/],
     ["sem pessoa", [{ percentage: 10 }], /com quem/],
-    ["zero", [{ participant_id: LAIS, percentage: 0 }], /0,01% a 100%/],
-    ["acima de 100", [{ participant_id: LAIS, percentage: 101 }], /0,01% a 100%/],
-    ["texto", [{ participant_id: LAIS, percentage: "abc" }], /0,01% a 100%/],
-    ["consigo mesmo", [{ participant_id: HELIO, percentage: 10 }], /você mesmo/],
+    ["zero", [{ participant_id: LARA, percentage: 0 }], /0,01% a 100%/],
+    ["acima de 100", [{ participant_id: LARA, percentage: 101 }], /0,01% a 100%/],
+    ["texto", [{ participant_id: LARA, percentage: "abc" }], /0,01% a 100%/],
+    ["consigo mesmo", [{ participant_id: IGOR, percentage: 10 }], /você mesmo/],
     [
       "pessoa repetida",
       [
-        { participant_id: LAIS, percentage: 10 },
-        { participant_id: LAIS, percentage: 20 },
+        { participant_id: LARA, percentage: 10 },
+        { participant_id: LARA, percentage: 20 },
       ],
       /duas vezes/,
     ],
     [
       "soma acima de 100",
       [
-        { participant_id: LAIS, percentage: 60 },
-        { participant_id: LETICIA, percentage: 50 },
+        { participant_id: LARA, percentage: 60 },
+        { participant_id: LUCIANA, percentage: 50 },
       ],
       /passa de 100%/,
     ],
   ];
   for (const [nome, bruto, frase] of casos) {
-    const r = conferirDivisao(bruto, HELIO);
+    const r = conferirDivisao(bruto, IGOR);
     assert.equal(r.ok, false, nome);
     assert.match(r.erro, frase, nome);
   }
@@ -154,7 +154,7 @@ test("o que a rota recusa, cada um com a frase dele", () => {
 
 const conta = (id, due_date, transaction_type, amount, status = "pending") => ({
   id,
-  description: `${transaction_type === "income" ? "A receber de Lais" : "Pagamento a Lais"} — ${id}`,
+  description: `${transaction_type === "income" ? "A receber de Lara" : "Pagamento a Lara"} — ${id}`,
   amount,
   due_date,
   status,

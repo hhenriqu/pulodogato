@@ -12,7 +12,7 @@
  * ------------------------------------------------------
  * A baixa do banco reparte o acerto entre a conta A PAGAR de quem manda e a
  * conta A RECEBER de quem recebe. Um par sugerido entre duas pessoas que nao
- * tem essas contas (a Leticia pagando a Lais, quando as duas devem ao grupo)
+ * tem essas contas (a Luciana pagando a Lara, quando as duas devem ao grupo)
  * seria registrado, moveria dinheiro e nao quitaria nada -- o banco so leva a
  * sobra para o proximo fechamento. Entao o par so junta quem tem conta a
  * pagar com quem tem conta a receber, e nunca mais do que a menor das duas.
