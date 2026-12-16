@@ -972,12 +972,12 @@ const acerto = (extra) =>
       id: "acerto:" + ACERTO_ID,
       settlementId: ACERTO_ID,
       groupId: GRUPO,
-      descricao: "Acerto de grupo — Letícia me pagou (Casa)",
+      descricao: "Acerto de grupo — Luciana me pagou (Casa)",
       valor: 300,
       moeda: "BRL",
       cotacao: 1,
       data: "2026-10-08",
-      nomeDaContraparte: "Letícia",
+      nomeDaContraparte: "Luciana",
     },
     extra
   );
@@ -2432,7 +2432,7 @@ test("M: CONTROLE -- a aba Receitas pintou, e o bloco a confirmar esta nela", ()
 
   const b = resultado.m_antes.aConfirmar;
   assert.ok(b, "o bloco de acerto a confirmar nao pintou");
-  assert.match(b.texto, /Letícia/, "a linha nao nomeia quem pagou");
+  assert.match(b.texto, /Luciana/, "a linha nao nomeia quem pagou");
   // O VALOR E A MOEDA chegaram ao formatador, que nesta sonda e MARCADOR (ver
   // `formatCurrency` no cabecalho). A moeda e load-bearing: a 026 deixa a
   // quitacao ser em USD, e um `formatCurrency(valor)` sem o segundo argumento
@@ -2462,11 +2462,11 @@ test("M: o acerto a confirmar NAO entra nas duas secoes nem nos cartoes", () => 
   // e a perna e `transfer`. A tela mostra o valor FORA dos tres cartoes, e isto
   // afirma que ele nao vazou para a lista -- onde `resumoDaTela` o somaria.
   assert.ok(
-    !resultado.m_antes.previsto.texto.includes("Letícia"),
+    !resultado.m_antes.previsto.texto.includes("Luciana"),
     resultado.m_antes.previsto.texto
   );
   assert.ok(
-    !resultado.m_antes.realizado.texto.includes("Letícia"),
+    !resultado.m_antes.realizado.texto.includes("Luciana"),
     resultado.m_antes.realizado.texto
   );
 
@@ -2497,7 +2497,7 @@ test("M: o clique ABRE o dialogo com a conta a escolher, e NAO escreve nada", ()
   assert.equal(d.valor, 300);
   assert.equal(d.moeda, "BRL");
   assert.equal(d.cotacao, 1);
-  assert.equal(d.nomeDaContraparte, "Letícia");
+  assert.equal(d.nomeDaContraparte, "Luciana");
   // O titulo e o botao sao os da CONTRAPARTE (fase 12), e nao os de registrar:
   // o acerto ja existe, e "Registrar acerto" sugeriria um segundo pagamento.
   assert.equal(d.titulo, "Lançar o que recebi");
@@ -2551,7 +2551,7 @@ test("M: depois de confirmar a linha SAI do a confirmar e APARECE no recebido", 
 
   const r = resultado.m_depois.recebido;
   assert.ok(r, "a linha confirmada DESAPARECEU: e o defeito que a F4 resolve");
-  assert.match(r.texto, /Letícia/);
+  assert.match(r.texto, /Luciana/);
   assert.match(r.texto, /ESBOCO-VALOR:300:BRL/);
   assert.equal(r.temConfirmar, false, "a linha ja lancada ganhou Confirmar de novo");
 
@@ -2562,7 +2562,7 @@ test("M: depois de confirmar a linha SAI do a confirmar e APARECE no recebido", 
     r.texto
   );
   assert.ok(
-    !resultado.m_depois.realizado.texto.includes("Letícia"),
+    !resultado.m_depois.realizado.texto.includes("Luciana"),
     resultado.m_depois.realizado.texto
   );
 
