@@ -109,6 +109,7 @@ import {
   type PedidoDaAcao,
 } from "@/lib/acoes-da-linha";
 import { DialogoDePagamentoDaFatura } from "@/components/fatura/DialogoDePagamentoDaFatura";
+import { DialogoDeFundirComPrevista } from "@/components/vinculo/DialogoDeFundirComPrevista";
 // A MESMA pergunta de Contas a Pagar e da fatura do cartao (HMO-228): "so este
 // mes, deste mes em diante ou todos". Ver `aoExcluir`.
 import { DialogoDeAlcance } from "@/components/series/DialogoDeAlcance";
@@ -334,6 +335,12 @@ export function ListaDeMovimentacao({
    * escritas sai de `gravada` -- com o id so, a tela teria de procurar a linha
    * de novo num array que a releitura troca.
    */
+  // FUNDIR COM CONTA PREVISTA (090): o lancamento aberto no dialogo.
+  const [linhaParaFundir, setLinhaParaFundir] = useState<LinhaDaTela | null>(null);
+  const aoFundirComPrevista = useCallback((linha: LinhaDaTela) => {
+    setLinhaParaFundir(linha);
+  }, []);
+
   const [faturaParaPagar, setFaturaParaPagar] = useState<LinhaDaTela | null>(
     null
   );
@@ -903,6 +910,7 @@ export function ListaDeMovimentacao({
       aoConfirmar,
       aoPagarFatura,
       aoMudarOsTotais,
+      aoFundirComPrevista,
       agindo,
       online,
       // O ELO DA FATURA RECARREGA A LISTA INTEIRA -- HMO-305, e e `carregar` e
@@ -920,6 +928,7 @@ export function ListaDeMovimentacao({
       aoConfirmar,
       aoPagarFatura,
       aoMudarOsTotais,
+      aoFundirComPrevista,
       agindo,
       online,
       carregar,
@@ -1464,6 +1473,16 @@ export function ListaDeMovimentacao({
               aoConfirmar={(alcance) => excluirFixa(alcance)}
             />
           )}
+
+          <DialogoDeFundirComPrevista
+            lancamento={
+              linhaParaFundir
+                ? { id: linhaParaFundir.id, descricao: linhaParaFundir.descricao }
+                : null
+            }
+            aoFechar={() => setLinhaParaFundir(null)}
+            aoFundir={carregar}
+          />
 
           <DialogoDePagamentoDaFatura
             linha={

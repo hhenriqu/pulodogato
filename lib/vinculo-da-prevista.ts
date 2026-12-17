@@ -21,6 +21,11 @@
 //      dias, mesma categoria ou mesma descricao normalizada). Ela so serve para
 //      perguntar -- nada e vinculado sem a pessoa confirmar.
 //
+//   3. `apelidoReconhece` / `apelidoParaAprender` (090): o nome com que a conta
+//      fixa chega do banco ("Pix Tiago..." e o Aluguel), guardado na regra.
+//      Entra na sugestao como uma terceira prova, ao lado de categoria e
+//      descricao, e e aprendido na fusao (lib/services/fusao-com-a-prevista.ts).
+//
 // As duas moram juntas porque a segunda tem de ser um SUBCONJUNTO da primeira:
 // sugerir um par que o clique "Sim" recusaria seria pior do que nao sugerir.
 // `test-vinculo-da-prevista.mjs` prende isso.
@@ -48,6 +53,30 @@ export const JANELA_DA_SUGESTAO = 7;
 /** A tolerancia de valor da sugestao: 1% do valor previsto. */
 export const TOLERANCIA_DA_SUGESTAO = 0.01;
 
+/**
+ * A tolerancia de valor quando a prevista e reconhecida PELO NOME QUE O BANCO
+ * USA (o apelido da conta fixa, 090): 25% do previsto. O nome e a prova forte;
+ * o valor so recusa o absurdo. O condominio previsto em R$ 295 chegou como
+ * R$ 325 (10% a mais) e o IPTU de R$ 185,41 como R$ 183,22 -- os dois tem de
+ * ser reconhecidos, e o 1% da sugestao comum recusaria o primeiro.
+ */
+export const TOLERANCIA_DO_APELIDO = 0.25;
+
+/**
+ * VALOR IGUAL AO CENTAVO E A MESMA DATA (Helio, 17/12/2026: "no geral mesma
+ * data e mesmo valor tem grandes chances de ser a mesma despesa ou receita").
+ * Sem nome nem categoria em comum, o par ainda e SUGERIDO quando o valor bate
+ * exatamente e o lancamento caiu ate 1 dia do vencimento. Continua sendo so a
+ * pergunta: nada e fundido sem a pessoa confirmar.
+ */
+export const JANELA_DO_VALOR_EXATO = 1;
+
+/**
+ * O apelido mais curto que reconhece alguma coisa, depois de normalizado. Um
+ * apelido "pix" ou "ted" casaria com metade do extrato.
+ */
+export const TAMANHO_MINIMO_DO_APELIDO = 4;
+
 /** O que a regra le da conta prevista. `direction` e o da view (027). */
 export interface PrevistaParaVinculo {
   id: string;
@@ -59,6 +88,12 @@ export interface PrevistaParaVinculo {
   category_id?: string | null;
   description?: string | null;
   notes?: string | null;
+  /**
+   * Os nomes com que esta conta fixa chega do banco ou do conector
+   * (`recurring_rules.aliases`, 090): "Pix Tiago Donizete de Moraes" para o
+   * Aluguel. Vazio ou ausente na prevista avulsa, que nao tem regra.
+   */
+  apelidos?: readonly string[] | null;
 }
 
 /** O que a regra le do lancamento. */
@@ -183,6 +218,98 @@ export function mensagemDoVinculo(problema: ProblemaDoVinculo): string {
   }
 }
 
+// ---------------------------------------------------------------------------
+// O APELIDO DA CONTA FIXA (090)
+// ---------------------------------------------------------------------------
+// O pedido (Helio, 17/12/2026): o Mercado Pago chamou o condominio de
+// "Associacao de Proprietarios", o IPTU de "Pref. Braganca Paulista" e o aluguel
+// de "Pix Tiago Donizete de Moraes". Nenhum dos tres tem a descricao nem a
+// categoria da conta prevista, e o condominio veio R$ 30 acima -- a sugestao
+// comum nao reconheceu nenhum e o extrato lancou os tres de novo.
+//
+// O apelido e o nome com que a conta chega, guardado na REGRA (a conta fixa
+// inteira, nao um mes): a fusao aprende sozinha ("Pix Tiago..." passa a ser um
+// apelido do Aluguel) e a pessoa pode escrever um a mao. A comparacao e pelo
+// nome normalizado (`normalizeMerchant`), por PALAVRAS INTEIRAS: o apelido
+// "tiago donizete" reconhece "Pix enviado Tiago Donizete de Moraes", e "ana"
+// nao reconhece "banana".
+
+/** A chave com que o apelido e comparado. "" quando nao serve. */
+export function chaveDoApelido(nome: string | null | undefined): string {
+  const chave = normalizeMerchant(nome ?? "");
+  return chave.length >= TAMANHO_MINIMO_DO_APELIDO ? chave : "";
+}
+
+/** Algum apelido da prevista aparece, em palavras inteiras, na descricao? */
+export function apelidoReconhece(
+  apelidos: readonly string[] | null | undefined,
+  descricao: string | null | undefined
+): boolean {
+  if (!apelidos || apelidos.length === 0) return false;
+  const alvo = normalizeMerchant(descricao ?? "");
+  if (!alvo) return false;
+  const emPalavras = ` ${alvo} `;
+  return apelidos.some((a) => {
+    const chave = chaveDoApelido(a);
+    return chave !== "" && emPalavras.includes(` ${chave} `);
+  });
+}
+
+/**
+ * O apelido que a fusao deve guardar na conta fixa, ou `null` quando nao ha o
+ * que aprender: a descricao do lancamento ja e o nome da prevista, ja e
+ * reconhecida por um apelido, ou e curta demais para reconhecer alguma coisa.
+ * Devolve a descricao como a pessoa a viu (aparada), para a tela da conta
+ * fixa mostrar "Pix Tiago Donizete de Moraes" e nao a chave normalizada.
+ */
+export function apelidoParaAprender(
+  prevista: Pick<PrevistaParaVinculo, "description" | "apelidos">,
+  descricaoDoLancamento: string | null | undefined
+): string | null {
+  const nome = (descricaoDoLancamento ?? "").trim().replace(/\s+/g, " ");
+  const chave = chaveDoApelido(nome);
+  if (!chave) return null;
+  if (chave === normalizeMerchant(prevista.description ?? "")) return null;
+  if (apelidoReconhece(prevista.apelidos, nome)) return null;
+  return nome.slice(0, 120);
+}
+
+/** Quantos apelidos uma conta fixa guarda; ao passar, sai o mais antigo. */
+export const MAXIMO_DE_APELIDOS = 20;
+
+/**
+ * A lista de apelidos depois de acrescentar `novo`, sem repetir chave e com
+ * no maximo `MAXIMO_DE_APELIDOS` (o mais antigo sai). `null` quando nada muda.
+ */
+export function apelidosComONovo(
+  atuais: readonly string[] | null | undefined,
+  novo: string
+): string[] | null {
+  const chaveNova = chaveDoApelido(novo);
+  if (!chaveNova) return null;
+  const lista = (atuais ?? []).filter((a) => chaveDoApelido(a) !== "");
+  if (lista.some((a) => chaveDoApelido(a) === chaveNova)) return null;
+  return [...lista, novo.trim()].slice(-MAXIMO_DE_APELIDOS);
+}
+
+/**
+ * Limpa a lista que a pessoa digitou na conta fixa: apara, tira vazios, curtos
+ * e repetidos (pela chave), e corta no maximo.
+ */
+export function apelidosLimpos(lista: readonly unknown[]): string[] {
+  const vistos = new Set<string>();
+  const saida: string[] = [];
+  for (const bruto of lista) {
+    if (typeof bruto !== "string") continue;
+    const nome = bruto.trim().replace(/\s+/g, " ").slice(0, 120);
+    const chave = chaveDoApelido(nome);
+    if (!chave || vistos.has(chave)) continue;
+    vistos.add(chave);
+    saida.push(nome);
+  }
+  return saida.slice(-MAXIMO_DE_APELIDOS);
+}
+
 /**
  * O lancamento PARECE o pagamento desta prevista? E a regra da sugestao.
  *
@@ -192,7 +319,12 @@ export function mensagemDoVinculo(problema: ProblemaDoVinculo): string {
  *     que veio R$ 3 maior nao e sugerida -- a pessoa vincula pela agenda;
  *   - vencimento a +-7 dias da data do lancamento;
  *   - mesma categoria OU mesma descricao normalizada. So valor e data juntaria
- *     o condominio de R$ 295 com o mercado de R$ 295 da mesma semana.
+ *     o condominio de R$ 295 com o mercado de R$ 295 da mesma semana;
+ *   - OU um APELIDO da conta fixa na descricao (090). Ai o nome ja e a prova,
+ *     e a tolerancia de valor abre para `TOLERANCIA_DO_APELIDO`;
+ *   - OU valor igual ao centavo a ate 1 dia do vencimento
+ *     (`JANELA_DO_VALOR_EXATO`): o mesmo valor no mesmo dia quase sempre e a
+ *     mesma conta.
  */
 export function previstaCorresponde(
   prevista: PrevistaParaVinculo,
@@ -202,10 +334,14 @@ export function previstaCorresponde(
     return false;
   }
 
+  const peloApelido = apelidoReconhece(prevista.apelidos, lancamento.description);
+
   const previsto = Math.round(Math.abs(Number(prevista.amount)) * 100);
   const lancado = Math.round(Math.abs(Number(lancamento.amount)) * 100);
   if (!Number.isFinite(previsto) || !Number.isFinite(lancado)) return false;
-  const tolerancia = Math.round(previsto * TOLERANCIA_DA_SUGESTAO);
+  const tolerancia = Math.round(
+    previsto * (peloApelido ? TOLERANCIA_DO_APELIDO : TOLERANCIA_DA_SUGESTAO)
+  );
   if (Math.abs(previsto - lancado) > tolerancia) return false;
 
   const distancia = Math.abs(
@@ -222,7 +358,9 @@ export function previstaCorresponde(
     chavePrevista !== "" &&
     chavePrevista === normalizeMerchant(lancamento.description ?? "");
 
-  return mesmaCategoria || mesmaDescricao;
+  const valorEDataIguais = previsto === lancado && distancia <= JANELA_DO_VALOR_EXATO;
+
+  return mesmaCategoria || mesmaDescricao || peloApelido || valorEDataIguais;
 }
 
 /**
@@ -271,4 +409,94 @@ export function lancamentosParaEscolher<L extends LancamentoParaVinculo>(
       (a, b) =>
         Number(b.sugerido) - Number(a.sugerido) || distancia(a) - distancia(b)
     );
+}
+
+/**
+ * O lado inverso do seletor (090): as contas previstas que a pessoa pode
+ * escolher para FUNDIR com um lancamento que ja existe, a partir da linha do
+ * lancamento ("Fundir com conta prevista"). Todas as que `problemaDoVinculo`
+ * aceita; as que a sugestao reconhece vem primeiro e marcadas, depois a mais
+ * perto da data do lancamento.
+ */
+export function previstasParaEscolher<P extends PrevistaParaVinculo>(
+  lancamento: LancamentoParaVinculo,
+  previstas: P[]
+): (P & { sugerido: boolean })[] {
+  const distancia = (p: P) =>
+    Math.abs(diasEntre(p.due_date, lancamento.transaction_date));
+
+  return previstas
+    .filter((p) => !problemaDoVinculo({ prevista: p, lancamento, vinculadoA: null }))
+    .map((p) => ({ ...p, sugerido: previstaCorresponde(p, lancamento) }))
+    .sort(
+      (a, b) =>
+        Number(b.sugerido) - Number(a.sugerido) || distancia(a) - distancia(b)
+    );
+}
+
+/**
+ * A conta prevista que cada linha do EXTRATO parece pagar (090), uma prevista
+ * por linha e uma linha por prevista. O extrato traz o aluguel de dezembro uma
+ * vez so; se duas linhas parecessem o mesmo aluguel, a segunda nao pode ganhar
+ * a mesma sugestao -- confirmar as duas daria baixa duas vezes.
+ *
+ * A escolha e gulosa pelo par mais perto (dias, depois diferenca de valor) e
+ * com o reconhecimento pelo NOME na frente: um "Pix Tiago..." reconhecido pelo
+ * apelido ganha do lancamento que so tem o mesmo valor.
+ */
+export function previstasDasLinhas<P extends PrevistaParaVinculo>(
+  linhas: LancamentoParaVinculo[],
+  previstas: P[]
+): Map<string, P> {
+  const pares: { linha: string; prevista: P; nome: number; dias: number; valor: number }[] = [];
+  for (const l of linhas) {
+    for (const p of previstas) {
+      if (!previstaCorresponde(p, l)) continue;
+      pares.push({
+        linha: l.id,
+        prevista: p,
+        nome: apelidoReconhece(p.apelidos, l.description) ? 0 : 1,
+        dias: Math.abs(diasEntre(p.due_date, l.transaction_date)),
+        valor: Math.abs(Math.abs(Number(p.amount)) - Math.abs(Number(l.amount))),
+      });
+    }
+  }
+  pares.sort((a, b) => a.nome - b.nome || a.dias - b.dias || a.valor - b.valor);
+
+  const saida = new Map<string, P>();
+  const usadas = new Set<string>();
+  for (const par of pares) {
+    if (saida.has(par.linha) || usadas.has(par.prevista.id)) continue;
+    saida.set(par.linha, par.prevista);
+    usadas.add(par.prevista.id);
+  }
+  return saida;
+}
+
+/**
+ * A prevista que o CONECTOR pode baixar sozinho ao lancar (090), ou `null`.
+ *
+ * O conector so cria -- e foi por ele que o condominio, o IPTU e o aluguel de
+ * 10/12 entraram em dobro. Aqui ele ganha o direito de dar a baixa, mas so
+ * quando nao ha duvida, que e a regra que o Securo tambem segue para ligar uma
+ * conta recorrente a uma cobranca sem perguntar:
+ *
+ *   - UMA prevista corresponde (`previstasCorrespondentes`); duas sao uma
+ *     pergunta, nao uma escolha;
+ *   - e ela e reconhecida PELO NOME: um apelido da conta fixa, ou a mesma
+ *     descricao normalizada. Mesma categoria ou mesmo valor sozinhos ficam
+ *     como sugestao, que o conector devolve em texto para a pessoa confirmar.
+ */
+export function previstaParaBaixaAutomatica<P extends PrevistaParaVinculo>(
+  previstas: P[],
+  lancamento: LancamentoParaVinculo
+): P | null {
+  const parecidas = previstasCorrespondentes(previstas, lancamento);
+  if (parecidas.length !== 1) return null;
+  const [p] = parecidas;
+  const chave = normalizeMerchant(lancamento.description ?? "");
+  const peloNome =
+    apelidoReconhece(p.apelidos, lancamento.description) ||
+    (chave !== "" && chave === normalizeMerchant(p.description ?? ""));
+  return peloNome ? p : null;
 }

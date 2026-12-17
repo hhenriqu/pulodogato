@@ -3,7 +3,9 @@
 // Quatro acoes, e so a primeira cria dinheiro:
 //
 //   import  -> cria a financial_transaction com a categoria escolhida (e,
-//              desde a 087, com data, valor e descricao editados na fila)
+//              desde a 087, com data, valor e descricao editados na fila).
+//              Com `scheduled_id` (090) ela e o pagamento daquela conta
+//              prevista: nasce e e fundida com ela.
 //   link    -> aponta a linha para um lancamento que JA existia (a conciliacao)
 //   ignore  -> a linha nao interessa (tarifa ja contabilizada, saldo, etc.)
 //   reset   -> desfaz, devolvendo a linha para 'pending'
@@ -26,6 +28,7 @@ import {
   type ParcelaGravada,
   type ParcelaImportada,
 } from "@/lib/parcelas-da-fatura-importada";
+import { fraseDaFusao, fundirComAPrevista } from "@/lib/services/fusao-com-a-prevista";
 import {
   aprenderRegra,
   regraParaLinha,
@@ -226,6 +229,26 @@ export async function PATCH(
     const escolhaExplicita = body?.category_id as string | undefined;
     let categoryId = escolhaExplicita;
     let regraAplicada: string | undefined;
+
+    // A CONTA PREVISTA QUE A LINHA PAGA (090). Com `scheduled_id`, a linha vira
+    // o pagamento daquela conta: o lancamento nasce com o dinheiro do banco e
+    // e fundido com a prevista logo abaixo (nome, categoria e grupo dela, baixa,
+    // e o nome do banco guardado como apelido da conta fixa). A categoria da
+    // prevista vale quando a pessoa nao escolheu outra.
+    const previstaId =
+      typeof body?.scheduled_id === "string" && body.scheduled_id ? body.scheduled_id : null;
+    if (previstaId && !categoryId) {
+      const { data: daPrevista } = await supabase
+        .from("scheduled_transactions")
+        .select("category_id")
+        .eq("id", previstaId)
+        .eq("user_id", user.id)
+        .maybeSingle<{ category_id: string | null }>();
+      if (!daPrevista) {
+        return NextResponse.json({ error: "Conta prevista não encontrada" }, { status: 404 });
+      }
+      categoryId = daPrevista.category_id ?? undefined;
+    }
 
     if (!categoryId) {
       // NAO LANCA: sem regra disponivel a importacao cai no 400 logo abaixo,
@@ -438,6 +461,26 @@ export async function PATCH(
       );
     }
 
+    // --- a baixa da conta prevista (090) -----------------------------------
+    // Depois de a linha fechar, como o aprendizado: se a fusao falhar, o
+    // lancamento ja nasceu certo com o dinheiro do banco, e a resposta diz
+    // para fundir pela agenda. Desfazer o lancamento aqui deixaria a linha
+    // fechada apontando para nada.
+    let avisoDaPrevista: string | undefined;
+    let previstaPaga = false;
+    if (previstaId) {
+      const fusao = await fundirComAPrevista(supabase, user.id, previstaId, transacao.id, {
+        adotarDadosDaPrevista: true,
+        lembrarApelido: true,
+      });
+      if (fusao.ok) {
+        avisoDaPrevista = fraseDaFusao(fusao);
+        previstaPaga = true;
+      } else {
+        avisoDaPrevista = `O lançamento foi criado, mas a conta prevista não foi baixada: ${fusao.erro}. Use "Já lancei" em Contas a Pagar.`;
+      }
+    }
+
     // --- as parcelas que faltam (089) --------------------------------------
     // Depois de a linha fechar: se este insert falhar, a parcela do mes ja
     // esta certa, e a resposta diz que as seguintes nao entraram. Um insert so
@@ -511,7 +554,8 @@ export async function PATCH(
         rule_applied: regraAplicada,
         // Quantas parcelas seguintes nasceram com esta (089).
         installments_created: parcelasCriadas,
-        aviso: avisoDasParcelas,
+        scheduled_paid: previstaPaga,
+        aviso: [avisoDaPrevista, avisoDasParcelas].filter(Boolean).join(" ") || undefined,
       },
       { status: 201 }
     );

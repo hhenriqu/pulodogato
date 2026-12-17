@@ -29,6 +29,12 @@ import {
 } from "@/components/ui/dialog";
 import { dataCurtaNaTela } from "@/lib/data-na-tela";
 import { formatCurrency } from "@/lib/utils";
+import {
+  FUSAO_PADRAO,
+  OpcoesDaFusao,
+  corpoDaFusao,
+  type EscolhasDaFusao,
+} from "@/components/vinculo/OpcoesDaFusao";
 
 export interface PrevistaSugerida {
   id: string;
@@ -66,6 +72,7 @@ export async function buscarPrevistasCorrespondentes(
 
 export function PerguntaDoVinculo({ pergunta, aoTerminar }: PerguntaDoVinculoProps) {
   const [vinculando, setVinculando] = useState<string | null>(null);
+  const [escolhas, setEscolhas] = useState<EscolhasDaFusao>(FUSAO_PADRAO);
 
   const vincular = async (previsto: PrevistaSugerida) => {
     if (!pergunta) return;
@@ -76,7 +83,7 @@ export function PerguntaDoVinculo({ pergunta, aoTerminar }: PerguntaDoVinculoPro
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ transaction_id: pergunta.transacaoId }),
+          body: JSON.stringify(corpoDaFusao(pergunta.transacaoId, escolhas)),
         }
       );
       const dados = await resposta.json().catch(() => ({}));
@@ -85,7 +92,8 @@ export function PerguntaDoVinculo({ pergunta, aoTerminar }: PerguntaDoVinculoPro
         return;
       }
       toast.success(
-        `${previsto.description ?? "Conta prevista"} marcada como paga por este lançamento.`
+        dados.message ??
+          `${previsto.description ?? "Conta prevista"} marcada como paga por este lançamento.`
       );
       aoTerminar();
     } catch {
@@ -110,6 +118,12 @@ export function PerguntaDoVinculo({ pergunta, aoTerminar }: PerguntaDoVinculoPro
             previsto e o valor não é contado duas vezes.
           </DialogDescription>
         </DialogHeader>
+
+        <OpcoesDaFusao
+          escolhas={escolhas}
+          aoMudar={setEscolhas}
+          desabilitado={Boolean(vinculando)}
+        />
 
         <div className="space-y-2">
           {(pergunta?.previstas ?? []).map((p) => (

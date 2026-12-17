@@ -58,6 +58,7 @@ import {
   Clock,
   CreditCard,
   Loader2,
+  Merge,
   Pencil,
   Repeat,
   // O SIGMA E A SOMA, e e o unico icone desta linha que diz "total" -- HMO-452.
@@ -89,6 +90,8 @@ import {
   podeConfirmar,
   podeEditar,
   podeExcluir,
+  podeFundirComPrevista,
+  ROTULO_DE_FUNDIR,
   podeMudarOsTotais,
   podePagarAFatura,
   rotuloDeConfirmar,
@@ -267,6 +270,11 @@ export interface AcoesDaLinha {
    * silencio com 200.
    */
   aoMudarOsTotais: (linha: LinhaDaTela) => void;
+  /**
+   * FUNDIR COM CONTA PREVISTA (090). Opcional porque so a lista de
+   * movimentacao abre o dialogo; sem a funcao o botao nao sai.
+   */
+  aoFundirComPrevista?: (linha: LinhaDaTela) => void;
   /** O id da linha cuja acao esta em curso, ou `null`. */
   agindo: string | null;
   /** Sem rede nenhuma acao sai: as tres sao escrita. */
@@ -337,6 +345,7 @@ function BotoesDaLinha({
   const pagar = podePagarAFatura(linha);
   const motivo = motivoSemEditar(linha);
   const mudarTotais = podeMudarOsTotais(linha);
+  const fundir = Boolean(acoes.aoFundirComPrevista) && podeFundirComPrevista(linha);
 
   // SEM NENHUMA ACAO, A LINHA DIZ POR QUE -- HMO-457.
   //
@@ -560,6 +569,21 @@ function BotoesDaLinha({
               }`}
             />
           )}
+        </Button>
+      )}
+
+      {fundir && (
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-8 w-8 p-0"
+          disabled={travado}
+          aria-disabled={travado || undefined}
+          onClick={() => acoes.aoFundirComPrevista?.(linha)}
+          aria-label={ROTULO_DE_FUNDIR}
+          title={tituloDoBotao(ROTULO_DE_FUNDIR, motivoTravado)}
+        >
+          <Merge className="h-4 w-4" />
         </Button>
       )}
 

@@ -23,9 +23,16 @@ import {
   duplicadasEntreImportacoes,
   pareceTransferenciaPropria,
   TOLERANCIA_DIAS_PADRAO,
+  tipoPeloSinal,
   type TransferenciaPropria,
 } from "@/lib/statement";
 import { sugerirParaLinhas } from "@/lib/services/categorization";
+import { previstasEmAbertoPerto } from "@/lib/services/fusao-com-a-prevista";
+import {
+  JANELA_DA_SUGESTAO,
+  apelidoReconhece,
+  previstasDasLinhas,
+} from "@/lib/vinculo-da-prevista";
 
 function somarDias(iso: string, dias: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -273,6 +280,51 @@ export async function GET(
       }
     }
 
+    // A CONTA PREVISTA QUE A LINHA PAGA (090)
+    // ---------------------------------------------
+    // "Pix Tiago Donizete de Moraes" e o Aluguel. A linha ganha a sugestao de
+    // dar baixa na conta prevista em vez de virar um lancamento solto -- que e
+    // como o condominio, o IPTU e o aluguel de 10/12 entraram em dobro. So
+    // para a linha que NAO casou com um lancamento existente: essa ja tem o
+    // "E o mesmo", e o lancamento existente e quem deve ser fundido.
+    // Sugestao, nunca baixa sozinha: confirmar e um clique da pessoa.
+    const contasPrevistas = new Map<
+      string,
+      { id: string; description: string | null; amount: number; due_date: string; by_alias: boolean }
+    >();
+    const semCasamento = pendentes.filter((l) => !sugestoes.get(l.fingerprint));
+    if (semCasamento.length > 0) {
+      const datas = semCasamento.map((l) => String(l.posted_at).slice(0, 10)).sort();
+      const previstas = await previstasEmAbertoPerto(
+        supabase,
+        user.id,
+        somarDias(datas[0], -JANELA_DA_SUGESTAO),
+        somarDias(datas[datas.length - 1], JANELA_DA_SUGESTAO)
+      );
+      if (previstas.length > 0) {
+        const comoLancamento = semCasamento.map((l) => ({
+          id: l.id as string,
+          user_id: user.id,
+          amount: Number(l.amount),
+          transaction_date: String(l.posted_at).slice(0, 10),
+          transaction_type: tipoPeloSinal(Number(l.amount)),
+          category_id: categorias.get(l.id)?.categoryId ?? null,
+          description: l.description ?? "",
+        }));
+        const porLinha = previstasDasLinhas(comoLancamento, previstas);
+        porLinha.forEach((p, idLinha) => {
+          const linha = comoLancamento.find((l) => l.id === idLinha);
+          contasPrevistas.set(idLinha, {
+            id: p.id,
+            description: p.description ?? null,
+            amount: Math.abs(Number(p.amount)),
+            due_date: p.due_date,
+            by_alias: apelidoReconhece(p.apelidos, linha?.description),
+          });
+        });
+      }
+    }
+
     return NextResponse.json({
       import: extrato,
       entries: (linhas ?? []).map((l) => {
@@ -293,6 +345,8 @@ export async function GET(
           // Possivel duplicata de uma linha de OUTRO extrato da mesma conta.
           duplicate_of: duplicatas.get(l.id) ?? null,
           transfer_hint: dicas.get(l.id) ?? null,
+          // A conta prevista que esta linha parece pagar (090).
+          scheduled_match: contasPrevistas.get(l.id) ?? null,
           // `origin` viaja junto de proposito: e o que permite a tela tratar a
           // regra ("voce ja disse que isto e X") diferente do palpite ("acho
           // que e X"). Sem o campo, as duas teriam a mesma cara e o usuario

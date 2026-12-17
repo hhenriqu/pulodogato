@@ -440,6 +440,26 @@ a tela não pode contorná-las. As marcadas **(tela)** vivem em TypeScript testa
 - RN006.4 Ao lançar, se o lançamento parece pagar uma prevista do mesmo dono
   (valor ±1%, vencimento ±7 dias, mesma categoria ou descrição), o app
   **pergunta**. Nenhum vínculo é criado sem confirmação.
+- RN006.3.1 **Fundir** (migration 090): no vínculo, a pessoa pode trazer
+  nome, categoria, subcategoria e grupo da prevista para o lançamento (valor,
+  data e conta ficam os do lançamento; trocar o grupo refaz a divisão). As duas
+  opções vêm ligadas. A fusão se faz de três lugares: "Já lancei" na agenda, a
+  pergunta depois do Salvar e o botão "Fundir com conta prevista" na linha
+  realizada de Despesas/Receitas.
+- RN006.3.2 **Nomes da conta fixa** (apelidos, `recurring_rules.aliases`): os
+  nomes com que a conta chega do banco ("Pix Tiago Donizete de Moraes" é o
+  Aluguel). A fusão guarda o nome do lançamento sozinha; a pessoa edita em
+  Contas a Pagar › Editar. O reconhecimento é por palavras inteiras do nome
+  normalizado, e com o nome a tolerância de valor sobe para 25%.
+- RN006.3.3 Valor igual ao centavo a até 1 dia do vencimento também é
+  sugestão, mesmo sem nome ou categoria em comum (Helio, 17/12/2026).
+- RN006.3.4 Importação de extrato: a linha que não casou com lançamento
+  existente e parece pagar uma prevista ganha "Dar baixa nesta conta", que
+  cria o lançamento com o dinheiro do banco e o funde com a prevista. Uma
+  prevista por linha. Não entra no "Confirmar em lote".
+- RN006.3.5 Conector do Claude: ao lançar, baixa sozinho só a prevista
+  **única** reconhecida **pelo nome** (apelido ou mesma descrição); as outras
+  parecidas voltam como aviso para confirmar (`fundir_com_conta_prevista`).
 - RN006.5 Excluir o lançamento vinculado devolve a prevista para pendente
   (migration 065). A exceção é a compra que o app lançou de uma cobrança no
   cartão: apagá-la pula a cobrança (RN004.6).
