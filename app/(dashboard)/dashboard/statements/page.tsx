@@ -37,6 +37,7 @@ import { toast } from "sonner";
 import {
   AlertTriangle,
   ArrowRight,
+  CalendarCheck,
   Check,
   FileUp,
   Link2,
@@ -148,6 +149,15 @@ interface StatementEntry {
   // Pix de/para o proprio titular, ou dinheiro reservado no mesmo banco:
   // sugere lancar como transferencia entre contas.
   transfer_hint?: "titular" | "reserva" | null;
+  // A conta prevista que a linha parece pagar (090): "Pix Tiago..." e o
+  // Aluguel. `by_alias` quando foi reconhecida pelo nome guardado na conta fixa.
+  scheduled_match?: {
+    id: string;
+    description: string | null;
+    amount: number;
+    due_date: string;
+    by_alias: boolean;
+  } | null;
   // a mesma linha ja veio em OUTRO extrato desta conta
   duplicate_of?: {
     entry: { id: string; description: string; posted_at: string; status: string };
@@ -593,6 +603,7 @@ export default function StatementsPage() {
         (l) =>
           categoriaPorLinha[l.id] &&
           !l.suggestion?.transaction &&
+          !l.scheduled_match &&
           !l.transfer_hint &&
           !l.duplicate_of &&
           !l.suggested_action &&
@@ -1011,6 +1022,51 @@ export default function StatementsPage() {
                     </div>
                   )}
 
+                  {/* A conta prevista que a linha paga (090). O botao da
+                      baixa vem como principal: "Confirmar" criaria um
+                      lancamento solto e a conta continuaria em aberto, que e
+                      como a mesma despesa passou a contar duas vezes. */}
+                  {linha.scheduled_match && !linha.suggestion?.transaction && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2 rounded-md bg-muted/60 p-2 text-sm">
+                      <CalendarCheck className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <span className="text-muted-foreground">
+                        {linha.scheduled_match.by_alias ? "É a conta prevista" : "Parece a conta prevista"}
+                      </span>
+                      <strong>{linha.scheduled_match.description ?? "sem nome"}</strong>
+                      <span className="text-muted-foreground">
+                        vence {dataCurta(linha.scheduled_match.due_date)}, R${" "}
+                        {valorNaTela(linha.scheduled_match.amount)}
+                      </span>
+                      <Button
+                        size="sm"
+                        disabled={ocupado}
+                        onClick={() => {
+                          const ed = edicaoPorLinha[linha.id];
+                          const extra: Record<string, string> = {
+                            scheduled_id: linha.scheduled_match!.id,
+                          };
+                          if (ed) {
+                            const v = lerValor(ed.valor);
+                            if (v === null || v === 0) {
+                              toast.error("Valor inválido");
+                              return;
+                            }
+                            extra.amount = String(Math.abs(v));
+                            if (ed.data) extra.transaction_date = ed.data;
+                          }
+                          agir(linha, "import", extra);
+                        }}
+                      >
+                        {ocupado ? (
+                          <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                        ) : (
+                          <Check className="mr-1 h-3 w-3" />
+                        )}
+                        Dar baixa nesta conta
+                      </Button>
+                    </div>
+                  )}
+
                   {edicaoPorLinha[linha.id] && (
                     <div className="mt-3 grid gap-2 sm:grid-cols-[150px_120px_1fr]">
                       <div className="space-y-1">
@@ -1092,7 +1148,9 @@ export default function StatementsPage() {
 
                     <Button
                       size="sm"
-                      variant={linha.suggestion?.transaction ? "outline" : "default"}
+                      variant={
+                        linha.suggestion?.transaction || linha.scheduled_match ? "outline" : "default"
+                      }
                       disabled={ocupado || !categoriaPorLinha[linha.id]}
                       onClick={() => {
                         const ja = linha.suggestion?.transaction;

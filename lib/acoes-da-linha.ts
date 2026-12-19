@@ -292,6 +292,23 @@ export function rotuloDeMudarOsTotais(linha: LinhaAcionavel): string {
  * `null` e nao `""` quando a linha soma: quem desenha nao pode renderizar um
  * `<span>` vazio, que muda o `gap` da linha sem mostrar nada.
  */
+/**
+ * FUNDIR COM CONTA PREVISTA (090). O lancamento importado com o nome do banco
+ * ("Pix Tiago...") que na verdade paga uma conta prevista (o Aluguel): a
+ * pessoa escolhe a prevista e as duas viram uma so. So na linha REALIZADA de
+ * receita ou despesa comum que a pessoa pode mexer -- e a mesma peneira de
+ * `podeMudarOsTotais`, menos a transferencia (que nao quita prevista, ver
+ * `problemaDoVinculo`) e as linhas de fatura, fixa e MyBank, que ja nasceram
+ * de uma prevista.
+ */
+export const ROTULO_DE_FUNDIR = "Fundir com conta prevista";
+
+export function podeFundirComPrevista(linha: LinhaAcionavel): boolean {
+  if (!podeMudarOsTotais(linha)) return false;
+  if (linha.tipo === "transfer") return false;
+  return linha.natureza === "despesa";
+}
+
 export const SELO_FORA_DOS_TOTAIS = "fora dos totais";
 
 export function seloDaLinha(linha: LinhaAcionavel): string | null {

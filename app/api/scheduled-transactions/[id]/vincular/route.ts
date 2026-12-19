@@ -19,6 +19,12 @@
 // constraint -- o vinculo em si funciona sem ela.
 //
 // A regra de quem pode vincular com quem esta em lib/vinculo-da-prevista.ts.
+//
+// A FUSAO (090). Com `adotar_dados_da_prevista: true` o lancamento ganha a
+// descricao, a categoria e o grupo da prevista (o "Pix Tiago..." importado
+// vira o Aluguel do grupo Casa), e com `lembrar_apelido: true` a conta fixa
+// guarda o nome dele para a proxima importacao. A escrita mora em
+// lib/services/fusao-com-a-prevista.ts, a mesma do extrato e do conector.
 
 import { createClient } from "@/utils/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
@@ -26,18 +32,19 @@ import { addDays } from "@/lib/recurrence";
 import {
   JANELA_DO_VINCULO,
   lancamentosParaEscolher,
-  mensagemDoVinculo,
-  problemaDoVinculo,
   type LancamentoParaVinculo,
-  type PrevistaParaVinculo,
 } from "@/lib/vinculo-da-prevista";
+import {
+  COLUNAS_DA_PREVISTA,
+  comApelidos,
+  fraseDaFusao,
+  fundirComAPrevista,
+  type PrevistaComRegra,
+} from "@/lib/services/fusao-com-a-prevista";
 import {
   ehContaDoFechamento,
   MENSAGEM_DA_CONTA_DO_FECHAMENTO,
 } from "@/lib/conta-do-fechamento";
-
-const COLUNAS_DA_PREVISTA =
-  "id, user_id, status, amount, due_date, direction, category_id, description, notes";
 
 const COLUNAS_DO_LANCAMENTO =
   "id, user_id, amount, transaction_date, transaction_type, category_id, description";
@@ -58,14 +65,14 @@ export async function GET(
     }
 
     // Da VIEW e nao da tabela: `direction` e a precedencia da 027 ja resolvida.
-    const { data: prevista } = await supabase
+    const { data: lida } = await supabase
       .from("scheduled_transactions_effective")
       .select(COLUNAS_DA_PREVISTA)
       .eq("id", params.id)
       .eq("user_id", user.id)
-      .maybeSingle<PrevistaParaVinculo>();
+      .maybeSingle<PrevistaComRegra>();
 
-    if (!prevista) {
+    if (!lida) {
       return NextResponse.json(
         { error: "Conta prevista não encontrada" },
         { status: 404 }
@@ -86,6 +93,8 @@ export async function GET(
         { status: 409 }
       );
     }
+
+    const [prevista] = await comApelidos(supabase, [lida]);
 
     const { data: lancamentos, error } = await supabase
       .from("financial_transactions")
@@ -154,112 +163,26 @@ export async function POST(
       );
     }
 
-    const { data: prevista } = await supabase
-      .from("scheduled_transactions_effective")
-      .select(COLUNAS_DA_PREVISTA)
-      .eq("id", params.id)
-      .eq("user_id", user.id)
-      .maybeSingle<PrevistaParaVinculo>();
-
-    if (!prevista) {
-      return NextResponse.json(
-        { error: "Conta prevista não encontrada" },
-        { status: 404 }
-      );
-    }
-
-    // A view nao traz `group_closing_id`; a tabela traz. A conta do fechamento
-    // do grupo se quita pelo acerto, nao por vinculo (068, RN019).
-    const { data: origem } = await supabase
-      .from("scheduled_transactions")
-      .select("group_closing_id")
-      .eq("id", params.id)
-      .maybeSingle<{ group_closing_id: string | null }>();
-
-    if (ehContaDoFechamento(origem)) {
-      return NextResponse.json(
-        { error: MENSAGEM_DA_CONTA_DO_FECHAMENTO },
-        { status: 409 }
-      );
-    }
-
-    // `user_id = eu` no filtro E na regra. O filtro e o que a RLS ja faria para
-    // lancamento pessoal; a RLS de lancamento de GRUPO deixa o membro ler o do
-    // outro, e e a regra (`lancamento_de_outro`) que recusa esse.
-    const { data: lancamento } = await supabase
-      .from("financial_transactions")
-      .select(COLUNAS_DO_LANCAMENTO)
-      .eq("id", transactionId)
-      .maybeSingle<LancamentoParaVinculo>();
-
-    if (!lancamento) {
-      return NextResponse.json(
-        { error: "Lançamento não encontrado" },
-        { status: 404 }
-      );
-    }
-
-    const { data: outra } = await supabase
-      .from("scheduled_transactions")
-      .select("id")
-      .eq("transaction_id", lancamento.id)
-      .limit(1)
-      .maybeSingle<{ id: string }>();
-
-    const problema = problemaDoVinculo({
-      prevista,
-      lancamento,
-      vinculadoA: outra?.id ?? null,
+    // A FUSAO (090): as duas opcoes so valem quando a tela pede. Sem elas a
+    // rota faz o vinculo de sempre -- o lancamento fica como esta.
+    const r = await fundirComAPrevista(supabase, user.id, params.id, transactionId, {
+      adotarDadosDaPrevista: body.adotar_dados_da_prevista === true,
+      lembrarApelido: body.lembrar_apelido === true,
     });
 
-    if (problema) {
+    if (!r.ok) {
       return NextResponse.json(
-        { error: mensagemDoVinculo(problema), problema },
-        {
-          status:
-            problema === "prevista_nao_pendente" || problema === "ja_vinculado"
-              ? 409
-              : 400,
-        }
-      );
-    }
-
-    // `.eq("status", "pending")` no UPDATE: entre a leitura acima e esta escrita
-    // a pessoa pode ter dado baixa por outra aba. Sem o filtro, o vinculo
-    // trocaria o `transaction_id` de uma prevista ja paga pelo `/pay` e o
-    // lancamento que o `/pay` criou ficaria solto, fora do estorno.
-    const { data: vinculada, error: erroVinculo } = await supabase
-      .from("scheduled_transactions")
-      .update({
-        status: "paid",
-        paid_date: lancamento.transaction_date,
-        transaction_id: lancamento.id,
-      })
-      .eq("id", prevista.id)
-      .eq("user_id", user.id)
-      .eq("status", "pending")
-      .select()
-      .maybeSingle();
-
-    if (erroVinculo) {
-      console.error("Erro ao vincular a conta prevista:", erroVinculo);
-      return NextResponse.json(
-        { error: "Não foi possível vincular a conta prevista" },
-        { status: 500 }
-      );
-    }
-
-    if (!vinculada) {
-      return NextResponse.json(
-        { error: mensagemDoVinculo("prevista_nao_pendente") },
-        { status: 409 }
+        { error: r.erro, problema: r.problema },
+        { status: r.status }
       );
     }
 
     return NextResponse.json({
-      message: `${prevista.description ?? "Conta"} vinculada ao lançamento`,
-      scheduled: vinculada,
-      transaction_id: lancamento.id,
+      message: fraseDaFusao(r),
+      scheduled: r.prevista,
+      transaction: r.transacao,
+      transaction_id: transactionId,
+      alias_learned: r.apelidoAprendido,
     });
   } catch (error) {
     console.error("Erro ao vincular a conta prevista:", error);

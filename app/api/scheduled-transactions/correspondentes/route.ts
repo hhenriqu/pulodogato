@@ -14,13 +14,14 @@
 
 import { createClient } from "@/utils/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
-import { addDays } from "@/lib/recurrence";
 import {
   JANELA_DA_SUGESTAO,
+  JANELA_DO_VINCULO,
   previstasCorrespondentes,
+  previstasParaEscolher,
   type LancamentoParaVinculo,
-  type PrevistaParaVinculo,
 } from "@/lib/vinculo-da-prevista";
+import { previstasEmAbertoEmVoltaDe } from "@/lib/services/fusao-com-a-prevista";
 
 export async function GET(request: NextRequest) {
   try {
@@ -34,7 +35,12 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
     }
 
-    const transactionId = new URL(request.url).searchParams.get("transaction_id");
+    const parametros = new URL(request.url).searchParams;
+    const transactionId = parametros.get("transaction_id");
+    // `todas=1` (090): o seletor da linha do lancamento ("Fundir com conta
+    // prevista") quer TODAS as previstas que o vinculo aceita, ate um mes da
+    // data, com as reconhecidas marcadas -- nao so as que a sugestao acha.
+    const todas = parametros.get("todas") === "1";
     if (!transactionId) {
       return NextResponse.json(
         { error: "Informe o lançamento" },
@@ -67,26 +73,22 @@ export async function GET(request: NextRequest) {
       .maybeSingle();
 
     if (jaVinculada) {
-      return NextResponse.json({ scheduled: [] });
+      return NextResponse.json({ scheduled: [], already_linked: true });
     }
 
-    const { data: previstas, error } = await supabase
-      .from("scheduled_transactions_effective")
-      .select(
-        "id, user_id, status, amount, due_date, direction, category_id, description, notes"
-      )
-      .eq("user_id", user.id)
-      .eq("status", "pending")
-      .gte("due_date", addDays(lancamento.transaction_date, -JANELA_DA_SUGESTAO))
-      .lte("due_date", addDays(lancamento.transaction_date, JANELA_DA_SUGESTAO))
-      .returns<PrevistaParaVinculo[]>();
+    // Com os apelidos da conta fixa (090): o "Pix Tiago..." que ja foi fundido
+    // uma vez com o Aluguel e reconhecido pelo nome.
+    const previstas = await previstasEmAbertoEmVoltaDe(
+      supabase,
+      user.id,
+      lancamento.transaction_date,
+      todas ? JANELA_DO_VINCULO : JANELA_DA_SUGESTAO
+    );
 
-    if (error) {
-      console.error("Erro ao procurar a prevista correspondente:", error);
-      return NextResponse.json(
-        { error: "Não foi possível procurar a conta prevista" },
-        { status: 500 }
-      );
+    if (todas) {
+      return NextResponse.json({
+        scheduled: previstasParaEscolher(lancamento, previstas),
+      });
     }
 
     return NextResponse.json({

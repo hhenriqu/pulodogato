@@ -37,6 +37,19 @@ import {
 import { comporConsolidado, type RendaFixaDaRota } from "@/lib/carteira-na-tela";
 import { valorProjetadoPorAtivo } from "@/lib/renda-fixa";
 import type { SessaoDaPessoa } from "@/lib/services/mcp-sessao";
+import {
+  JANELA_DA_SUGESTAO,
+  JANELA_DO_VINCULO,
+  previstaParaBaixaAutomatica,
+  previstasCorrespondentes,
+  previstasParaEscolher,
+  type LancamentoParaVinculo,
+} from "@/lib/vinculo-da-prevista";
+import {
+  fraseDaFusao,
+  fundirComAPrevista,
+  previstasEmAbertoEmVoltaDe,
+} from "@/lib/services/fusao-com-a-prevista";
 
 export interface ContextoDaFerramenta {
   sessao: SessaoDaPessoa;
@@ -326,6 +339,18 @@ async function lancar(
     return erro(`Não consegui gravar o lançamento${error?.message ? `: ${error.message}` : "."}`);
   }
 
+  // A CONTA PREVISTA (090): o lancamento pode ser o pagamento de uma conta
+  // que ja estava na agenda. Ver `baixaNaContaPrevista`.
+  const daPrevista = await baixaNaContaPrevista(ctx, args, {
+    id: criada.id,
+    user_id: userId,
+    amount: valorGravado(tipo, valor),
+    transaction_date: data,
+    transaction_type: tipo,
+    category_id: categoria.id,
+    description: descricao,
+  });
+
   let ondeCaiu = conta.nome;
   if (conta.cartao) {
     const mes = fatura.mes ?? (await faturaAberta(supabase, conta, data));
@@ -336,8 +361,134 @@ async function lancar(
   return {
     texto:
       `${rotulo} lançada: ${descricao}, ${reais(valor)} em ${data} (${ondeCaiu}), ` +
-      `categoria ${categoria.nome}${grupo ? `, no grupo ${grupo.nome}` : ""}. id=${criada.id}`,
+      `categoria ${categoria.nome}${grupo ? `, no grupo ${grupo.nome}` : ""}. id=${criada.id}` +
+      daPrevista,
   };
+}
+
+// ---------------------------------------------------------------------------
+// A conta prevista que o lancamento paga (090)
+// ---------------------------------------------------------------------------
+// O conector so criava, e foi assim que o condominio, o IPTU e o aluguel de
+// 10/12 viraram lancamentos novos com as contas previstas ainda em aberto.
+// Agora, depois de gravar:
+//
+//   - `conta_prevista` com nome ou id: funde com ela (ou diz por que nao);
+//   - `conta_prevista: "nenhuma"`: nao procura;
+//   - sem o campo: baixa sozinha so a prevista reconhecida sem duvida
+//     (`previstaParaBaixaAutomatica`); as outras parecidas voltam em texto,
+//     para o Claude perguntar e chamar `fundir_com_conta_prevista`.
+//
+// A fusao e a mesma da tela: o lancamento fica com o nome, a categoria e o
+// grupo da prevista, e a conta fixa guarda o nome usado como apelido.
+
+interface PrevistaNomeada {
+  id: string;
+  nome: string;
+  due_date: string;
+  amount: number | string;
+}
+
+const nomeDaPrevista = <P extends { id: string; description?: string | null; due_date: string; amount: number | string }>(
+  p: P
+): PrevistaNomeada => ({ id: p.id, nome: p.description ?? "Sem nome", due_date: p.due_date, amount: p.amount });
+
+const frasePrevista = (p: PrevistaNomeada) =>
+  `"${p.nome}" (vence ${p.due_date}, ${reais(Math.abs(Number(p.amount)))}) id=${p.id}`;
+
+async function baixaNaContaPrevista(
+  ctx: ContextoDaFerramenta,
+  args: Args,
+  lancamento: LancamentoParaVinculo
+): Promise<string> {
+  const { supabase, userId } = ctx.sessao;
+  const pedido = texto(args.conta_prevista);
+  if (pedido && normalizarNome(pedido) === "nenhuma") return "";
+
+  try {
+    const previstas = await previstasEmAbertoEmVoltaDe(
+      supabase,
+      userId,
+      lancamento.transaction_date,
+      pedido ? JANELA_DO_VINCULO : JANELA_DA_SUGESTAO
+    );
+
+    let alvoId: string | null = null;
+    if (pedido) {
+      const aceitas = previstasParaEscolher(lancamento, previstas).map(nomeDaPrevista);
+      const achado = acharPorNome(aceitas, pedido);
+      if (!achado.ok) {
+        return ` A conta prevista NÃO foi baixada: ${fraseDoNaoAchado("conta prevista em aberto", pedido, achado)}`;
+      }
+      alvoId = achado.item.id;
+    } else {
+      const automatica = previstaParaBaixaAutomatica(previstas, lancamento);
+      if (automatica) {
+        alvoId = automatica.id;
+      } else {
+        const parecidas = previstasCorrespondentes(previstas, lancamento).map(nomeDaPrevista);
+        if (parecidas.length === 0) return "";
+        return (
+          ` Atenção: parece o pagamento de conta prevista em aberto: ${parecidas.map(frasePrevista).join("; ")}.` +
+          ` Pergunte à pessoa; se for, chame fundir_com_conta_prevista com lancamento_id=${lancamento.id}` +
+          " para não contar a despesa duas vezes."
+        );
+      }
+    }
+
+    const r = await fundirComAPrevista(supabase, userId, alvoId, lancamento.id, {
+      adotarDadosDaPrevista: true,
+      lembrarApelido: true,
+    });
+    return r.ok
+      ? ` ${fraseDaFusao(r)} (Nome, categoria e grupo vieram da conta prevista.)`
+      : ` A conta prevista NÃO foi baixada: ${r.erro}.`;
+  } catch (e) {
+    console.error("[mcp] erro ao procurar a conta prevista", e);
+    return "";
+  }
+}
+
+async function listarContasPrevistas(ctx: ContextoDaFerramenta, args: Args): Promise<ResultadoDaFerramenta> {
+  const data = texto(args.data) || hojeEmSaoPaulo();
+  if (!dataValida(data)) return erro(`A data deve ser 'AAAA-MM-DD' (veio "${data}").`);
+  const previstas = await previstasEmAbertoEmVoltaDe(ctx.sessao.supabase, ctx.sessao.userId, data, JANELA_DO_VINCULO);
+  if (previstas.length === 0) return { texto: `Nenhuma conta prevista em aberto entre um mês antes e depois de ${data}.` };
+  const linhas = previstas
+    .sort((a, b) => a.due_date.localeCompare(b.due_date))
+    .map((p) => {
+      const apelidos = (p.apelidos ?? []).length ? `; reconhecida por: ${(p.apelidos ?? []).join(", ")}` : "";
+      return `- [${p.direction === "income" ? "a receber" : p.direction === "transfer" ? "transferência" : "a pagar"}] ${frasePrevista(nomeDaPrevista(p))}${apelidos}`;
+    });
+  return { texto: linhas.join("\n") };
+}
+
+async function fundirComContaPrevista(ctx: ContextoDaFerramenta, args: Args): Promise<ResultadoDaFerramenta> {
+  const lancamentoId = texto(args.lancamento_id);
+  const pedido = texto(args.conta_prevista);
+  if (!lancamentoId) return erro("Informe lancamento_id (o id devolvido ao lançar, ou de listar_lancamentos).");
+  if (!pedido) return erro("Informe a conta prevista (nome ou id, como em listar_contas_previstas).");
+  const { supabase, userId } = ctx.sessao;
+
+  const { data: lancamento } = await supabase
+    .from("financial_transactions")
+    .select("id, user_id, amount, transaction_date, transaction_type, category_id, description")
+    .eq("id", lancamentoId)
+    .eq("user_id", userId)
+    .maybeSingle<LancamentoParaVinculo>();
+  if (!lancamento) return erro("Lançamento não encontrado.");
+
+  const previstas = await previstasEmAbertoEmVoltaDe(supabase, userId, lancamento.transaction_date, JANELA_DO_VINCULO);
+  const aceitas = previstasParaEscolher(lancamento, previstas).map(nomeDaPrevista);
+  const achado = acharPorNome(aceitas, pedido);
+  if (!achado.ok) return erro(fraseDoNaoAchado("conta prevista em aberto que este lançamento possa pagar", pedido, achado));
+
+  const r = await fundirComAPrevista(supabase, userId, achado.item.id, lancamento.id, {
+    adotarDadosDaPrevista: args.manter_dados_do_lancamento !== true,
+    lembrarApelido: args.lembrar_nome !== false,
+  });
+  if (!r.ok) return erro(r.erro);
+  return { texto: fraseDaFusao(r) };
 }
 
 // ---------------------------------------------------------------------------
@@ -698,6 +849,12 @@ const camposComuns = {
   observacao: { type: "string", description: "Opcional. Observação livre." },
 };
 
+const campoContaPrevista = {
+  type: "string",
+  description:
+    "Opcional. Nome ou id da conta prevista que este lançamento paga (ver listar_contas_previstas): ela fica paga em vez de a despesa contar duas vezes. 'nenhuma' para não procurar. Sem o campo, a conta prevista reconhecida pelo nome é baixada sozinha e as parecidas são avisadas.",
+};
+
 export const FERRAMENTAS: Ferramenta[] = [
   {
     name: "listar_contas",
@@ -835,7 +992,7 @@ export const FERRAMENTAS: Ferramenta[] = [
     name: "lancar_despesa",
     title: "Lançar despesa",
     description:
-      "Lança uma despesa à vista (débito, Pix, dinheiro, ou uma compra de 1x no cartão de crédito). Para compra parcelada use lancar_compra_parcelada. Confirme com a pessoa conta e categoria quando não estiverem claras.",
+      "Lança uma despesa à vista (débito, Pix, dinheiro, ou uma compra de 1x no cartão de crédito). Para compra parcelada use lancar_compra_parcelada. Confirme com a pessoa conta e categoria quando não estiverem claras. Se o pagamento for de uma conta prevista (aluguel, condomínio, IPTU...), informe conta_prevista para dar baixa nela em vez de duplicar.",
     inputSchema: {
       type: "object",
       properties: {
@@ -849,12 +1006,53 @@ export const FERRAMENTAS: Ferramenta[] = [
           type: "string",
           description: "Opcional, só para cartão. 'AAAA-MM' da fatura em que a compra cai. Padrão: pela data da compra.",
         },
+        conta_prevista: campoContaPrevista,
       },
       required: ["descricao", "valor", "conta", "categoria"],
       additionalProperties: false,
     },
     annotations: { destructiveHint: false, idempotentHint: false },
     executar: (ctx, args) => lancar(ctx, args, "expense"),
+  },
+  {
+    name: "listar_contas_previstas",
+    title: "Listar contas previstas em aberto",
+    description:
+      "Lista as contas previstas em aberto (aluguel, condomínio, IPTU, salário...) até um mês antes e depois de uma data, com os nomes pelos quais cada conta fixa é reconhecida no extrato. Use antes de lançar um pagamento que pode ser uma conta prevista, para não lançar em dobro.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        data: { type: "string", description: "Opcional. 'AAAA-MM-DD'. Padrão: hoje." },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+    executar: (ctx, args) => listarContasPrevistas(ctx, args),
+  },
+  {
+    name: "fundir_com_conta_prevista",
+    title: "Fundir lançamento com conta prevista",
+    description:
+      "Quando um lançamento já gravado é o pagamento de uma conta prevista (ex.: 'Pix Tiago...' é o Aluguel): a conta prevista fica paga por ele, o lançamento passa a ter nome, categoria e grupo da conta prevista (mantendo valor, data e conta), e a conta fixa guarda o nome do lançamento para reconhecer da próxima vez. Confirme com a pessoa antes.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        lancamento_id: { type: "string", description: "id do lançamento (devolvido ao lançar ou por listar_lancamentos)." },
+        conta_prevista: { type: "string", description: "Nome ou id da conta prevista em aberto, como em listar_contas_previstas." },
+        manter_dados_do_lancamento: {
+          type: "boolean",
+          description: "Opcional. true mantém nome, categoria e grupo do lançamento (só dá baixa). Padrão: false.",
+        },
+        lembrar_nome: {
+          type: "boolean",
+          description: "Opcional. false não guarda o nome do lançamento como apelido da conta fixa. Padrão: true.",
+        },
+      },
+      required: ["lancamento_id", "conta_prevista"],
+      additionalProperties: false,
+    },
+    annotations: { destructiveHint: false, idempotentHint: true },
+    executar: (ctx, args) => fundirComContaPrevista(ctx, args),
   },
   {
     name: "lancar_receita",
@@ -865,6 +1063,7 @@ export const FERRAMENTAS: Ferramenta[] = [
       properties: {
         ...camposComuns,
         conta: { type: "string", description: "Nome (ou id) da conta onde o dinheiro entrou." },
+        conta_prevista: campoContaPrevista,
       },
       required: ["descricao", "valor", "conta", "categoria"],
       additionalProperties: false,

@@ -60,6 +60,7 @@ const {
   podeEditar,
   podeExcluir,
   podeMudarOsTotais,
+  podeFundirComPrevista,
   podePagarAFatura,
   rotuloDeConfirmar,
   rotuloDeMudarOsTotais,
@@ -1442,4 +1443,30 @@ test("o alcance escolhido vai no CORPO -- da agenda na prevista, da rota de lanc
     metodo: "DELETE",
     url: "/api/personal-finance/transactions/t1",
   });
+});
+
+// ---------------------------------------------------------------------------
+// FUNDIR COM CONTA PREVISTA (090)
+// ---------------------------------------------------------------------------
+// So na linha REALIZADA, minha, de receita ou despesa comum. Cada recusa abaixo
+// derruba um criterio diferente.
+
+test("fundir: a despesa e a receita realizadas comuns e minhas ganham o botao", () => {
+  assert.equal(podeFundirComPrevista(realizada()), true);
+  assert.equal(podeFundirComPrevista(realizada({ tipo: "income" })), true);
+});
+
+test("fundir: a prevista nao ganha (ela e o outro lado da fusao)", () => {
+  assert.equal(podeFundirComPrevista(prevista()), false);
+});
+
+test("fundir: a linha de outro membro do grupo nao ganha", () => {
+  assert.equal(podeFundirComPrevista(realizada({ posso_editar: false })), false);
+});
+
+test("fundir: transferencia, fatura, fixa e MyBank nao ganham", () => {
+  assert.equal(podeFundirComPrevista(realizada({ tipo: "transfer" })), false);
+  assert.equal(podeFundirComPrevista(realizada({ natureza: "fatura" })), false);
+  assert.equal(podeFundirComPrevista(realizada({ natureza: "fixa" })), false);
+  assert.equal(podeFundirComPrevista(realizada({ natureza: "mybank" })), false);
 });

@@ -783,6 +783,7 @@
   ],
   "recurring_rules": [
     "account_id",
+    "aliases",
     "amount",
     "auto_post",
     "category_id",

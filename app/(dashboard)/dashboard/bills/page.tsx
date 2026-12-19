@@ -84,6 +84,7 @@ import {
 import { DialogoDeAlcance } from "@/components/series/DialogoDeAlcance";
 import { DialogoDePagamentoDaFatura } from "@/components/fatura/DialogoDePagamentoDaFatura";
 import { DialogoDeVincularLancamento } from "@/components/vinculo/DialogoDeVincularLancamento";
+import { ApelidosDaContaFixa } from "@/components/vinculo/ApelidosDaContaFixa";
 import { Receipts } from "@/components/Receipts";
 import { LinhaDaParcelaDoMyBank } from "@/components/mybank/LinhaDaParcelaDoMyBank";
 import {
@@ -948,7 +949,7 @@ export default function BillsPage() {
                       })
                     }
                     disabled={agindo === chave || !online}
-                    title="Já lancei: vincular a um lançamento"
+                    title="Já lancei: fundir com um lançamento"
                   >
                     <Link2 className="h-4 w-4" />
                   </Button>
@@ -1740,6 +1741,11 @@ export default function BillsPage() {
                 )}
                 Salvar alteração
               </Button>
+
+              {/* Os nomes com que a conta fixa chega do banco (090). */}
+              {contaParaEditar.recurring_rule_id && (
+                <ApelidosDaContaFixa regraId={contaParaEditar.recurring_rule_id} />
+              )}
             </div>
           )}
         </DialogContent>

@@ -6409,6 +6409,21 @@ jobs:
       - name: Parcelas que faltam nas compras importadas
         run: $PSQL -f database/tests/089_parcelas_da_fatura_importada_test.sql
 
+      # =====================================================================
+      # 090 -- os apelidos da conta fixa
+      # =====================================================================
+      # O nome com que a conta fixa chega do banco ("Pix Tiago..." e o
+      # Aluguel). A importacao e o lancamento reconhecem a conta prevista por
+      # ele.
+      - name: 090_apelidos_da_conta_fixa
+        run: $PSQL -f database/migrations/090_apelidos_da_conta_fixa.sql
+
+      - name: 090 e idempotente
+        run: $PSQL -f database/migrations/090_apelidos_da_conta_fixa.sql
+
+      - name: Apelidos da conta fixa
+        run: $PSQL -f database/tests/090_apelidos_da_conta_fixa_test.sql
+
       # A metade TypeScript: a leitura dos dois CSVs do C6 (sinal da fatura,
       # parcela no mes da fatura, fingerprint com a parcela), a do CSV do
       # Mercado Pago (REFERENCE_ID, conferencia com o resumo) e a sugestao de
