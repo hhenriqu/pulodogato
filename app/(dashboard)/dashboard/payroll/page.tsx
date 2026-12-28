@@ -11,6 +11,7 @@
 // 012 para por que o bruto como receita e cada desconto como despesa seria
 // errado de um jeito que nao falha em lugar nenhum.
 
+import { primeiraMaiuscula } from "@/lib/utils";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -385,8 +386,8 @@ export default function PayrollPage() {
               <CardHeader className="pb-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <CardTitle className="text-base capitalize">
-                      {mesPorExtenso(c.reference_month)}
+                    <CardTitle className="text-base">
+                      {primeiraMaiuscula(mesPorExtenso(c.reference_month))}
                     </CardTitle>
                     <CardDescription>{c.employer}</CardDescription>
                   </div>

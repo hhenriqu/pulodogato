@@ -14,6 +14,7 @@
 // em lib/resultado-da-casa.ts.
 // =============================================================================
 
+import { primeiraMaiuscula } from "@/lib/utils";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -184,7 +185,7 @@ function TelaDaCasa() {
           <Button variant="ghost" size="icon" aria-label="Mês anterior" onClick={() => irPara({ mes: mesVizinho(mes, -1) })}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <span className="min-w-[10rem] text-center font-medium capitalize">{nomeDoMes(mes)}</span>
+          <span className="min-w-[10rem] text-center font-medium">{primeiraMaiuscula(nomeDoMes(mes))}</span>
           <Button variant="ghost" size="icon" aria-label="Próximo mês" onClick={() => irPara({ mes: mesVizinho(mes, 1) })}>
             <ChevronRight className="h-4 w-4" />
           </Button>

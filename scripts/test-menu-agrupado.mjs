@@ -66,34 +66,36 @@ const TODOS_OS_HREFS = navigation.map((item) => item.href);
 // O primeiro nivel
 // ---------------------------------------------------------------------------
 
-test("o primeiro nivel tem EXATAMENTE 9 entradas, nesta ordem", () => {
+test("o primeiro nivel tem EXATAMENTE 8 entradas, nesta ordem", () => {
   // O "exatamente" (e nao "no maximo") e o ponto desta issue inteira: o menu
   // tinha 28 itens porque nada cobrava o tamanho dele. Uma entrada nova REPROVA
   // aqui, e quem a acrescentar tem de decidir de proposito se ela merece
   // primeiro nivel ou se mora dentro de um grupo que ja existe.
   assert.deepEqual(menuAgrupado.map(rotulo), [
-    "Dashboard",
+    // "Dashboard" virou "Início" no redesenho de 12/2026.
+    "Início",
     "Movimentações",
-    "Contas e Cartões",
+    "Contas & Cartões",
     "Planejamento",
     "Investimentos",
-    // 8 -> 9 na 078: "Casa", a visao da familia, solta e logo antes de Grupos.
-    "Casa",
-    "Grupos",
+    // 8 -> 9 na 078 ("Casa", solta), e 9 -> 8 no redesenho de 12/2026: Casa e
+    // Grupos passaram a morar num submenu so, "Casa & Grupos".
+    "Casa & Grupos",
     "Ferramentas",
-    "Conta e Ajustes",
+    // Era "Conta e Ajustes".
+    "Configurações",
   ]);
 });
 
-test("Dashboard, Casa e Grupos sao telas SOLTAS; as outras seis sao grupos", () => {
+test("Início e a unica tela SOLTA; as outras sete sao grupos", () => {
   // A forma de cada entrada, item por item. Sem este caso, transformar
   // "Dashboard" num grupo de um item so (ou dissolver "Planejamento" em seis
   // entradas de primeiro nivel, que e desfazer a issue) passaria pela contagem
   // acima desde que o numero fechasse.
   const soltas = menuAgrupado.filter((e) => !ehGrupo(e)).map(rotulo);
-  assert.deepEqual(soltas, ["Dashboard", "Casa", "Grupos"]);
+  assert.deepEqual(soltas, ["Início"]);
 
-  assert.equal(menuAgrupado.filter(ehGrupo).length, 6);
+  assert.equal(menuAgrupado.filter(ehGrupo).length, 7);
 });
 
 test("nenhum grupo tem menos de DOIS itens", () => {
@@ -236,8 +238,8 @@ test("MyBank e a conta de investimento moram DENTRO de Investimentos", () => {
   // dizendo que sao a mesma coisa.
   const contasECartoes = menuAgrupado
     .filter(ehGrupo)
-    .find((g) => g.nome === "Contas e Cartões");
-  assert.ok(contasECartoes, "o grupo Contas e Cartões deveria existir");
+    .find((g) => g.nome === "Contas & Cartões");
+  assert.ok(contasECartoes, "o grupo Contas & Cartões deveria existir");
   assert.deepEqual(
     contasECartoes.itens.map((item) => item.href),
     ["/dashboard/contas", "/dashboard/cartoes"]

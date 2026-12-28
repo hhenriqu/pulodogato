@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useSubscription } from "@/lib/hooks/useSubscription";
-import { PlanBadge } from "@/components/subscription/PlanGuards";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -118,6 +117,7 @@ import {
   ArrowRightLeft,
   Users,
   Download,
+  Upload,
   CalendarRange,
   HandCoins,
 } from "lucide-react";
@@ -418,7 +418,7 @@ function Lancamentos() {
     useState<FinancialTransaction | null>(null);
   const [apagandoParcela, setApagandoParcela] = useState(false);
 
-  const { canCreateMore, planConfig } = useSubscription(user);
+  const { canCreateMore } = useSubscription(user);
 
   // Função para deletar transação
   //
@@ -1497,38 +1497,40 @@ function Lancamentos() {
           de transacoes, nao de receitas. Um botao habilitado que leva a uma
           tela onde o Salvar vai ser recusado e pior que um botao apagado.
         */}
+        {/*
+          UM "+ NOVO LANÇAMENTO" SO (redesenho de 12/2026). As tres portas
+          (Nova Receita, Nova Despesa, Transferência) viraram o botao do
+          cabecalho do app (components/NovoLancamento.tsx), que abre o seletor
+          das tres e leva aos MESMOS formularios. Aqui ficam as acoes
+          secundarias, discretas: importar e exportar.
+
+          O selo do plano saiu daqui: ele mora so no cartao de perfil do menu
+          lateral. E o limite do plano continua visivel -- quando ele bate, o
+          aviso aparece nesta linha, porque o botao do cabecalho nao sabe dele.
+        */}
         <div className="flex flex-wrap items-center gap-2">
-          {planConfig && <PlanBadge plan={planConfig.id} size="sm" />}
-          {canCreateMore("maxTransactions") ? (
-            <>
-              <Button variant="outline" asChild className="gap-2">
-                <Link href={comOrigem("/dashboard/movimentacoes/receita", origem)}>
-                  <TrendingUp className="h-4 w-4 text-success" />
-                  Nova Receita
-                </Link>
-              </Button>
-              <Button asChild className="gap-2">
-                <Link href={comOrigem("/dashboard/movimentacoes/despesa", origem)}>
-                  <TrendingDown className="h-4 w-4" />
-                  Nova Despesa
-                </Link>
-              </Button>
-              {/* A terceira porta (HMO-164). Ate aqui transferencia era uma
-                  opcao DENTRO do formulario de lancamento, e por isso gravava
-                  uma linha so, com categoria de despesa. */}
-              <Button variant="outline" asChild className="gap-2">
-                <Link href={comOrigem(ROTA_DA_TRANSFERENCIA, origem)}>
-                  <ArrowRightLeft className="h-4 w-4 text-info" />
-                  Transferência
-                </Link>
-              </Button>
-            </>
-          ) : (
-            <Button disabled className="gap-2">
+          {!canCreateMore("maxTransactions") && (
+            <Button disabled variant="outline" size="sm" className="gap-2">
               <Plus className="h-4 w-4" />
               Limite de lançamentos atingido
             </Button>
           )}
+          <Button variant="ghost" size="sm" asChild className="gap-2 text-muted-foreground">
+            <Link href="/dashboard/statements">
+              <Upload className="h-4 w-4" />
+              Importar extrato
+            </Link>
+          </Button>
+          <Button variant="ghost" size="sm" asChild className="gap-2 text-muted-foreground">
+            <a
+              href={`/api/personal-finance/transactions/export?${periodoParaQuery(
+                periodo
+              )}`}
+            >
+              <Download className="h-4 w-4" />
+              Exportar CSV
+            </a>
+          </Button>
         </div>
       </div>
 
@@ -1554,16 +1556,8 @@ function Lancamentos() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SeletorDePeriodo periodo={periodo} hoje={hoje} aoMudar={irPara} />
 
-        <Button variant="outline" asChild className="gap-2">
-          <a
-            href={`/api/personal-finance/transactions/export?${periodoParaQuery(
-              periodo
-            )}`}
-          >
-            <Download className="h-4 w-4" />
-            Exportar CSV
-          </a>
-        </Button>
+{/* O "Exportar CSV" subiu para a linha de acoes do cabecalho, ao lado
+            de "Importar extrato" (redesenho de 12/2026). */}
       </div>
 
       {/* Summary Cards */}
@@ -1899,45 +1893,48 @@ function Lancamentos() {
         falha (`resumoDeGrupos` fica `null`). Ver a nota do estado.
       */}
       {resumoDeGrupos && resumoDeGrupos.grupos.length > 0 && (
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <div className="space-y-1">
-              <CardTitle className="text-sm font-medium">
-                {rotuloDoResumo(resumoDeGrupos).titulo}
-              </CardTitle>
-              <CardDescription>
-                O que cabe a você nas despesas dos grupos, menos o que você já
-                pagou por eles
-              </CardDescription>
-            </div>
-            <Users className="h-4 w-4 shrink-0" />
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <div
-                className={`text-2xl font-bold ${
-                  rotuloDoResumo(resumoDeGrupos).estado === "devo"
-                    ? "text-destructive"
-                    : "text-success"
-                }`}
-              >
-                {formatCurrency(rotuloDoResumo(resumoDeGrupos).valor)}
-              </div>
-              {/*
-                O líquido sozinho mente quando há grupos nos dois sentidos:
-                dever R$ 500 na viagem e ter R$ 500 a receber em casa dá zero,
-                e ninguém paga a viagem com um crédito que está com outras
-                pessoas. Nesse caso as duas pontas aparecem escritas.
-              */}
-              {precisaDetalhar(resumoDeGrupos) && (
-                <p className="text-xs text-muted-foreground">
-                  {formatCurrency(resumoDeGrupos.aPagar)} a pagar e{" "}
-                  {formatCurrency(resumoDeGrupos.aReceber)} a receber, em grupos
-                  diferentes
-                </p>
-              )}
-            </div>
-
+        /* FAIXA COMPACTA (redesenho de 12/2026): era um cartao alto com a
+           lista de grupos sempre aberta. Agora e uma linha so -- o titulo e o
+           liquido --, e a lista abre no clique. `<details>` e nao estado:
+           fechado ele nao tira nada do DOM nem da leitura de tela. */
+        <details className="group rounded-xl border bg-card shadow-cartao">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 [&::-webkit-details-marker]:hidden">
+            <Users className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <span className="text-sm font-medium">
+              {rotuloDoResumo(resumoDeGrupos).titulo}
+            </span>
+            <span
+              className={`text-sm font-bold ${
+                rotuloDoResumo(resumoDeGrupos).estado === "devo"
+                  ? "text-destructive"
+                  : "text-success"
+              }`}
+            >
+              {formatCurrency(rotuloDoResumo(resumoDeGrupos).valor)}
+            </span>
+            {/*
+              O líquido sozinho mente quando há grupos nos dois sentidos:
+              dever R$ 500 na viagem e ter R$ 500 a receber em casa dá zero,
+              e ninguém paga a viagem com um crédito que está com outras
+              pessoas. Nesse caso as duas pontas aparecem escritas.
+            */}
+            {precisaDetalhar(resumoDeGrupos) && (
+              <span className="text-xs text-muted-foreground">
+                {formatCurrency(resumoDeGrupos.aPagar)} a pagar e{" "}
+                {formatCurrency(resumoDeGrupos.aReceber)} a receber, em grupos
+                diferentes
+              </span>
+            )}
+            <span className="ml-auto text-xs font-medium text-primary">
+              <span className="group-open:hidden">Ver grupos</span>
+              <span className="hidden group-open:inline">Fechar</span>
+            </span>
+          </summary>
+          <div className="space-y-3 border-t px-4 py-3">
+            <p className="text-xs text-muted-foreground">
+              O que cabe a você nas despesas dos grupos, menos o que você já
+              pagou por eles. Quem paga quem está na tela de cada grupo.
+            </p>
             {/* `grid-cols-1` explícito: sem ele o trilho automático usa o
                 conteúdo mínimo como piso e a linha estoura a largura do
                 celular (HMO-168). */}
@@ -1970,12 +1967,8 @@ function Lancamentos() {
                 </Link>
               ))}
             </div>
-
-            <p className="text-xs text-muted-foreground">
-              Quem paga quem está na tela de cada grupo.
-            </p>
-          </CardContent>
-        </Card>
+          </div>
+        </details>
       )}
 
       {/*
@@ -2120,7 +2113,7 @@ function Lancamentos() {
                     */
                     <div
                       key={transaction.id}
-                      className="flex items-center justify-between gap-3 p-3 border rounded-lg transition-colors hover:bg-muted/50"
+                      className="group flex items-center justify-between gap-3 p-3 border rounded-xl transition-colors hover:bg-muted/50"
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         <div
@@ -2283,7 +2276,12 @@ function Lancamentos() {
                               </p>
                             )}
                         </div>
-                        <div className="flex items-center gap-1">
+                        {/* Editar e excluir so aparecem no HOVER em quem tem mouse
+                            (redesenho de 12/2026) -- a lista fica limpa. Em tela
+                            de toque (`hover: none`) eles ficam sempre visiveis,
+                            e o `focus-within` os mostra para quem navega por
+                            teclado. */}
+                        <div className="flex items-center gap-1 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-within:opacity-100">
                           {/*
                             Editar leva para a tela do TIPO do lançamento, com
                             o id na URL. `tipoDoLancamento` devolve `null` para

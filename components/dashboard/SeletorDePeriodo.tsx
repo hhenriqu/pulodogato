@@ -39,6 +39,7 @@
 // ESCREVER, e esse cuidado esta na rota, nao na seta.
 // -----------------------------------------------------------------------------
 
+import { primeiraMaiuscula } from "@/lib/utils";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, CalendarRange } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -113,10 +114,13 @@ export function SeletorDePeriodo({ periodo, hoje, aoMudar }: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="flex items-center gap-1">
+      {/* Setas e rotulo numa pastilha so, como no cabecalho do redesenho de
+          12/2026: "‹ Dezembro de 2026 ›". */}
+      <div className="flex h-9 items-center rounded-[10px] border bg-card">
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon"
+          className="h-9 w-9 rounded-[10px]"
           aria-label="Mês anterior"
           onClick={() => aplicar({ tipo: "passo", meses: -1 })}
         >
@@ -128,14 +132,15 @@ export function SeletorDePeriodo({ periodo, hoje, aoMudar }: Props) {
             tela clica na seta e, sem isto, nao ouve nada mudar. */}
         <span
           aria-live="polite"
-          className="min-w-[11rem] text-center text-sm font-medium capitalize"
+          className="min-w-[9.5rem] px-1 text-center text-sm font-semibold"
         >
-          {rotuloDoPeriodo(periodo)}
+          {primeiraMaiuscula(rotuloDoPeriodo(periodo))}
         </span>
 
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon"
+          className="h-9 w-9 rounded-[10px]"
           aria-label="Próximo mês"
           onClick={() => aplicar({ tipo: "passo", meses: 1 })}
         >
@@ -160,7 +165,7 @@ export function SeletorDePeriodo({ periodo, hoje, aoMudar }: Props) {
         value={valorDoSeletor(preset, personalizado)}
         onValueChange={(valor) => aplicar({ tipo: "item", valor })}
       >
-        <SelectTrigger className="w-[11rem]" aria-label="Período">
+        <SelectTrigger className="h-9 w-[10.5rem] rounded-[10px] bg-card font-medium" aria-label="Período">
           <CalendarRange className="h-4 w-4 mr-2 shrink-0" />
           <SelectValue />
         </SelectTrigger>

@@ -61,27 +61,17 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import {
   Wallet,
-  TrendingUp,
   CalendarClock,
-  AlertTriangle,
-  Target,
+  ChevronDown,
   Plus,
   FileUp,
-  Users,
-  ArrowRight,
-  Coins,
   Settings,
-  Scale,
 } from "lucide-react";
 import {
-  agruparEmLinhas,
   layoutPadrao,
   normalizarLayout,
   secoesVisiveis,
@@ -102,6 +92,20 @@ import {
   type SaldoEmConta,
 } from "@/lib/saldo-em-conta";
 import { SeletorDePeriodo } from "@/components/dashboard/SeletorDePeriodo";
+import {
+  AcoesDoCabecalho,
+  useTituloDaTela,
+} from "@/components/CabecalhoDaTela";
+import {
+  BarraFina,
+  CartaoDoPainel,
+  Chip,
+  LinkDoRodape,
+} from "@/components/dashboard/CartaoDoPainel";
+import { FaixaDeVencidas } from "@/components/dashboard/FaixaDeVencidas";
+import { ContasEFaturas } from "@/components/dashboard/ContasEFaturas";
+import { SerieDoResultado } from "@/components/dashboard/SerieDoResultado";
+import { diasInclusivos, rotuloDosDias } from "@/lib/dias-restantes";
 import { NumeroIndisponivel } from "@/components/SemRede";
 import { PrevistoXRealizado } from "@/components/dashboard/PrevistoXRealizado";
 import { MapaDeCalor } from "@/components/dashboard/MapaDeCalor";
@@ -282,6 +286,17 @@ function PainelCompleto() {
     searchParams.get("de"),
     searchParams.get("ate"),
     hoje
+  );
+
+  // O titulo grande do cabecalho do layout (components/CabecalhoDaTela.tsx).
+  // Chamado antes de qualquer `return` antecipado, como todo hook. A frase
+  // muda com o periodo: "onde o seu dinheiro esta HOJE" e falso num mes que ja
+  // acabou.
+  useTituloDaTela(
+    "Visão Geral",
+    contemHoje(periodo, hoje)
+      ? "Onde seu dinheiro está hoje e o que vence nos próximos dias"
+      : "O que entrou, saiu e venceu no período escolhido"
   );
 
   const irPara = useCallback(
@@ -614,131 +629,445 @@ function PainelCompleto() {
   );
 
   // ------------------------------------------------------------------------
+  // O RITMO DO "QUANTO POSSO GASTAR" (redesenho de 12/2026)
+  // ------------------------------------------------------------------------
+  // A barra do cartao e o quanto das Despesas ja REALIZADAS come do que havia
+  // para gastar no mes (Receitas menos a reserva das metas); a marca vertical e
+  // quanto do periodo ja passou. Barra antes da marca = gastando mais devagar
+  // que o calendario = "No ritmo". Nada aqui e numero novo: sao os mesmos
+  // totais dos tiles, divididos.
+  const diasDoPeriodo = diasInclusivos(periodo.de, periodo.ate);
+  const diasPassados = Math.min(diasDoPeriodo, diasInclusivos(periodo.de, hoje));
+  const fracaoDoTempo = diasDoPeriodo > 0 ? diasPassados / diasDoPeriodo : 0;
+  const paraGastar = sobra ? sobra.receitas - sobra.reservaDeMetas : 0;
+  const fracaoGasta =
+    paraGastar > 0
+      ? numerosDoPainel.despesa.realizado / paraGastar
+      : numerosDoPainel.despesa.realizado > 0
+        ? 1
+        : 0;
+  const statusDoRitmo: { texto: string; tom: "positivo" | "alerta" } | null =
+    sobra === null
+      ? null
+      : sobra.livre < 0
+        ? { texto: "No vermelho", tom: "alerta" }
+        : fracaoGasta <= fracaoDoTempo
+          ? { texto: "No ritmo", tom: "positivo" }
+          : { texto: "Acima do ritmo", tom: "alerta" };
+
+  // O mes do cartao "Resultado do mês", para a curva dos ultimos meses. So
+  // quando o periodo E um mes: num intervalo, "o mes" nao existe.
+  const mesDoResultado =
+    periodo.modo === "mes" && periodo.de.slice(0, 7) === periodo.ate.slice(0, 7)
+      ? periodo.de.slice(0, 7)
+      : null;
+
+  // ------------------------------------------------------------------------
   // OS BLOCOS CONFIGURAVEIS
   // ------------------------------------------------------------------------
-  // A partir da HMO-159 a ordem desta tela nao esta mais escrita no JSX: cada
-  // bloco vira uma entrada deste mapa, e `ordem` -- que vem da configuracao do
-  // usuario -- decide quais aparecem e em que sequencia.
+  // Cada bloco e uma entrada deste mapa, com os mesmos ids de
+  // SECOES_DO_PAINEL (lib/dashboard-layout.ts): um id que exista no catalogo e
+  // nao exista aqui vira um bloco que o usuario liga na configuracao e nunca
+  // aparece na tela -- sem erro, sem aviso, apenas ausente.
   //
-  // As chaves sao os mesmos ids de SECOES_DO_PAINEL, e essa amarracao nao e
-  // decorativa: um id que exista no catalogo e nao exista aqui vira um bloco
-  // que o usuario liga na configuracao e nunca aparece na tela -- sem erro,
-  // sem aviso, apenas ausente.
-  //
-  // O cabecalho, o estado vazio e o aviso de "escondeu tudo" ficam FORA do
-  // mapa, porque nao sao blocos de conteudo: sao a moldura da tela.
+  // O QUE MUDOU NO REDESENHO DE 12/2026: a POSICAO de cada bloco deixou de
+  // vir da ordem configurada. A tela e um bento fixo (ver `grade`, mais
+  // abaixo) -- tres linhas de cartoes em vez de doze faixas empilhadas --, e a
+  // configuracao continua decidindo O QUE aparece. A ordem configurada vale
+  // dentro de "Mais números do período", onde moram os blocos de analise.
   const blocos: Record<string, ReactNode> = {
+    // ----------------------------------------------------------------------
+    // O RESULTADO DO MES, NO TOPO (05/11/2026; bento em 12/2026)
+    // ----------------------------------------------------------------------
+    // O numero e `fluxo.net`, que /api/reports/cash-flow tira de
+    // `lerResultadoDoPeriodo` (lib/services/resultado-do-mes.ts) -- o servico
+    // unico do Resultado do mes. As Receitas e Despesas da linha de baixo sao
+    // o MESMO realizado (`fluxo`), o mesmo que o Previsto x Realizado recebe:
+    // os dois cartoes nao podem discordar porque leem a mesma resposta.
     resumo: (
-      <div className="space-y-4">
-        {/* `grid-cols-1` explicito e obrigatorio: sem ele o grid nasce numa
-            coluna implicita dimensionada pelo conteudo, e no celular a pagina
-            ganha rolagem horizontal (HMO-181). */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-        {/* ----------------------------------------------------------------
-            O SALDO EM CONTA
-            ----------------------------------------------------------------
-            Ate aqui era a soma de `current_balance` de toda conta ativa, com
-            o cartao dentro: a divida de cada compra, parcelas futuras
-            incluidas, puxava o tile para baixo antes de a fatura vencer.
-            Agora e o dinheiro fora do cartao -- saldo no comeco do periodo,
-            mais o que entrou, menos o que saiu, ate hoje --, e o fim de um
-            mes e o comeco do seguinte. O cartao entra quando a fatura e
-            paga, pela saida da conta corrente. A regra mora em
-            lib/saldo-em-conta.ts; a lista "Suas contas", mais abaixo,
-            continua mostrando o cartao com a divida dele. */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center gap-2">
-              <Wallet className="h-4 w-4" />
-              {rotuloSaldo.titulo}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div
-              className={`text-2xl font-bold ${
-                (saldoEmConta?.saldo_final ?? 0) < 0 ? "text-destructive" : ""
+      <CartaoDoPainel
+        titulo={
+          <>
+            {tituloDoResultado}
+            <Dica rotulo="Como o realizado é contado">
+              Receitas menos Despesas já realizadas no período.{" "}
+              {LEGENDA_DO_CARTAO.fatura}{" "}
+              {LEGENDA_DO_CUSTO_REALIZADO}{" "}
+            </Dica>
+          </>
+        }
+      >
+        <p
+          className={`text-3xl font-bold tracking-tight ${
+            resultadoRealizado < 0 ? "text-destructive" : "text-success"
+          }`}
+        >
+          {fluxo ? (
+            `${resultadoRealizado > 0 ? "+" : ""}${moeda(resultadoRealizado)}`
+          ) : (
+            <NumeroIndisponivel />
+          )}
+        </p>
+        {fluxo && (
+          <p className="mt-1 text-sm text-muted-foreground">
+            Receitas: {moeda(fluxo.total_income)} · Despesas:{" "}
+            {moeda(fluxo.total_expense)}
+            <span className="text-xs"> (realizadas)</span>
+          </p>
+        )}
+        {mesDoResultado && fluxo && (
+          <SerieDoResultado
+            mes={mesDoResultado}
+            atual={resultadoRealizado}
+            moeda={moeda}
+          />
+        )}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t pt-3 text-xs text-muted-foreground">
+          {janelaPrevisao && previsaoDoPeriodo ? (
+            <p>
+              Esperado no fim do período:{" "}
+              <span
+                className={`font-semibold ${
+                  resultadoEsperado < 0 ? "text-destructive" : "text-foreground"
+                }`}
+              >
+                {moeda(resultadoEsperado)}
+              </span>
+            </p>
+          ) : (
+            <p>Realizado · {rotulo}</p>
+          )}
+          <Link
+            href={rotaDaTelaDoLado("despesa", periodo) as Route}
+            className="shrink-0 font-medium text-primary hover:underline"
+          >
+            Comparar em Despesas
+          </Link>
+        </div>
+      </CartaoDoPainel>
+    ),
+
+    // ------------------------------------------------------------------
+    // Previsto x Realizado (HMO-186)
+    // ------------------------------------------------------------------
+    // Os dois lados honram o periodo. Nada e recalculado aqui: `previsto` sai
+    // de somarMesesPrevistos sobre a resposta da rota e o realizado sai de
+    // `fluxo`, os MESMOS numeros do cartao Resultado do mes.
+    "previsto-x-realizado": previsto && (
+      <PrevistoXRealizado
+        previsto={previsto}
+        realizado={{
+          entradas: fluxo?.total_income ?? 0,
+          despesas: fluxo?.total_expense ?? 0,
+          resultado: fluxo?.net ?? 0,
+        }}
+        rotulo={rotulo}
+        indisponivel={previstoIndisponivel}
+      />
+    ),
+
+    /* O numero vem inteiro de `sobraDoMes` sobre os MESMOS totais dos tiles
+       Receitas e Despesas, e a reserva das metas de /api/safe-to-spend.
+       Nenhuma das parcelas e recalculada aqui. */
+    "posso-gastar": !temHoje ? (
+      <CartaoDoPainel titulo="Quanto posso gastar livre" tom="tracejado">
+        <p className="text-sm text-muted-foreground">
+          Só existe para um período que inclui hoje: a conta é o que sobra das
+          Receitas depois das Despesas, dividido pelos dias que faltam. Não há
+          versão dela para {rotulo}.
+        </p>
+      </CartaoDoPainel>
+    ) : (
+      sobra &&
+      possoGastar && (
+        <CartaoDoPainel
+          titulo="Quanto posso gastar livre"
+          extra={
+            <Dica rotulo="O que este número responde">
+              O que sobra até {diaEMes(periodo.ate)}: Receitas menos Despesas
+              {ehPeriodoCorrente(periodo, hoje) ? " do mês" : " do período"}
+              {sobra.reservaDeMetas > 0 ? ", e o que falta nas metas" : ""}.{" "}
+              {LEGENDA_DO_LIQUIDO}{" "}
+              A barra é quanto das Receitas as Despesas já realizadas
+              consumiram; a marca é quanto do período já passou.
+            </Dica>
+          }
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <p
+              className={`text-3xl font-bold tracking-tight ${
+                sobra.livre < 0 ? "text-destructive" : "text-foreground"
               }`}
             >
-              {saldoEmConta ? (
-                moeda(saldoEmConta.saldo_final)
-              ) : (
-                <NumeroIndisponivel />
-              )}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {rotuloSaldo.nota}
+              {moeda(sobra.livre)}
             </p>
-            {saldoEmConta && rotuloSaldo.mostrarMovimento && (
-              <p className="text-xs text-muted-foreground mt-1">
-                Começou com {moeda(saldoEmConta.saldo_inicial)} · entrou{" "}
-                {moeda(saldoEmConta.entradas)} · saiu{" "}
-                {moeda(saldoEmConta.saidas)}
-              </p>
+            {statusDoRitmo && (
+              <Chip tom={statusDoRitmo.tom}>{statusDoRitmo.texto}</Chip>
             )}
-          </CardContent>
-        </Card>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {sobra.livre > 0
+              ? `${moeda(sobra.porDia)} por dia nos próximos ${rotuloDosDias(
+                  sobra.diasRestantes
+                )} até ${diaEMes(periodo.ate)} (contando hoje)`
+              : "As Despesas do mês já passam das Receitas — não há verba diária"}
+          </p>
 
-        {/* ----------------------------------------------------------------
-            OS DOIS TILES QUE VIRARAM TRES NUMEROS CADA (HMO-174)
-            ----------------------------------------------------------------
-            Eram "Entrou" e "Saiu": um numero cada, o periodo inteiro agregado
-            sem comparar com hoje. Dois defeitos moravam nisso, e nenhum tinha
-            sintoma:
+          <div className="mt-5">
+            <BarraFina
+              valor={fracaoGasta}
+              marcador={fracaoDoTempo}
+              cor={sobra.livre < 0 ? "bg-destructive" : "bg-progress"}
+              rotulo="Despesas realizadas sobre o que havia para gastar"
+            />
+            <p className="mt-2 text-xs text-muted-foreground">
+              Gasto diário ideal: {moeda(sobra.porDia)}
+            </p>
+          </div>
 
-              * a transacao lancada com data FUTURA dentro do mes corrente --
-                que a materializacao de recorrencia cria exatamente assim --
-                entrava em "ja gastei" antes de acontecer;
-              * nao havia onde ler o que AINDA vai acontecer, entao o usuario
-                comparava o saldo com um numero que ja estava desatualizado
-                pela propria agenda dele.
+          {/* As tres parcelas -- os MESMOS numeros dos tiles Receitas e
+              Despesas (total = realizado + previsao) e da reserva das metas:
+              quem soma de cabeca chega no numero de cima. */}
+          <p className="mt-3 border-t pt-3 text-xs text-muted-foreground">
+            <span className="text-success">+ {moeda(sobra.receitas)}</span>{" "}
+            receitas (recebidas e a receber) ·{" "}
+            <span className="text-destructive">− {moeda(sobra.despesas)}</span>{" "}
+            despesas (pagas e a pagar, com a fatura do mês) ·{" "}
+            {reservaIndisponivel ? (
+              "metas: não foi possível ler"
+            ) : (
+              <>
+                <span className="text-destructive">
+                  − {moeda(sobra.reservaDeMetas)}
+                </span>{" "}
+                {sobra.reservaDeMetas > 0 ? "a separar nas metas" : "nas metas"}
+              </>
+            )}{" "}
+            ·{" "}
+            <Link
+              href={rotaDaTelaDoLado("despesa", periodo) as Route}
+              className="font-medium text-primary hover:underline"
+            >
+              Abrir Despesas
+            </Link>
+          </p>
+          {possoGastar.metas.length > 0 && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Metas:{" "}
+              {possoGastar.metas
+                .map((m) =>
+                  m.aportado > 0
+                    ? `${m.title} ${moeda(m.reserva)} (de ${moeda(
+                        m.alvoMensal
+                      )}, ${moeda(m.aportado)} já aportado)`
+                    : `${m.title} ${moeda(m.reserva)}`
+                )
+                .join(" · ")}
+            </p>
+          )}
+        </CartaoDoPainel>
+      )
+    ),
 
-            Agora cada lado diz Realizado, Previsao e Total esperado, e as duas
-            parcelas somam o total por construcao.
+    // A faixa fina do topo. So existe com conta vencida -- o componente nao
+    // desenha nada com zero, e `previstas` nulo nao vira zero aqui.
+    vencidas: !!previstas?.count_overdue_expense && (
+      <FaixaDeVencidas
+        quantas={previstas.count_overdue_expense}
+        total={previstas.total_overdue_expense}
+        aReceber={
+          previstas.count_overdue_income > 0
+            ? previstas.total_overdue_income
+            : 0
+        }
+        moeda={moeda}
+      />
+    ),
 
-            E DESDE A HMO-408 OS DOIS SAO LINK (parte 2 do plano da HMO-407)
-            ----------------------------------------------------------------
-            Cada tile e a porta da tela cheia do lado dele -- as linhas que
-            compoem aqueles tres numeros. O destino nao e novo e nem ganhou
-            leitura nova: `/dashboard/receitas` e `/dashboard/despesas` ja
-            existem e ja leem `?de=&ate=`.
+    // ------------------------------------------------------------------
+    // METAS & COMPROMISSOS: "a-vencer" e "metas" num cartao so
+    // ------------------------------------------------------------------
+    // Os dois continuam blocos separados na configuracao (cada um liga e
+    // desliga a sua metade); na tela dividem o mesmo cartao.
+    "a-vencer": (
+      <div className="space-y-1">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          A vencer · {rotulo}
+        </p>
+        {/*
+          O numero e so o que vai SAIR (HMO-187); o "a receber" fica junto e
+          menor. `previstas` nulo NAO vira zero: seria o app afirmando que nao
+          ha nada a vencer sobre uma resposta que ninguem conseguiu ler.
+        */}
+        {previstas ? (
+          previstas.count_pending_expense > 0 ? (
+            <p className="text-sm">
+              <span className="font-semibold">
+                {moeda(previstas.total_pending_expense)}
+              </span>{" "}
+              em {previstas.count_pending_expense}{" "}
+              {previstas.count_pending_expense === 1 ? "conta" : "contas"}
+            </p>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Nenhuma conta a vencer no período.
+            </p>
+          )
+        ) : (
+          <p className="text-sm">
+            <NumeroIndisponivel />
+          </p>
+        )}
+        {previstas && previstas.count_pending_income > 0 && (
+          <p className="text-xs text-muted-foreground">
+            A receber: {moeda(previstas.total_pending_income)} (
+            {previstas.count_pending_income}{" "}
+            {previstas.count_pending_income === 1 ? "entrada" : "entradas"})
+          </p>
+        )}
+        <Link
+          href="/dashboard/bills"
+          className="inline-block text-xs font-medium text-primary hover:underline"
+        >
+          Abrir Contas Previstas
+        </Link>
+      </div>
+    ),
 
-            A JANELA VAI JUNTO, e isso e a feature, nao um detalhe de
-            implementacao. `lerPeriodo`, do outro lado, cai no mes corrente
-            quando nao acha os parametros; sem eles, clicar num numero de agosto
-            abriria outubro. O endereco sai de `rotaDaTelaDoLado` -- a mesma
-            `periodoParaQuery` que o seletor de periodo usa --, e nao de um
-            template literal aqui, porque um `ate` esquecido no JSX nao quebra
-            build, nao quebra tipo e nao deixa a tela vazia.
+    metas: (
+      <div className="space-y-3">
+        {/* Progresso de meta e acumulado desde o inicio dela, nao um total do
+            periodo: fora do mes corrente o cartao diz de quando fala. */}
+        {!temHoje && (
+          <p className="text-xs text-muted-foreground">
+            Progresso acumulado até hoje — não é do período escolhido
+          </p>
+        )}
+        {metas.length > 0 ? (
+          metas.slice(0, 2).map((meta) => {
+            const pct = Math.min(
+              Math.round(Number(meta.progress_ratio ?? 0) * 100),
+              100
+            );
+            return (
+              <div key={meta.id} className="space-y-1.5">
+                <p className="flex items-baseline justify-between gap-2 text-sm">
+                  <span className="truncate font-medium">
+                    {meta.title}: {pct}% concluída
+                  </span>
+                </p>
+                <BarraFina
+                  valor={pct / 100}
+                  cor="bg-primary"
+                  rotulo={`Progresso da meta ${meta.title}`}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {moeda(Number(meta.saved ?? 0))} de{" "}
+                  {moeda(Number(meta.target_amount ?? 0))}
+                </p>
+              </div>
+            );
+          })
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Nenhuma meta ativa. Uma meta faz o painel separar o aporte do mês
+            antes de dizer quanto dá para gastar.
+          </p>
+        )}
+      </div>
+    ),
 
-            OS DOIS LADOS AINDA PODEM MOSTRAR NUMEROS DIFERENTES QUANDO HA
-            DESPESA DE GRUPO, e isso foi decidido (decisao D3 da HMO-407), nao
-            esquecido -- mas o MOTIVO mudou na HMO-418. O «Realizado» daqui vem
-            de /api/reports/cash-flow, que passou a contar a despesa de grupo
-            pelo criterio aprovado na HMO-258: INTEIRA quando eu paguei, pela
-            MINHA PARTE quando outro pagou. A tela de destino vem de
-            /api/movimentacoes/resumo, que conta integral o que eu paguei e
-            IGNORA o que outro pagou. Ou seja: os dois lados agora concordam
-            sobre a despesa que EU paguei, e divergem no reembolso que eu devo --
-            a diferenca entre «o que me custou» e «o que saiu da minha conta»,
-            que sao as duas pontas decididas. Nao se iguala por aqui, e nao e
-            mais `monthly_cash_flow` que responde: o cabecalho de
-            app/api/movimentacoes/resumo/route.ts diz por que aquela ponta e a
-            que e.
+    "mapa-de-calor": (
+      <MapaDeCalor de={periodo.de} ate={periodo.ate} rotulo={rotulo} />
+    ),
 
-            E O ROTULO DESSA DIFERENCA E DA HMO-413, nao da HMO-418. Ate ela
-            esta nota dizia "cada uma com rotulo na tela do lado dela", e isso
-            era meia verdade: a aba Despesas tinha a frase dela, e o rotulo
-            DESTE lado nao existia -- o tile mostrava o numero MAIOR, levava
-            para o menor num clique e nao dizia nada. A frase agora esta logo
-            abaixo do bloco dos tiles (`LEGENDA_DO_CUSTO_REALIZADO`), junto da
-            legenda do criterio do cartao, porque ela explica o MESMO numero.
+    "saldo-do-mes": (
+      <SaldoDoMes
+        mes={
+          periodo.modo === "mes" && periodo.de.slice(0, 7) === periodo.ate.slice(0, 7)
+            ? periodo.de.slice(0, 7)
+            : hoje.slice(0, 7)
+        }
+        contas={contas}
+      />
+    ),
+    "despesas-por-categoria": (
+      <DespesasPorCategoria de={periodo.de} ate={periodo.ate} rotulo={rotulo} />
+    ),
+    "composicao-dos-cartoes": (
+      <ComposicaoDosCartoes
+        mes={mesCorrenteDaFatura()}
+        rotuloDoMes={rotuloDaFatura(mesCorrenteDaFatura())}
+      />
+    ),
+    "ultimas-despesas": (
+      <UltimasDespesas
+        de={periodo.de}
+        ate={periodo.ate}
+        rotulo={rotulo}
+        nomesDasContas={Object.fromEntries(contas.map((c) => [c.id, c.name]))}
+      />
+    ),
 
-            O `as Route` e o do `irPara` da tela de movimentacao, pela mesma
-            razao: `experimental.typedRoutes` tipa o destino como uniao literal
-            de rotas e nao reconhece endereco montado em tempo de execucao. */}
+    // ----------------------------------------------------------------
+    // MINHAS CONTAS & FATURAS: o saldo em conta + o saldo de cada conta
+    // ----------------------------------------------------------------
+    // O numero grande e o saldo em conta do periodo (lib/saldo-em-conta.ts):
+    // o dinheiro fora do cartao, reconstruido dos lancamentos. A lista e o
+    // `current_balance` de HOJE de cada conta -- nao ha versao dela para
+    // julho, e o rodape do cartao diz isso fora do periodo corrente.
+    contas: (
+      <ContasEFaturas
+        contas={contas}
+        saldoEmConta={saldoEmConta ? saldoEmConta.saldo_final : null}
+        tituloDoSaldo={rotuloSaldo.titulo}
+        notaDoSaldo={
+          saldoEmConta && rotuloSaldo.mostrarMovimento
+            ? `${rotuloSaldo.nota.replace(/\.?\s*$/, ".")} Começou com ${moeda(
+                saldoEmConta.saldo_inicial
+              )} · entrou ${moeda(saldoEmConta.entradas)} · saiu ${moeda(
+                saldoEmConta.saidas
+              )}.`
+            : rotuloSaldo.nota
+        }
+        notaDaLista={
+          temHoje
+            ? "Saldo de hoje em cada conta"
+            : "Saldo de hoje em cada conta — não é do período escolhido"
+        }
+        moeda={moeda}
+      />
+    ),
+  };
+
+  // ------------------------------------------------------------------------
+  // "MAIS NÚMEROS DO PERÍODO": o que saiu da primeira dobra
+  // ------------------------------------------------------------------------
+  // Os tiles de Receitas e Despesas (Realizado + Previsão = Total esperado,
+  // HMO-174, e desde a HMO-408 os dois sao LINK para a tela do lado), o custo
+  // fixo e a linha do gasto variavel. Continuam na pagina -- `<details>`
+  // fechado nao tira nada do DOM -- e continuam ligados ao bloco "resumo" da
+  // configuracao, de quem sempre foram.
+  //
+  // OS TRES TOTAIS DE DESPESA DO PAINEL TEM RÓTULO, e e de proposito que nao
+  // sao o mesmo numero: o Resultado e o Previsto x Realizado mostram o
+  // REALIZADO; o tile abaixo mostra o TOTAL ESPERADO (realizado + previsão,
+  // com a fatura aberta); o mapa de calor conta a compra no cartao no dia da
+  // compra. Cada um diz qual e na propria linha.
+  const numerosDoPeriodo = (
+    <div className="space-y-4">
+      {/* `grid-cols-1` explicito e obrigatorio: sem ele o grid nasce numa
+          coluna implicita dimensionada pelo conteudo, e no celular a pagina
+          ganha rolagem horizontal (HMO-181). */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {/* Os dois tiles sao a porta da tela cheia do lado deles, com a
+            janela da tela junto (`rotaDaTelaDoLado`, a mesma `periodoParaQuery`
+            do seletor). O `as Route` e o do `irPara` da tela de movimentacao:
+            `experimental.typedRoutes` nao reconhece endereco montado em tempo
+            de execucao. */}
         <Link
           href={rotaDaTelaDoLado("receita", periodo) as Route}
-          className="block rounded-lg transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="block rounded-2xl transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <TileRealizadoEPrevisao
             lado="receita"
@@ -752,7 +1081,7 @@ function PainelCompleto() {
 
         <Link
           href={rotaDaTelaDoLado("despesa", periodo) as Route}
-          className="block rounded-lg transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="block rounded-2xl transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <TileRealizadoEPrevisao
             lado="despesa"
@@ -764,72 +1093,8 @@ function PainelCompleto() {
           />
         </Link>
 
-        {/* ----------------------------------------------------------------
-            O RESULTADO DO MES, NOS CARTOES PRINCIPAIS (05/11/2026)
-            ----------------------------------------------------------------
-            Pedido do Helio: o Resultado do mes e um numero de topo, e nao uma
-            linha dentro do Previsto x Realizado nem um rodape miudo abaixo dos
-            tiles ("Saldo realizado do período", que morava aqui embaixo e foi
-            absorvido por este cartao, com a dica e o link dele).
-
-            O numero e `fluxo.net`, que /api/reports/cash-flow tira de
-            `lerResultadoDoPeriodo` (lib/services/resultado-do-mes.ts) -- o
-            servico unico do Resultado do mes. Nada e somado aqui: o realizado
-            e o mesmo que o bloco Previsto x Realizado continua recebendo, e o
-            esperado e a diferenca dos DOIS totais dos tiles ao lado, a mesma
-            que o «quanto ainda posso gastar» usa. A cor e do SINAL, ao
-            contrario dos tiles de Receitas e Despesas: aqui negativo e de fato
-            "saiu mais do que entrou". */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center gap-2">
-              <Scale className="h-4 w-4" />
-              {tituloDoResultado}
-              <Dica rotulo="Como o realizado é contado">
-                Receitas menos Despesas já realizadas no período.{" "}
-                {LEGENDA_DO_CARTAO.fatura}{" "}
-                {LEGENDA_DO_CUSTO_REALIZADO}{" "}
-              </Dica>
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div
-              className={`text-2xl font-bold ${
-                resultadoRealizado < 0 ? "text-destructive" : "text-success"
-              }`}
-            >
-              {fluxo ? moeda(resultadoRealizado) : <NumeroIndisponivel />}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Realizado <span className="capitalize">{rotulo}</span>
-            </p>
-            <div className="mt-3 pt-3 border-t space-y-1">
-              {janelaPrevisao && previsaoDoPeriodo && (
-                <p className="text-xs text-muted-foreground">
-                  Esperado no fim do período:{" "}
-                  <span
-                    className={`font-semibold ${
-                      resultadoEsperado < 0 ? "text-destructive" : "text-foreground"
-                    }`}
-                  >
-                    {moeda(resultadoEsperado)}
-                  </span>
-                </p>
-              )}
-              <Link
-                href={rotaDaTelaDoLado("despesa", periodo) as Route}
-                className="text-xs text-muted-foreground underline hover:text-foreground"
-              >
-                Comparar em Despesas
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Outro tile sem eixo de tempo, e de um tipo diferente do saldo: o
-            custo fixo sai das regras recorrentes ATIVAS, que sao uma
-            afirmacao sobre o presente. Ele nao tem versao de julho nem
-            reconstrucao possivel -- so o aviso. */}
+        {/* Sem eixo de tempo: o custo fixo sai das regras recorrentes ATIVAS,
+            uma afirmacao sobre o presente. */}
         <Card>
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center gap-2">
@@ -848,572 +1113,89 @@ function PainelCompleto() {
             </p>
           </CardContent>
         </Card>
-        </div>
-
-        {/* As legendas do «Realizado» (o criterio do cartao, HMO-266, e o da
-            despesa de grupo, HMO-413) e o link «Comparar em Despesas» moravam
-            aqui, numa linha com o "Saldo realizado do período". Os tres foram
-            para o cartao Resultado do mes, acima: as legendas falam do mesmo
-            numero que ele mostra, e o link continua com o mesmo texto e o
-            mesmo destino (scripts/test-painel-clicavel.mjs o acha por texto). */}
-
-        {/* ----------------------------------------------------------------
-            A LINHA DO GASTO VARIAVEL, DE FORA DOS SEIS NUMEROS
-            ----------------------------------------------------------------
-            Decisao de produto do Helio (HMO-145, opcao "separado"): a media de
-            mercado, restaurante e posto NAO entra em Previsao nem em Total
-            esperado. Ela mora aqui, editavel, e a leitura pretendida e "ainda
-            vou gastar R$ 800 em contas + R$ 1.500 estimados de gasto
-            variavel".
-
-            So aparece quando ha janela de previsao: em periodo encerrado nao
-            ha dia pela frente, e uma estimativa sobre um mes que ja aconteceu
-            seria um numero sem referente. */}
-        {janelaPrevisao && baseDoVariavel && (
-          <LinhaDeGastoVariavel
-            total={variavel.total}
-            porDia={variavel.porDia}
-            dias={variavel.dias}
-            temBase={baseDoVariavel.temBase}
-            mesesBase={baseDoVariavel.mesesBase}
-            ajustado={gastoDiario !== null}
-            onMudar={setGastoDiario}
-            onRestaurar={() => setGastoDiario(null)}
-          />
-        )}
       </div>
-    ),
 
-    // ------------------------------------------------------------------
-    // Previsto x Realizado (HMO-186)
-    // ------------------------------------------------------------------
-    // Os dois lados honram o periodo, e por isso este bloco nao precisa de
-    // nenhum aviso de "nao e do periodo escolhido": o previsto vem da agenda
-    // recortada por `due_date` dentro da janela, o realizado vem do mesmo
-    // `/api/reports/cash-flow` que alimenta os tiles de cima.
-    //
-    // Em periodo FUTURO o realizado vem zerado, e isso esta certo: nada foi
-    // realizado ainda. O bloco nao esconde nem inventa -- mostra previsto
-    // cheio contra realizado zero, que e exatamente o estado do mundo.
-    //
-    // Nada e recalculado aqui. `previsto` sai de somarMesesPrevistos sobre a
-    // resposta da rota e o realizado sai de `fluxo`, os MESMOS numeros que os
-    // tiles de cima mostram -- se este bloco somasse por conta propria, duas
-    // partes da mesma tela passariam a discordar sobre o mes.
-    //
-    // O QUE A HMO-174 MUDOU AQUI, E POR QUE NAO E REGRESSAO
-    // ------------------------------------------------------
-    // `fluxo` passou a vir recortado em hoje. Este bloco ganhou o recorte de
-    // carona, e ganhou CERTO: o cabecalho do lib/previsto-x-realizado.ts define
-    // o lado direito como "o que saiu", e uma transacao com data futura dentro
-    // do mes corrente nao saiu. Ela inflava o realizado desta comparacao pelo
-    // mesmo motivo que inflava o tile -- a diferenca e que aqui o efeito era
-    // ler como "gastei mais do que o previsto" num dinheiro que ainda nem
-    // tinha se mexido.
-    "previsto-x-realizado": previsto && (
-      <PrevistoXRealizado
-        previsto={previsto}
-        realizado={{
-          entradas: fluxo?.total_income ?? 0,
-          // Ja POSITIVO da rota, como o tile de despesas documenta. Um Math.abs aqui
-          // seria inofensivo hoje e mentiria no dia em que a rota trocasse de
-          // convencao -- o numero viraria positivo do mesmo jeito e ninguem
-          // veria a troca.
-          despesas: fluxo?.total_expense ?? 0,
-          resultado: fluxo?.net ?? 0,
-        }}
-        rotulo={rotulo}
-        indisponivel={previstoIndisponivel}
-      />
-    ),
+      {/* A LINHA DO GASTO VARIAVEL, de fora dos seis numeros (HMO-145). So
+          com janela de previsao: em periodo encerrado nao ha dia pela frente.
+          Os dias dela comecam AMANHA (o gasto de hoje ja esta no Realizado),
+          e por isso podem ser um a menos que os do "quanto posso gastar" --
+          a frase da linha diz isso (lib/dias-restantes.ts). */}
+      {janelaPrevisao && baseDoVariavel && (
+        <LinhaDeGastoVariavel
+          total={variavel.total}
+          porDia={variavel.porDia}
+          dias={variavel.dias}
+          temBase={baseDoVariavel.temBase}
+          mesesBase={baseDoVariavel.mesesBase}
+          ajustado={gastoDiario !== null}
+          onMudar={setGastoDiario}
+          onRestaurar={() => setGastoDiario(null)}
+        />
+      )}
+    </div>
+  );
 
-    // ------------------------------------------------------------------
-    // Quanto ainda posso gastar
-    // ------------------------------------------------------------------
-    /* O numero vem inteiro de /api/safe-to-spend, que por sua vez chama
-          lib/safe-to-spend.ts. Nenhuma das cinco parcelas e recalculada aqui:
-          refazer a subtracao na tela criaria uma segunda versao da mesma conta,
-          e no dia em que a definicao mudasse -- o que entra como divida de
-          cartao, por exemplo -- o total e as parcelas passariam a discordar
-          dentro do mesmo cartao. */
-    // Fora do mes corrente este cartao nao some: ele explica. Um bloco que
-    // desaparece sozinho e indistinguivel de bloco quebrado -- e o arquivo ja
-    // tomou essa decisao uma vez, no aviso de "escondeu tudo" la embaixo.
-    "posso-gastar": !temHoje ? (
-      <Card className="border-dashed">
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Coins className="h-5 w-5" />
-            Quanto ainda posso gastar
-          </CardTitle>
-          <CardDescription>
-            Só existe para um período que inclui hoje: a conta é o que sobra
-            das Receitas depois das Despesas, dividido pelos dias que faltam.
-            Não há versão dela para{" "}
-            {rotulo}.
-          </CardDescription>
-        </CardHeader>
-      </Card>
-    ) : (
-      sobra && possoGastar && (
-      <Card
-        className={
-          sobra.livre < 0 ? "border-destructive/40" : "border-primary/40"
-        }
-      >
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Coins className="h-5 w-5" />
-            Quanto ainda posso gastar
-          </CardTitle>
-          <CardDescription>
-            O que sobra até {diaEMes(periodo.ate)}: Receitas menos Despesas
-            {ehPeriodoCorrente(periodo, hoje) ? " do mês" : " do período"}
-            {sobra.reservaDeMetas > 0 ? ", e o que falta nas metas" : ""}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-end justify-between flex-wrap gap-4">
-            <div>
-              <div
-                className={`text-3xl font-bold ${
-                  sobra.livre < 0 ? "text-destructive" : "text-success"
-                }`}
-              >
-                {moeda(sobra.livre)}
-              </div>
-              <p className="text-sm text-muted-foreground mt-1">
-                {sobra.livre > 0
-                  ? `${moeda(sobra.porDia)} por dia nos ${
-                      sobra.diasRestantes
-                    } ${
-                      sobra.diasRestantes === 1 ? "dia" : "dias"
-                    } que faltam`
-                  : "As Despesas do mês já passam das Receitas — não há verba diária"}
-              </p>
-            </div>
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/dashboard/bills">
-                Ver compromissos
-                <ArrowRight className="h-4 w-4 ml-2" />
-              </Link>
-            </Button>
-          </div>
+  // ------------------------------------------------------------------------
+  // A GRADE (bento) -- a posicao de cada bloco na tela
+  // ------------------------------------------------------------------------
+  const ve = (id: string) => ordem.includes(id) && Boolean(blocos[id]);
+  const celulas = (ids: string[]) => ids.filter(ve);
 
-          {/* A LEGENDA DO LIQUIDO (HMO-364) continua valendo: as Despesas
-                deste cartao sao as do tile do painel, que conta a conta de
-                grupo em aberto pela minha parte, e a aba Despesas a conta
-                inteira quando sou eu que pago. O link leva a janela da tela
-                (HMO-415). */}
-          <p className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-            <Dica rotulo="O que este número responde">
-              {LEGENDA_DO_LIQUIDO}{" "}
-            </Dica>
-            <Link
-              href={rotaDaTelaDoLado("despesa", periodo) as Route}
-              className="underline hover:text-foreground"
-            >
-              Abrir Despesas
-            </Link>
-          </p>
+  const linha1 = celulas(["posso-gastar", "resumo"]);
+  const linha2 = celulas(["contas", "despesas-por-categoria", "ultimas-despesas"]);
+  const metasOuAVencer = ve("metas") || ve("a-vencer");
+  const linha3 = [
+    ...celulas(["previsto-x-realizado"]),
+    ...(metasOuAVencer ? ["metas-e-compromissos"] : []),
+  ];
+  const secundarios = ordem.filter(
+    (id) =>
+      ["saldo-do-mes", "composicao-dos-cartoes", "mapa-de-calor"].includes(id) &&
+      Boolean(blocos[id])
+  );
 
-          {/* As tres parcelas sao os MESMOS numeros dos tiles Receitas e
-                Despesas (total = realizado + previsao) e da reserva das metas:
-                quem soma de cabeca chega no numero de cima. Ver `sobraDoMes`
-                em lib/safe-to-spend.ts. */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-lg bg-muted p-3">
-              <p className="text-xs text-muted-foreground">Receitas</p>
-              <p className="font-semibold text-success">
-                + {moeda(sobra.receitas)}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Recebidas e a receber
-              </p>
-            </div>
-            <div className="rounded-lg bg-muted p-3">
-              <p className="text-xs text-muted-foreground">Despesas</p>
-              <p className="font-semibold text-destructive">
-                − {moeda(sobra.despesas)}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Pagas e a pagar, com a fatura do mês
-              </p>
-            </div>
-            <div className="rounded-lg bg-muted p-3">
-              <p className="text-xs text-muted-foreground flex items-center gap-1">
-                <Target className="h-3 w-3" />
-                Nas metas
-              </p>
-              <p
-                className={`font-semibold ${
-                  reservaIndisponivel
-                    ? "text-muted-foreground"
-                    : "text-destructive"
-                }`}
-              >
-                {reservaIndisponivel
-                  ? "—"
-                  : `− ${moeda(sobra.reservaDeMetas)}`}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                {reservaIndisponivel
-                  ? "Não foi possível ler as metas"
-                  : sobra.reservaDeMetas > 0
-                    ? "Falta aportar no mês"
-                    : "Nada a separar este mês"}
-              </p>
-            </div>
-          </div>
-
-          {possoGastar.metas.length > 0 && (
-            <p className="text-xs text-muted-foreground">
-              Metas:{" "}
-              {possoGastar.metas
-                .map((m) =>
-                  m.aportado > 0
-                    ? `${m.title} ${moeda(m.reserva)} (de ${moeda(
-                        m.alvoMensal
-                      )}, ${moeda(m.aportado)} já aportado)`
-                    : `${m.title} ${moeda(m.reserva)}`
-                )
-                .join(" · ")}
-            </p>
-          )}
-        </CardContent>
-      </Card>
-      )
-    ),
-
-    // ------------------------------------------------------------------
-    // O que ja venceu
-    // ------------------------------------------------------------------
-    // So a perna de DESPESA acende este cartao (HMO-187). A receita vencida
-    // nao e divida: a materializacao cria a linha do salario no dia do
-    // vencimento e ela fica `pending` ate alguem confirmar que recebeu
-    // (HMO-188), entao contando as duas juntas o painel pintava R$ 7.000 "em
-    // atraso" em vermelho todo mes, no dia seguinte ao pagamento.
-    vencidas: !!previstas?.count_overdue_expense && (
-      <Card className="border-destructive/30 bg-destructive/10">
-        <CardContent className="flex items-center justify-between p-4 flex-wrap gap-3">
-          <div className="flex items-center gap-3">
-            <AlertTriangle className="h-5 w-5 text-destructive shrink-0" />
-            <div>
-              <p className="font-medium text-destructive">
-                {previstas.count_overdue_expense}{" "}
-                {previstas.count_overdue_expense === 1
-                  ? "conta vencida"
-                  : "contas vencidas"}
-              </p>
-              <p className="text-sm text-destructive">
-                {moeda(previstas.total_overdue_expense)} em atraso
-              </p>
-              {/* A receita atrasada aparece aqui, sem a cor de alerta: e
-                  dinheiro que devem A VOCE, e some-lo ao vermelho acima foi
-                  justamente o defeito. */}
-              {previstas.count_overdue_income > 0 && (
-                <p className="text-sm text-muted-foreground">
-                  {moeda(previstas.total_overdue_income)} a receber, vencido
-                </p>
-              )}
-            </div>
-          </div>
+  const cartaoDeMetas = (
+    <CartaoDoPainel
+      titulo="Metas & Compromissos"
+      rodape={
+        <div className="flex flex-wrap items-center gap-3">
           <Button variant="outline" size="sm" asChild>
-            <Link href="/dashboard/bills">
-              Ver contas
-              <ArrowRight className="h-4 w-4 ml-2" />
+            <Link href="/dashboard/goals">
+              <Plus className="h-4 w-4 mr-1.5" />
+              Criar nova meta
             </Link>
           </Button>
-        </CardContent>
-      </Card>
-    ),
-
-    // ------------------------------------------------------------------
-    // O que ainda vence
-    // ------------------------------------------------------------------
-    "a-vencer": (
-      <Card className="h-full">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <CalendarClock className="h-5 w-5" />A vencer
-          </CardTitle>
-          <CardDescription className="capitalize">{rotulo}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {/*
-            O numero grande e so o que vai SAIR (HMO-187). Antes ele somava as
-            duas direcoes: com um salario de R$ 7.000 cadastrado como regra
-            recorrente, o bloco anunciava R$ 9.588,50 a vencer quando o que ia
-            sair eram R$ 2.588,50 -- e o badge dizia "3 contas" havendo 1 conta,
-            1 boleto e 1 salario.
-
-            `previstas` nulo NAO vira zero: seria o app afirmando que nao ha
-            nada a vencer sobre uma resposta que ninguem conseguiu ler.
-          */}
-          {previstas ? (
-            <>
-              <div className="flex items-baseline justify-between">
-                <span className="text-2xl font-bold">
-                  {moeda(previstas.total_pending_expense)}
-                </span>
-                <Badge variant="secondary">
-                  {previstas.count_pending_expense}{" "}
-                  {previstas.count_pending_expense === 1 ? "conta" : "contas"}
-                </Badge>
-              </div>
-              {/*
-                O "a receber" fica junto e menor: some-lo ao numero de cima foi
-                o defeito, e escondê-lo faria o bloco contar so metade do mes.
-                A linha some quando nao ha nada a receber -- "R$ 0,00 a receber"
-                num mes sem receita agendada e ruido, nao informacao.
-              */}
-              {previstas.count_pending_income > 0 && (
-                <p className="text-sm text-muted-foreground">
-                  A receber: {moeda(previstas.total_pending_income)}{" "}
-                  <span className="text-xs">
-                    ({previstas.count_pending_income}{" "}
-                    {previstas.count_pending_income === 1
-                      ? "entrada"
-                      : "entradas"}
-                    )
-                  </span>
-                </p>
-              )}
-            </>
-          ) : (
-            <div className="text-2xl font-bold">
-              <NumeroIndisponivel />
-            </div>
+          {ve("metas") && metas.length > 0 && (
+            <LinkDoRodape href="/dashboard/goals">Ver todas</LinkDoRodape>
           )}
-          <Button variant="outline" className="w-full" asChild>
-            <Link href="/dashboard/bills">Abrir Contas Previstas</Link>
-          </Button>
-        </CardContent>
-      </Card>
-    ),
-
-    // ------------------------------------------------------------------
-    // Metas
-    // ------------------------------------------------------------------
-    metas: (
-      <Card className="h-full">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Target className="h-5 w-5" />
-            Metas
-          </CardTitle>
-          {/* Progresso de meta e acumulado desde o inicio dela, nao um total
-              do periodo: `goal_progress` soma TODOS os aportes. Navegar para
-              julho nao muda estas barras -- entao, fora do mes corrente, o
-              cartao diz de quando elas falam. Dentro dele a frase seria ruido:
-              "ate hoje" e o que qualquer um ja supoe. */}
-          {!temHoje && (
-            <CardDescription>
-              Progresso acumulado até hoje — não é do período escolhido
-            </CardDescription>
-          )}
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {metas.length > 0 ? (
-            <>
-              {metas.map((meta) => {
-                // progress_ratio vem da view goal_progress (aportes dividido
-                // pelo alvo). O clamp e para a barra: uma meta superada da
-                // ratio acima de 1 e a barra estouraria o card.
-                const pct = Math.min(
-                  Math.round(Number(meta.progress_ratio ?? 0) * 100),
-                  100
-                );
-                return (
-                  <div key={meta.id} className="space-y-1">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="font-medium truncate">{meta.title}</span>
-                      <span className="text-muted-foreground shrink-0 ml-2">
-                        {pct}%
-                      </span>
-                    </div>
-                    <Progress value={pct} className="h-2" />
-                    <p className="text-xs text-muted-foreground">
-                      {moeda(Number(meta.saved ?? 0))} de{" "}
-                      {moeda(Number(meta.target_amount ?? 0))}
-                    </p>
-                  </div>
-                );
-              })}
-              <Button variant="outline" className="w-full" asChild>
-                <Link href="/dashboard/goals">Ver todas</Link>
-              </Button>
-            </>
-          ) : (
-            <div className="text-center py-4">
-              <p className="text-sm text-muted-foreground mb-3">
-                Nenhuma meta ativa
-              </p>
-              <Button variant="outline" size="sm" asChild>
-                <Link href="/dashboard/goals">Criar uma meta</Link>
-              </Button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    ),
-
-    // ------------------------------------------------------------------
-    // Mapa de calor: em que dias o dinheiro sai. Busca os proprios dados --
-    // ver o cabecalho de components/dashboard/MapaDeCalor.tsx.
-    // ------------------------------------------------------------------
-    "mapa-de-calor": (
-      <MapaDeCalor de={periodo.de} ate={periodo.ate} rotulo={rotulo} />
-    ),
-
-    // ------------------------------------------------------------------
-    // Os dois widgets do Resumo do Minhas Financas (06/11/2026). Buscam os
-    // proprios dados, como o mapa de calor -- ver lib/widgets-do-painel.ts.
-    // ------------------------------------------------------------------
-    "saldo-do-mes": (
-      <SaldoDoMes
-        mes={
-          periodo.modo === "mes" && periodo.de.slice(0, 7) === periodo.ate.slice(0, 7)
-            ? periodo.de.slice(0, 7)
-            : hoje.slice(0, 7)
-        }
-        contas={contas}
-      />
-    ),
-    "despesas-por-categoria": (
-      <DespesasPorCategoria de={periodo.de} ate={periodo.ate} rotulo={rotulo} />
-    ),
-    // A composicao dos cartoes: a fatura do mes CORRENTE (a mesma que a
-    // tela de Cartoes abre), com a chave do Total para quitar. Busca os
-    // proprios dados -- ver components/cartoes/ComposicaoDosCartoes.tsx.
-    "composicao-dos-cartoes": (
-      <ComposicaoDosCartoes
-        mes={mesCorrenteDaFatura()}
-        rotuloDoMes={rotuloDaFatura(mesCorrenteDaFatura())}
-      />
-    ),
-    "ultimas-despesas": (
-      <UltimasDespesas
-        de={periodo.de}
-        ate={periodo.ate}
-        rotulo={rotulo}
-        nomesDasContas={Object.fromEntries(contas.map((c) => [c.id, c.name]))}
-      />
-    ),
-
-    // ------------------------------------------------------------------
-    // Contas, uma a uma
-    // ------------------------------------------------------------------
-    contas: contas.length > 0 && (
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Suas contas</CardTitle>
-          {/* Mesmo motivo do tile de saldo: `current_balance` e de hoje. A
-              abertura por conta nao tem reconstrucao historica -- a view do
-              008 devolve o patrimonio TOTAL, nao o saldo de cada conta. */}
-          <CardDescription>
-            {temHoje ? "Saldo de hoje" : "Saldo de hoje — não é do período escolhido"}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-1">
-            {contas.map((conta) => (
-              <div
-                key={conta.id}
-                className="flex items-center justify-between py-2 border-b last:border-0"
-              >
-                <span className="text-sm">{conta.name}</span>
-                <span
-                  className={`text-sm font-medium ${
-                    Number(conta.current_balance) < 0 ? "text-destructive" : ""
-                  }`}
-                >
-                  {moeda(Number(conta.current_balance ?? 0))}
-                </span>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    ),
-
-    // ------------------------------------------------------------------
-    // Atalhos
-    // ------------------------------------------------------------------
-    atalhos: (
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Button variant="outline" className="h-auto py-4 flex-col" asChild>
-          <Link href="/dashboard/statements">
-            <FileUp className="h-5 w-5 mb-1" />
-            <span className="text-xs">Importar extrato</span>
-          </Link>
-        </Button>
-        <Button variant="outline" className="h-auto py-4 flex-col" asChild>
-          <Link href="/dashboard/budgets">
-            <Wallet className="h-5 w-5 mb-1" />
-            <span className="text-xs">Orçamento</span>
-          </Link>
-        </Button>
-        <Button variant="outline" className="h-auto py-4 flex-col" asChild>
-          <Link href="/dashboard/expense-groups">
-            <Users className="h-5 w-5 mb-1" />
-            <span className="text-xs">Grupos</span>
-          </Link>
-        </Button>
-        <Button variant="outline" className="h-auto py-4 flex-col" asChild>
-          <Link href="/dashboard/reports">
-            <TrendingUp className="h-5 w-5 mb-1" />
-            <span className="text-xs">Relatórios</span>
-          </Link>
-        </Button>
+        </div>
+      }
+    >
+      <div className="space-y-4">
+        {ve("metas") && blocos.metas}
+        {ve("metas") && ve("a-vencer") && <div className="border-t" />}
+        {ve("a-vencer") && blocos["a-vencer"]}
       </div>
-    ),
-  };
+    </CartaoDoPainel>
+  );
 
-  // Um bloco pode nao ter o que mostrar hoje -- "Suas contas" sem conta
-  // nenhuma, o aviso de vencidas sem conta vencida. Esses vem `false` do mapa
-  // acima e sao descartados ANTES do agrupamento em linhas: mantidos, eles
-  // ocupariam metade de uma linha com nada dentro, e a tela ficaria com um
-  // buraco cuja causa nao esta em lugar nenhum da configuracao.
-  const linhas = agruparEmLinhas(ordem.filter((id) => Boolean(blocos[id])));
+  const conteudoDaCelula = (id: string) =>
+    id === "metas-e-compromissos" ? cartaoDeMetas : blocos[id];
 
   return (
-    <div className="container mx-auto py-6 space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-bold">Visão geral</h1>
-          <p className="text-muted-foreground">
-            {temHoje
-              ? "Onde o seu dinheiro está hoje, e o que vence nos próximos dias"
-              : "O que entrou, saiu e venceu no período escolhido"}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" asChild>
-            <Link href="/dashboard/settings" aria-label="Configurar o painel">
-              <Settings className="h-4 w-4" />
-            </Link>
-          </Button>
-          <Button asChild>
-            <Link href="/dashboard/personal-finance">
-              <Plus className="h-4 w-4 mr-2" />
-              Novo lançamento
-            </Link>
-          </Button>
-        </div>
-      </div>
+    <div className="space-y-5 lg:space-y-6">
+      {/* O periodo mora NO CABECALHO, a direita, como no desenho novo -- o
+          `AcoesDoCabecalho` o desenha na vaga do cabecalho do layout. Fica
+          fora do mapa `blocos` pelo motivo de sempre: e a moldura da tela, e
+          se pudesse ser desligado em /dashboard/settings o painel ficaria sem
+          como sair do mes corrente. */}
+      <AcoesDoCabecalho>
+        <SeletorDePeriodo periodo={periodo} hoje={hoje} aoMudar={irPara} />
+      </AcoesDoCabecalho>
 
-      {/* Pagamento de alguem da familia esperando a confirmacao (081). Fora
-          do mapa `blocos` pelo mesmo motivo do seletor: e uma pendencia, nao
-          um bloco que se desliga. Some sozinho quando nao ha nada. */}
+      {/* Pagamento de alguem da familia esperando a confirmacao (081). Some
+          sozinho quando nao ha nada. */}
       <PagamentosParaLancar />
-
-      {/* O seletor fica FORA do mapa `blocos`, com o cabecalho e o estado
-          vazio: ele nao e um bloco de conteudo, e a moldura da tela. Se
-          entrasse no mapa, o usuario poderia desliga-lo em /dashboard/settings
-          e ficar sem como sair do mes corrente -- e, pior, sem nada na tela
-          explicando por que o painel nao navega mais. */}
-      <SeletorDePeriodo periodo={periodo} hoje={hoje} aoMudar={irPara} />
 
       {/* `aria-busy` alem da opacidade: quem usa leitor de tela nao ve o
           esmaecido, e sem isto ouviria os numeros do periodo anterior como se
@@ -1422,79 +1204,140 @@ function PainelCompleto() {
         aria-busy={atualizando}
         className={
           atualizando
-            ? "space-y-6 opacity-50 transition-opacity"
-            : "space-y-6 transition-opacity"
+            ? "space-y-5 lg:space-y-6 opacity-50 transition-opacity"
+            : "space-y-5 lg:space-y-6 transition-opacity"
         }
       >
+        {ve("vencidas") && blocos.vencidas}
 
-      {semNada && (
-        <Card className="border-dashed">
-          <CardContent className="flex flex-col items-center justify-center p-8 text-center">
-            <Wallet className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-medium mb-2">
-              Ainda não há nada para mostrar
-            </h3>
-            <p className="text-muted-foreground mb-4 max-w-md">
-              Cadastre uma conta e lance o primeiro gasto — ou importe o extrato
-              do banco e o app preenche o mês inteiro de uma vez.
-            </p>
-            <div className="flex gap-2 flex-wrap justify-center">
-              <Button asChild>
-                <Link href="/dashboard/personal-finance">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Lançar um gasto
-                </Link>
-              </Button>
+        {semNada && (
+          <CartaoDoPainel titulo="Ainda não há nada para mostrar" tom="tracejado">
+            <div className="flex flex-col items-center p-4 text-center">
+              <Wallet className="h-12 w-12 text-muted-foreground mb-4" />
+              <p className="text-muted-foreground mb-4 max-w-md">
+                Cadastre uma conta e lance o primeiro gasto — ou importe o
+                extrato do banco e o app preenche o mês inteiro de uma vez.
+              </p>
+              <div className="flex gap-2 flex-wrap justify-center">
+                <Button asChild>
+                  <Link href="/dashboard/movimentacoes/despesa">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Lançar um gasto
+                  </Link>
+                </Button>
+                <Button variant="outline" asChild>
+                  <Link href="/dashboard/statements">
+                    <FileUp className="h-4 w-4 mr-2" />
+                    Importar extrato
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          </CartaoDoPainel>
+        )}
+
+        {/* Linha 1: 55/45 no desktop. `grid-cols-1` explicito pelo motivo da
+            HMO-181 (sem ele, rolagem horizontal no celular). */}
+        {linha1.length > 0 && (
+          <div
+            className={`grid grid-cols-1 gap-5 lg:gap-6 ${
+              linha1.length === 2 ? "lg:grid-cols-[11fr_9fr]" : ""
+            }`}
+          >
+            {linha1.map((id) => (
+              <div key={id} className="min-w-0">
+                {blocos[id]}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Linha 2: tres colunas iguais no desktop largo. */}
+        {linha2.length > 0 && (
+          <div
+            className={`grid grid-cols-1 gap-5 lg:gap-6 ${
+              linha2.length >= 2 ? "md:grid-cols-2" : ""
+            } ${linha2.length === 3 ? "xl:grid-cols-3" : ""}`}
+          >
+            {linha2.map((id, i) => (
+              <div
+                key={id}
+                className={`min-w-0 ${
+                  linha2.length === 3 && i === 2 ? "md:col-span-2 xl:col-span-1" : ""
+                }`}
+              >
+                {blocos[id]}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Linha 3: Previsto x Realizado e Metas & Compromissos. */}
+        {linha3.length > 0 && (
+          <div
+            className={`grid grid-cols-1 gap-5 lg:gap-6 ${
+              linha3.length === 2 ? "lg:grid-cols-2" : ""
+            }`}
+          >
+            {linha3.map((id) => (
+              <div key={id} className="min-w-0">
+                {conteudoDaCelula(id)}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Abaixo da dobra, recolhido: os numeros de analise. O mapa de calor
+            mora aqui e nao na primeira tela (redesenho de 12/2026). */}
+        {(ve("resumo") || secundarios.length > 0) && (
+          <details className="group rounded-2xl border bg-card shadow-cartao">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-[15px] font-semibold sm:px-6 [&::-webkit-details-marker]:hidden">
+              <span>
+                Mais números do período
+                <span className="ml-2 text-xs font-normal text-muted-foreground">
+                  Receitas e despesas com previsão, custo fixo, saldo do mês,
+                  cartões e mapa de calor
+                </span>
+              </span>
+              <ChevronDown
+                className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+                aria-hidden="true"
+              />
+            </summary>
+            <div className="space-y-5 border-t p-4 sm:p-6 lg:space-y-6">
+              {ve("resumo") && numerosDoPeriodo}
+              {secundarios.map((id) => (
+                <div key={id}>{blocos[id]}</div>
+              ))}
+            </div>
+          </details>
+        )}
+
+        {/* Escondeu tudo. A tela inicial em branco e indistinguivel de tela
+            quebrada -- o caminho de volta tem que estar aqui. */}
+        {ordem.length === 0 && (
+          <CartaoDoPainel titulo="Todos os blocos estão ocultos" tom="tracejado">
+            <div className="flex flex-col items-center p-4 text-center">
+              <Settings className="h-10 w-10 text-muted-foreground mb-4" />
+              <p className="text-muted-foreground mb-4 max-w-md">
+                O painel está vazio porque nenhum bloco está marcado para
+                aparecer. Isso é uma configuração, não um erro.
+              </p>
               <Button variant="outline" asChild>
-                <Link href="/dashboard/statements">
-                  <FileUp className="h-4 w-4 mr-2" />
-                  Importar extrato
+                <Link href="/dashboard/settings">
+                  <Settings className="h-4 w-4 mr-2" />
+                  Escolher o que mostrar
                 </Link>
               </Button>
             </div>
-          </CardContent>
-        </Card>
-      )}
+          </CartaoDoPainel>
+        )}
 
-      {linhas.map((linha) =>
-        linha.length === 1 ? (
-          <div key={linha[0]}>{blocos[linha[0]]}</div>
-        ) : (
-          <div
-            key={linha.join("+")}
-            className="grid grid-cols-1 lg:grid-cols-2 gap-6"
-          >
-            {linha.map((id) => (
-              <div key={id}>{blocos[id]}</div>
-            ))}
-          </div>
-        )
-      )}
-
-      {/* Escondeu tudo. A tela inicial em branco e indistinguivel de tela
-          quebrada -- e quem esta olhando para ela ja nao lembra que foi ele
-          quem desligou os blocos, meses atras. O caminho de volta tem que
-          estar aqui, nao na memoria da pessoa. */}
-      {ordem.length === 0 && (
-        <Card className="border-dashed">
-          <CardContent className="flex flex-col items-center justify-center p-8 text-center">
-            <Settings className="h-10 w-10 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-medium mb-2">
-              Todos os blocos estão ocultos
-            </h3>
-            <p className="text-muted-foreground mb-4 max-w-md">
-              O painel está vazio porque nenhum bloco está marcado para
-              aparecer. Isso é uma configuração, não um erro.
-            </p>
-            <Button variant="outline" asChild>
-              <Link href="/dashboard/settings">
-                <Settings className="h-4 w-4 mr-2" />
-                Escolher o que mostrar
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      )}
+        <p className="text-center text-xs text-muted-foreground">
+          <Link href="/dashboard/settings" className="hover:text-foreground hover:underline">
+            Escolher os blocos do painel
+          </Link>
+        </p>
       </div>
     </div>
   );

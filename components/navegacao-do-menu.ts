@@ -128,7 +128,9 @@ export function ehGrupo(entrada: EntradaDoMenu): entrada is GrupoDeMenu {
  */
 export const menuAgrupado: EntradaDoMenu[] = [
   {
-    name: "Dashboard",
+    // "Início" desde o redesenho de 12/2026 (era "Dashboard"). O `href` e o
+    // mesmo: so o rotulo mudou.
+    name: "Início",
     href: "/dashboard",
     icon: LayoutDashboard,
   },
@@ -200,7 +202,7 @@ export const menuAgrupado: EntradaDoMenu[] = [
     // mesmo motivo que estao separadas em tela (HMO-166) -- quem cadastra uma
     // conta corrente nao quer ver campo de fatura, mas quem procura "onde o
     // dinheiro esta" procura as duas no mesmo lugar.
-    nome: "Contas e Cartões",
+    nome: "Contas & Cartões",
     icon: Wallet,
     itens: [
       {
@@ -390,27 +392,26 @@ export const menuAgrupado: EntradaDoMenu[] = [
     ],
   },
   {
-    // SOLTA, logo antes de Grupos (078). A casa e o pilar "financas da
-    // familia" do mapa do projeto: o mes de quem mora junto somado, as contas
-    // conjuntas e o dependente. Nao mora dentro de Grupos porque Grupos e uma
-    // tela solta (nao ha submenu onde por), e nao vira grupo de menu com Grupos
-    // porque a casa e a pergunta "como a familia fechou o mes", e nao "com quem
-    // eu divido a conta". Sem `requiredFeature`: so le o que os membros ja
-    // lancaram, como Receitas e Despesas.
-    name: "Casa",
-    href: "/dashboard/casa",
+    // CASA E GRUPOS VIRARAM UMA ENTRADA SO (redesenho de 12/2026). Eram duas
+    // telas soltas lado a lado, e as duas falam de dinheiro dividido com outras
+    // pessoas -- o mes da familia e os grupos de rateio. As rotas e o
+    // `requiredFeature` de Grupos continuam os mesmos; so passaram a morar no
+    // mesmo submenu.
+    nome: "Casa & Grupos",
     icon: Home,
-  },
-  {
-    // SOLTO, sem grupo, e com o `requiredFeature` que ele sempre teve. Dividir
-    // conta com outra pessoa nao e subassunto de movimentacao nem de conta: o
-    // grupo tem rateio, acerto e gente dentro, e a tela e a raiz de
-    // `/dashboard/expense-groups/[groupId]`. Agrupa-lo sozinho seria submenu
-    // para nao agrupar nada.
-    name: "Grupos",
-    href: "/dashboard/expense-groups",
-    icon: Users,
-    requiredFeature: "expense_groups",
+    itens: [
+      {
+        name: "Casa",
+        href: "/dashboard/casa",
+        icon: Home,
+      },
+      {
+        name: "Grupos",
+        href: "/dashboard/expense-groups",
+        icon: Users,
+        requiredFeature: "expense_groups",
+      },
+    ],
   },
   {
     // FERRAMENTAS: o que serve para OLHAR e ORGANIZAR o que ja esta lancado --
@@ -469,7 +470,8 @@ export const menuAgrupado: EntradaDoMenu[] = [
   {
     // CONTA E AJUSTES: quem eu sou, com quem estou conectado, como o app se
     // comporta -- e o Admin, que e a mesma familia (configuracao, nao dinheiro).
-    nome: "Conta e Ajustes",
+    // Era "Conta e Ajustes" ate o redesenho de 12/2026.
+    nome: "Configurações",
     icon: Settings,
     itens: [
       {
@@ -491,7 +493,9 @@ export const menuAgrupado: EntradaDoMenu[] = [
       // "Configurações" é como o app se comporta (o que aparece no painel, em que
       // ordem) e o que fazer com os seus dados (apagar tudo e recomeçar).
       {
-        name: "Configurações",
+        // "Preferências", e nao "Configurações": o grupo passou a se chamar
+        // assim, e um item com o mesmo nome do grupo se le como repetido.
+        name: "Preferências",
         href: "/dashboard/settings",
         icon: Settings,
       },
@@ -684,4 +688,36 @@ export function itemAtivoDoMenu(
   }
 
   return vencedor;
+}
+
+/**
+ * O NOME DA TELA ATUAL, para o titulo do cabecalho e da aba do navegador.
+ *
+ * Sai da MESMA lista plana e da MESMA regra de item ativo que o menu usa
+ * (`itemAtivoDoMenu`), para o titulo nunca discordar do item marcado. O
+ * `grupo` e o nome do submenu em que a tela mora (ou `null` para tela solta),
+ * e vira a trilha "Movimentações › Despesas" do cabecalho.
+ *
+ * Tela fora do menu (formulario de lancamento, detalhe de grupo...) cai no
+ * item do pai pelo prefixo; sem pai nenhum, `null`, e quem chama decide.
+ */
+export function telaDaRota(
+  caminho: string,
+  busca = ""
+): { nome: string; grupo: string | null } | null {
+  const href = itemAtivoDoMenu(
+    navigation.map((item) => item.href),
+    caminho,
+    busca
+  );
+  if (!href) return null;
+  for (const entrada of menuAgrupado) {
+    if (!ehGrupo(entrada)) {
+      if (entrada.href === href) return { nome: entrada.name, grupo: null };
+      continue;
+    }
+    const item = entrada.itens.find((i) => i.href === href);
+    if (item) return { nome: item.name, grupo: entrada.nome };
+  }
+  return null;
 }

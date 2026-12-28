@@ -199,6 +199,7 @@
 import { classificarConta } from "@/lib/net-worth";
 import { ehFatura } from "@/lib/card-invoice";
 import { lastDayOfMonth } from "@/lib/recurrence";
+import { diasRestantes } from "@/lib/dias-restantes";
 
 /** O que o calculo precisa saber sobre uma conta. */
 export interface ContaParaGastar {
@@ -431,9 +432,8 @@ export function fimDoMes(iso: string): string {
  * no meio.
  */
 export function diasRestantesNoMes(hoje: string): number {
-  const ultimo = Number(fimDoMes(hoje).slice(8, 10));
-  const dia = Number(hoje.slice(8, 10));
-  return Math.max(1, ultimo - dia + 1);
+  // A conta mora em lib/dias-restantes.ts desde o redesenho de 12/2026.
+  return diasRestantes(hoje, fimDoMes(hoje), "hoje");
 }
 
 /**
