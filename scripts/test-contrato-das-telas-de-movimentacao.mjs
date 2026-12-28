@@ -1969,8 +1969,11 @@ test("o par do REALIZADO tambem leva legenda dos dois lados (HMO-413)", () => {
   // cartoes principais (a dica no cabecalho, o link no rodape do cartao), e o
   // recorte vai ate o fim DESSE cartao -- o tile de Despesas e o «posso gastar»
   // ficam fora dele.
+  //
+  // Desde o redesenho de 12/2026 o cartao e um `<CartaoDoPainel>`, e o recorte
+  // fecha nele -- um `</Card>` mais abaixo engoliria os cartoes vizinhos.
   const inicio = painel.indexOf("{LEGENDA_DO_CUSTO_REALIZADO}");
-  const fim = painel.indexOf("</Card>", inicio);
+  const fim = painel.indexOf("</CartaoDoPainel>", inicio);
   assert.ok(
     inicio >= 0 && fim > inicio,
     "a legenda do «Realizado» do painel nao fecha o cartao: o recorte abaixo " +

@@ -35,7 +35,6 @@
 // acima do previsto", quando o que houve foi ausencia de previsao.
 // -----------------------------------------------------------------------------
 
-import { primeiraMaiuscula } from "@/lib/utils";
 import {
   BarraFina,
   CartaoDoPainel,
@@ -132,14 +131,16 @@ export function PrevistoXRealizado({
         : `${previsto.quantidade} contas e receitas`}{" "}
       com vencimento em {rotulo}. Gasto que não está na agenda (mercado,
       combustível, compras do dia) aparece só no realizado, então despesa
-      realizada acima da prevista é o normal. O realizado é o mesmo do
-      Resultado do mês, com o cartão pela fatura paga.
+      realizada acima da prevista é o normal.
     </Dica>
   );
 
   if (indisponivel) {
     return (
       <CartaoDoPainel titulo="Previsto x Realizado" tom="tracejado">
+        <p className="-mt-2 mb-3 text-xs text-muted-foreground first-letter:uppercase">
+          {rotulo}
+        </p>
         <p className="text-sm text-muted-foreground">
           Não foi possível ler se cada conta prevista é entrada ou saída, e sem
           isso o resultado previsto sairia errado. Os números do realizado
@@ -160,6 +161,11 @@ export function PrevistoXRealizado({
           </LinkDoRodape>
         }
       >
+        {/* So a PRIMEIRA letra em maiuscula, pelo CSS: `capitalize` punha
+            maiuscula em toda palavra ("Setembro De 2026"). */}
+        <p className="-mt-2 mb-3 text-xs text-muted-foreground first-letter:uppercase">
+          {rotulo}
+        </p>
         <p className="text-sm text-muted-foreground">
           Não havia nada previsto em {rotulo} — nenhuma conta ou receita na
           agenda. No período entraram{" "}
@@ -187,9 +193,16 @@ export function PrevistoXRealizado({
         </LinkDoRodape>
       }
     >
-      <p className="-mt-2 mb-4 text-xs text-muted-foreground">
-        {primeiraMaiuscula(rotulo)}
+      <p className="-mt-2 mb-4 text-xs text-muted-foreground first-letter:uppercase">
+        {rotulo}
       </p>
+      {/* O cabecalho da grade, so para leitor de tela: visualmente cada fila
+          diz "R$ realizado de R$ previsto", e quem ouve precisa saber qual
+          numero e qual coluna. A ordem e a das colunas de cada fila. */}
+      <div className="sr-only">
+        <span>Linha</span> <span>Previsto</span> <span>Realizado</span>{" "}
+        <span>Diferença</span>
+      </div>
       <div className="space-y-4">
         {linhas.map((linha) => {
           const ehEntrada = linha.chave === "entradas";
@@ -207,11 +220,15 @@ export function PrevistoXRealizado({
                 <span className="text-foreground/90">
                   {ehEntrada ? "Entradas (Receitas)" : "Saídas (Despesas)"}
                 </span>
+                {/* Os rotulos `sr-only` ficam colados no valor: "Realizado
+                    R$ X de Previsto R$ Y" para quem ouve. */}
                 <span className="text-muted-foreground">
+                  <span className="sr-only">Realizado </span>
                   <span className="font-semibold text-foreground">
                     {moeda(linha.realizado)}
                   </span>{" "}
-                  de {moeda(linha.previsto)}
+                  de <span className="sr-only">Previsto </span>
+                  {moeda(linha.previsto)}
                 </span>
               </div>
               {/* Cores DIFERENTES por linha: esmeralda para o que entra,
@@ -220,7 +237,11 @@ export function PrevistoXRealizado({
               <BarraFina
                 valor={fracao}
                 cor={ehEntrada ? "bg-progress" : "bg-primary"}
-                rotulo={`${ehEntrada ? "Entradas" : "Saídas"}: realizado sobre o previsto`}
+                rotulo={
+                  ehEntrada
+                    ? "O que entrou, sobre o previsto"
+                    : "O que saiu, sobre o previsto"
+                }
               />
               <p className="text-right text-xs text-muted-foreground">
                 Diferença:{" "}
