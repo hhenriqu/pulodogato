@@ -113,7 +113,8 @@
 // puro. Uma segunda implementacao aqui -- `new Date(iso)` no fuso local --
 // erraria por um dia na virada do mes em Sao Paulo, que foi o defeito que a
 // HMO-173 tirou do painel.
-import { addDays, diasEntre } from "@/lib/recurrence-detector";
+import { addDays } from "@/lib/recurrence-detector";
+import { diasInclusivos, diasRestantes } from "@/lib/dias-restantes";
 
 /** Um intervalo fechado nos dois extremos, em 'AAAA-MM-DD'. */
 export interface Janela {
@@ -372,7 +373,7 @@ export function estimativaVariavel(
     return { porDia: saneado, dias: 0, total: 0 };
   }
 
-  const dias = diasEntre(primeiro, janela.ate) + 1;
+  const dias = diasInclusivos(primeiro, janela.ate);
   return {
     porDia: saneado,
     dias,
@@ -446,5 +447,6 @@ export function sobraDoMes(entrada: {
  * Nunca menos que 1 (armadilha 6 de lib/safe-to-spend.ts).
  */
 export function diasQueFaltam(hoje: string, ate: string): number {
-  return Math.max(1, diasEntre(hoje, ate) + 1);
+  // A conta mora em lib/dias-restantes.ts desde o redesenho de 12/2026.
+  return diasRestantes(hoje, ate, "hoje");
 }

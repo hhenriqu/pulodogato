@@ -1,12 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { PWAWrapper } from "@/components/PWAWrapper";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ThemedToaster } from "@/components/ThemedToaster";
 import { THEME_COLOR, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+// A fonte da interface (redesenho de 12/2026). Exposta como variavel CSS para o
+// `font-sans` do Tailwind usar -- assim qualquer `font-sans` do app a herda.
+const fonteDaInterface = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -38,7 +44,10 @@ function resolveSiteUrl(): string {
 export const metadata: Metadata = {
   metadataBase: new URL(resolveSiteUrl()),
   title: {
-    default: "Pulo do Gato - Investimentos",
+    // O titulo de cada tela do painel e posto pelo layout do painel
+    // (components/TituloDaAba.tsx): as telas sao componentes de cliente e nao
+    // podem exportar `metadata`. Este e so o titulo de quem nao tem nenhum.
+    default: "Pulo do Gato",
     template: "%s | Pulo do Gato",
   },
   description:
@@ -211,7 +220,7 @@ export default function RootLayout({
         {/* Preload critical resources */}
         <link rel="dns-prefetch" href="//fonts.googleapis.com" />
       </head>
-      <body className={inter.className}>
+      <body className={`${fonteDaInterface.variable} font-sans`}>
         <ThemeProvider>
           <PWAWrapper>{children}</PWAWrapper>
           <ThemedToaster />

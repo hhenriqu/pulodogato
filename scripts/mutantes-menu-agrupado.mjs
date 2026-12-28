@@ -34,7 +34,7 @@ const mutantes = [
     // existencia das telas, que o `test:menu-papel` ja media antes.
     nome: "o menu volta a ser plano (um grupo deixa de ser grupo)",
     arquivo: NAVEGACAO,
-    de: '    nome: "Contas e Cartões",\n    icon: Wallet,\n    itens: [\n',
+    de: '    nome: "Contas & Cartões",\n    icon: Wallet,\n    itens: [\n',
     para: "",
   },
   {
@@ -230,8 +230,8 @@ const mutantes = [
   {
     nome: "o submenu fechado continua no DOM, so escondido",
     arquivo: SIDEBAR,
-    de: "          {aberto && (\n            <div id={idDoSubmenu} className=\"mt-1 space-y-1\">",
-    para: "          {true && (\n            <div id={idDoSubmenu} hidden={!aberto} className=\"mt-1 space-y-1\">",
+    de: "          {aberto && (\n            <div id={idDoSubmenu} className=\"mt-0.5 mb-1 space-y-0.5\">",
+    para: "          {true && (\n            <div id={idDoSubmenu} hidden={!aberto} className=\"mt-0.5 mb-1 space-y-0.5\">",
   },
   {
     nome: "o Sidebar deixa de pintar grupo (percorre so as telas soltas)",

@@ -8,6 +8,10 @@ import { DashboardHeader } from "@/components/DashboardHeader";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { PuxarParaAtualizar } from "@/components/PuxarParaAtualizar";
 import { AvisoEntrouComo } from "@/components/admin/AvisoEntrouComo";
+import {
+  CabecalhoDaTela,
+  ProvedorDoCabecalho,
+} from "@/components/CabecalhoDaTela";
 
 export default function DashboardLayout({
   children,
@@ -40,6 +44,7 @@ export default function DashboardLayout({
     // `min-h-app` e nao `min-h-screen`: no Safari do iPhone `100vh` conta a
     // tela COM a barra de endereco recolhida, uma altura que a pagina so tem
     // depois de rolar (ver app/globals.css).
+    <ProvedorDoCabecalho>
     <div className="min-h-app bg-background">
       {/*
         IMPRESSAO: o "Salvar em PDF" da tela de relatorios e um window.print(),
@@ -96,7 +101,8 @@ export default function DashboardLayout({
       </div>
 
       {/* Main content */}
-      <div className="lg:pl-64 print:pl-0">
+      {/* `lg:pl-[236px]` e a largura do menu lateral (components/Sidebar.tsx). */}
+      <div className="lg:pl-[236px] print:pl-0">
         {/*
           Espaço para o header fixo -- no papel nao ha header fixo.
 
@@ -110,7 +116,9 @@ export default function DashboardLayout({
           `app-header-offset` sai de `--app-header + --safe-top`, a mesma
           variavel que DashboardHeader usa para se medir.
         */}
-        <div className="app-header-offset print:hidden"></div>
+        {/* So no celular desde o redesenho de 12/2026: o desktop nao tem
+            mais barra fixa (ver components/DashboardHeader.tsx). */}
+        <div className="app-header-offset print:hidden lg:hidden"></div>
         {/*
           O aviso de "sem conexao / lancamentos esperando" mora aqui, e nao
           dentro de cada tela, por dois motivos: ele vale para o app inteiro, e
@@ -136,10 +144,17 @@ export default function DashboardLayout({
           botao fisico ha uma barra de gesto de 34px sobre o rodape da pagina,
           e o ultimo botao de cada tela ficava debaixo dela.
         */}
-        <main className="pt-6 pb-[calc(1.5rem_+_var(--safe-bottom))] px-4 sm:px-6 lg:px-8 print:p-0">
+        <main className="mx-auto w-full max-w-[1280px] pt-6 lg:pt-8 pb-[calc(1.5rem_+_var(--safe-bottom))] px-4 sm:px-6 lg:px-8 print:p-0">
+          {/* O cabecalho de linha unica (titulo, sino, tema, "+ Novo
+              lançamento"). Le a query da URL, dai o `<Suspense>` -- o mesmo
+              motivo do que envolve o Sidebar, mais acima. */}
+          <Suspense fallback={null}>
+            <CabecalhoDaTela user={user} />
+          </Suspense>
           {children}
         </main>
       </div>
     </div>
+    </ProvedorDoCabecalho>
   );
 }

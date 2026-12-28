@@ -311,8 +311,10 @@ const MUTANTES = [
       "o outro lado da mesma legenda. Ele e o numero MENOR dos dois, que e a " +
       "direcao em que a surpresa doi: quem ve R$ 700 no painel e R$ 1.000 na " +
       "aba precisa saber que os R$ 300 nao foram esquecidos",
-    de: '            {LEGENDA_DO_LIQUIDO}{" "}',
-    para: '            {""}{" "}',
+    // 14 espacos desde o redesenho de 12/2026: a legenda mora na `Dica` do
+    // cartao «Quanto posso gastar livre», um nivel mais funda.
+    de: '              {LEGENDA_DO_LIQUIDO}{" "}',
+    para: '              {""}{" "}',
     caso: "os DOIS numeros que vao discordar levam a legenda de cada um",
   },
 
@@ -386,12 +388,15 @@ const MUTANTES = [
     // de informacao. Desde 05/11/2026 a dica e o link moram no cartao
     // «Resultado do mes» dos cartoes principais, e a ancora e o `href` com a
     // classe do link do cartao (a classe e o que o torna unico).
+    // Desde o redesenho de 12/2026 o link mora no rodape do cartao, e a
+    // classe com `shrink-0` e o que o separa do «Abrir Despesas» do cartao
+    // «posso gastar», que tem a mesma cor de link.
     de:
-      "                href={rotaDaTelaDoLado(\"despesa\", periodo) as Route}\n" +
-      '                className="text-xs text-muted-foreground underline hover:text-foreground"',
+      "            href={rotaDaTelaDoLado(\"despesa\", periodo) as Route}\n" +
+      '            className="shrink-0 font-medium text-primary hover:underline"',
     para:
-      '                href={"/dashboard/despesas" as Route}\n' +
-      '                className="text-xs text-muted-foreground underline hover:text-foreground"',
+      '            href={"/dashboard/despesas" as Route}\n' +
+      '            className="shrink-0 font-medium text-primary hover:underline"',
     caso: "o par do REALIZADO tambem leva legenda dos dois lados",
   },
   {

@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ArrowLeft, Plus, CalendarClock } from "lucide-react";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, primeiraMaiuscula } from "@/lib/utils";
 import { dataCurtaNaTela } from "@/lib/data-na-tela";
 import { comOrigem } from "@/lib/retorno-do-lancamento";
 import { PARAM_DA_CONEXAO, type MesDaConexao } from "@/lib/conta-da-conexao";
@@ -185,7 +185,7 @@ function MesDaConexaoCard({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="capitalize">{nomeDoMes(mes.mes)}</CardTitle>
+        <CardTitle>{primeiraMaiuscula(nomeDoMes(mes.mes))}</CardTitle>
         <CardDescription>
           {mes.saldo > 0
             ? `${nome} ainda te paga ${formatCurrency(mes.saldo)} neste mês`

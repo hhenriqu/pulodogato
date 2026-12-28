@@ -97,7 +97,7 @@ export function TileRealizadoEPrevisao({
       <CardContent>
         <div className={`text-2xl font-bold ${cor}`}>{moeda(numeros.total)}</div>
         <p className="text-xs text-muted-foreground mt-1">
-          Total esperado <span className="capitalize">{rotulo}</span>
+          Total esperado · {rotulo}
         </p>
 
         <div className="grid grid-cols-2 gap-2 mt-3 pt-3 border-t">

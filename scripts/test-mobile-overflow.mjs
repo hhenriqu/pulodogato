@@ -252,9 +252,10 @@ test("Financas Pessoais: cabecalho empilha no celular", () => {
 
 test("Financas Pessoais: a linha de acao quebra, e com gap", () => {
   const fonte = ler(FINANCAS);
-  // `<PlanBadge` com o sinal de menor: o nome sozinho casa primeiro no import,
-  // que fica antes de qualquer <div> do arquivo.
-  const linha = linhaDeAcao(fonte, "<PlanBadge");
+  // Ancorada em "Importar extrato" desde o redesenho de 12/2026: o selo do
+  // plano (`<PlanBadge`, a ancora antiga) saiu do cabecalho das telas e mora
+  // so no menu lateral; a linha de acao agora tem Importar e Exportar.
+  const linha = linhaDeAcao(fonte, "Importar extrato");
 
   assert.ok(linha, "nao achei a linha de acao de " + FINANCAS);
   assert.match(linha, /\bflex-wrap\b/);
@@ -668,10 +669,14 @@ test("o header fixo desconta o recorte do topo", () => {
     (m) => m[1],
   );
 
+  // UM header fixo desde o redesenho de 12/2026: o do celular. O desktop
+  // perdeu a barra fixa (o sino e o tema foram para o cabecalho dentro da area
+  // principal, components/CabecalhoDaTela.tsx), e o espacador do layout passou
+  // a ser `lg:hidden`.
   assert.equal(
     fixos.length,
-    2,
-    `esperava os dois headers fixos (celular e desktop) e achei ${fixos.length}` +
+    1,
+    `esperava o header fixo do celular e achei ${fixos.length}` +
       " -- se o componente foi reescrito, este caso precisa ser reescrito com ele",
   );
 
@@ -728,10 +733,11 @@ test("o espacador e o header medem a mesma coisa, da mesma fonte", () => {
   const barras = [...header.matchAll(/className="([^"]*\bh-\d+\b[^"]*)"/g)].map(
     (x) => x[1],
   );
+  // Uma barra so desde o redesenho de 12/2026 -- ver o caso acima.
   assert.equal(
     barras.length,
-    2,
-    `esperava as duas barras internas com altura declarada e achei ${barras.length}`,
+    1,
+    `esperava a barra interna do celular com altura declarada e achei ${barras.length}`,
   );
   for (const classes of barras) {
     assert.match(
