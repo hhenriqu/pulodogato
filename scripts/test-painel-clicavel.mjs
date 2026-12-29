@@ -614,12 +614,6 @@ MODULOS["@/components/dashboard/FluxoDoMes"] = {
 MODULOS["@/components/dashboard/RodapeDoPainel"] = {
   RodapeDoPainel: () => null,
 };
-// A curva do Resultado busca /api/reports/cash-flow por conta propria, como os
-// widgets acima. Nula, e nao esboco, pelo motivo do aviso de pagamento abaixo:
-// nao muda a lista que "nenhum esboco novo" confere.
-MODULOS["@/components/dashboard/SerieDoResultado"] = {
-  SerieDoResultado: () => null,
-};
 MODULOS["@/components/pagamentos/PagamentosParaLancar"] = {
   PagamentosParaLancar: () => null,
 };
