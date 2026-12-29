@@ -19,24 +19,26 @@
   :root {
     /* Fundo gelo cinza-azulado da area principal; os cards e a sidebar sao
      * brancos por cima dele (redesenho de 12/2026). */
-    --background: 220 33% 97%;
-    --foreground: 221 39% 11%;
+    --background: 214 41% 97%;
+    --foreground: 222 47% 11%;
     /* Superficie elevada (cards, popovers) sobre o fundo da pagina. */
     --card: 0 0% 100%;
-    --card-foreground: 221 39% 11%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 221 39% 11%;
+    --popover-foreground: 222 47% 11%;
     /* Azul cobalto #2563EB: acoes, item ativo, links. */
     --primary: 221 83% 53%;
     --primary-foreground: 0 0% 100%;
     --primary-hover: 224 76% 48%;
     /* Fundo suave do item ativo e dos chips azuis (#EEF3FF). */
-    --primary-soft: 223 100% 97%;
-    --secondary: 216 33% 96%;
+    --primary-soft: 222 100% 97%;
+    /* Borda suave dos botoes tintados (#C7D7FE). */
+    --primary-borda: 223 97% 89%;
+    --secondary: 210 40% 96%;
     --secondary-foreground: 221 39% 11%;
-    --muted: 216 33% 96%;
+    --muted: 210 40% 96%;
     --muted-foreground: 215 19% 40%;
-    --accent: 216 33% 96%;
+    --accent: 210 40% 96%;
     --accent-foreground: 221 39% 11%;
 
     /* Cores semanticas de dinheiro e de estado. `destructive` tambem e o
@@ -52,7 +54,7 @@
     --success-foreground: 0 0% 100%;
     --success-soft: 163 55% 94%;
     /* Esmeralda das barras de progresso e do grafico (nao e cor de texto). */
-    --progress: 167 100% 36%;
+    --progress: 160 84% 39%;
     --warning: 32.1 94.6% 35%;
     --warning-foreground: 0 0% 100%;
     --info: 221 83% 53%;
@@ -68,7 +70,7 @@
     --alerta-borda: 45 79% 80%;
     --alerta-foreground: 44 70% 21%;
     /* Coral do badge do sino. */
-    --coral: 20 79% 56%;
+    --coral: 18 79% 56%;
     --coral-foreground: 0 0% 100%;
     /* Badge de contagem discreto (ex.: "+22" no menu). */
     --contagem: 219 56% 94%;
@@ -82,31 +84,77 @@
     --chart-4: 45 93% 47%;
     --chart-5: 215 16% 47%;
 
-    --border: 220 37% 93%;
+    --border: 220 35% 93%;
+    /* Divisorias internas, mais leves que a borda do card (#EEF2F6). */
+    --divisoria: 210 27% 95%;
+    /* Subcabecalho de grupo nas tabelas (#F8FAFC). */
+    --faixa: 210 40% 98%;
     --input: 220 30% 88%;
     --ring: 221 83% 53%;
     --radius: 0.625rem;
+
+    /* REFORMULACAO 12/2026 (mockups novos). */
+    /* Card-ancora: gradiente #162E5C -> #1D4ED8, texto branco. */
+    --hero-de: 220 62% 22%;
+    --hero-ate: 224 76% 48%;
+    --hero-foreground: 0 0% 100%;
+    /* Tooltip carvao #0F172A. */
+    --dica: 222 47% 11%;
+    --dica-foreground: 0 0% 100%;
+    /* Atraso longo (>7 dias): pilula #FEF2F2, texto #B91C1C. */
+    --atraso: 0 86% 97%;
+    --atraso-foreground: 0 74% 42%;
+    /* Atraso recente / fechada / aviso: pilula #FFFBEB, texto #B45309. */
+    --aviso: 48 100% 96%;
+    --aviso-foreground: 26 90% 37%;
+    /* Cores dos bancos e da composicao dos cartoes. */
+    --banco-nubank: 276 91% 43%;
+    --banco-c6: 221 39% 11%;
+    --composicao-fixo: 221 83% 53%;
+    --composicao-assinatura: 262 83% 58%;
+    --composicao-parcelado: 38 92% 50%;
+    --composicao-esporadico: 160 84% 39%;
+    /* Quadrados pasteis dos icones de categoria. */
+    --pastel-azul: 214 95% 93%;
+    --pastel-azul-foreground: 221 83% 45%;
+    --pastel-indigo: 226 100% 94%;
+    --pastel-indigo-foreground: 243 75% 50%;
+    --pastel-ambar: 48 96% 89%;
+    --pastel-ambar-foreground: 32 95% 38%;
+    --pastel-verde: 149 80% 90%;
+    --pastel-verde-foreground: 161 94% 26%;
+    --pastel-rosa: 327 73% 94%;
+    --pastel-rosa-foreground: 333 71% 45%;
+    --pastel-coral: 24 100% 93%;
+    --pastel-coral-foreground: 17 88% 40%;
+    --pastel-violeta: 269 100% 95%;
+    --pastel-violeta-foreground: 263 70% 50%;
+    --pastel-ceu: 204 94% 94%;
+    --pastel-ceu-foreground: 201 96% 32%;
+    --pastel-ardosia: 210 40% 94%;
+    --pastel-ardosia-foreground: 215 25% 35%;
   }
 
   .dark {
     /* Carvao neutro, no lugar do azul-marinho saturado de antes. */
-    --background: 220 13% 7%;
+    --background: 225 17% 8%;
     --foreground: 220 14% 92%;
     /* Mais claro que o --background de proposito: com os dois iguais um Card
      * fica invisivel no escuro, so a borda aparece. */
-    --card: 220 13% 11%;
+    --card: 223 18% 12%;
     --card-foreground: 220 14% 92%;
-    --popover: 220 13% 11%;
+    --popover: 223 18% 12%;
     --popover-foreground: 220 14% 92%;
     --primary: 219 95% 66%;
     --primary-foreground: 220 13% 9%;
     --primary-hover: 219 95% 72%;
     --primary-soft: 221 40% 18%;
-    --secondary: 220 11% 16%;
+    --primary-borda: 221 45% 32%;
+    --secondary: 222 17% 16%;
     --secondary-foreground: 220 14% 92%;
-    --muted: 220 11% 16%;
+    --muted: 222 17% 16%;
     --muted-foreground: 218 11% 65%;
-    --accent: 220 11% 16%;
+    --accent: 222 17% 16%;
     --accent-foreground: 220 14% 92%;
 
     /* Versoes mais claras e menos saturadas: as do tema claro sao escuras
@@ -139,9 +187,45 @@
     --chart-5: 215 16% 60%;
 
     /* Um pouco mais clara que --muted para a borda nao sumir na superficie. */
-    --border: 220 11% 20%;
+    --border: 221 17% 18%;
+    --divisoria: 222 17% 16%;
+    --faixa: 223 18% 14%;
     --input: 220 11% 24%;
     --ring: 219 95% 66%;
+
+    --hero-de: 220 55% 18%;
+    --hero-ate: 224 70% 42%;
+    --hero-foreground: 0 0% 100%;
+    --dica: 220 14% 92%;
+    --dica-foreground: 222 47% 11%;
+    --atraso: 0 45% 16%;
+    --atraso-foreground: 0 90% 76%;
+    --aviso: 38 45% 14%;
+    --aviso-foreground: 43 96% 62%;
+    --banco-nubank: 276 80% 62%;
+    --banco-c6: 220 9% 30%;
+    --composicao-fixo: 219 95% 66%;
+    --composicao-assinatura: 262 90% 72%;
+    --composicao-parcelado: 43 96% 56%;
+    --composicao-esporadico: 160 64% 48%;
+    --pastel-azul: 221 40% 20%;
+    --pastel-azul-foreground: 214 95% 75%;
+    --pastel-indigo: 243 30% 22%;
+    --pastel-indigo-foreground: 230 94% 80%;
+    --pastel-ambar: 38 40% 17%;
+    --pastel-ambar-foreground: 43 96% 62%;
+    --pastel-verde: 161 40% 15%;
+    --pastel-verde-foreground: 156 72% 60%;
+    --pastel-rosa: 333 35% 18%;
+    --pastel-rosa-foreground: 327 87% 78%;
+    --pastel-coral: 17 40% 17%;
+    --pastel-coral-foreground: 24 95% 70%;
+    --pastel-violeta: 263 35% 20%;
+    --pastel-violeta-foreground: 269 97% 82%;
+    --pastel-ceu: 201 45% 17%;
+    --pastel-ceu-foreground: 199 92% 70%;
+    --pastel-ardosia: 222 17% 18%;
+    --pastel-ardosia-foreground: 214 20% 75%;
   }
 }
 

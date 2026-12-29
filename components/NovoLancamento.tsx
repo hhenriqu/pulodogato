@@ -2,21 +2,14 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import Link from "next/link";
-import type { Route } from "next";
-import { ArrowRightLeft, Plus, TrendingDown, TrendingUp } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useOrigemDaTela } from "@/lib/hooks/useOrigemDaTela";
-import { comOrigem } from "@/lib/retorno-do-lancamento";
-import { ROTA_DA_TRANSFERENCIA } from "@/lib/transferencia";
 import { cn } from "@/lib/utils";
+import {
+  TIPOS_DE_LANCAMENTO,
+  UnifiedLaunchModal,
+} from "@/components/ds/UnifiedLaunchModal";
 
 /**
  * O UNICO "+ Novo lançamento" DO APP (redesenho de 12/2026).
@@ -42,31 +35,7 @@ import { cn } from "@/lib/utils";
  * `variante="barra"` e o "+" redondo do meio da barra inferior do celular
  * (components/BarraInferior.tsx); o do cabecalho so aparece do `lg` para cima.
  */
-const TIPOS = [
-  {
-    id: "despesa",
-    rotulo: "Despesa",
-    Icone: TrendingDown,
-    rota: "/dashboard/movimentacoes/despesa",
-    frase:
-      "Um gasto: compra no débito, no cartão (à vista ou parcelada), boleto ou Pix.",
-  },
-  {
-    id: "receita",
-    rotulo: "Receita",
-    Icone: TrendingUp,
-    rota: "/dashboard/movimentacoes/receita",
-    frase: "Dinheiro que entrou: salário, reembolso, venda, rendimento.",
-  },
-  {
-    id: "transferencia",
-    rotulo: "Transferência",
-    Icone: ArrowRightLeft,
-    rota: ROTA_DA_TRANSFERENCIA,
-    frase:
-      "Dinheiro que muda de conta sua para outra conta sua — não é gasto nem receita.",
-  },
-] as const;
+const TIPOS = TIPOS_DE_LANCAMENTO;
 
 type TipoDoLancamento = (typeof TIPOS)[number]["id"];
 
@@ -88,42 +57,14 @@ export function NovoLancamento({
   const [aberto, setAberto] = useState(false);
   const origem = useOrigemDaTela();
   const caminho = usePathname() ?? "";
-  const direto = TIPOS.find((t) => t.id === tipoDaTela(caminho)) ?? null;
+  const daTela = tipoDaTela(caminho);
+  const direto = TIPOS.find((t) => t.id === daTela) ?? null;
 
+  // O rotulo segue a tela ("+ Nova receita" em Receitas), mas o clique abre
+  // SEMPRE o mesmo modal unificado -- ja na aba do tipo da tela.
   const rotulo = direto
     ? `Nova ${direto.rotulo.toLowerCase()}`
     : "Novo lançamento";
-
-  const conteudoDoBotao =
-    variante === "barra" ? (
-      <>
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30">
-          <Plus className="h-6 w-6" aria-hidden="true" />
-        </span>
-        <span className="sr-only">{rotulo}</span>
-      </>
-    ) : (
-      <>
-        <Plus className="h-4 w-4" aria-hidden="true" />
-        {rotulo}
-      </>
-    );
-
-  const classeDaBarra =
-    "flex -mt-5 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
-  if (direto) {
-    const href = comOrigem(direto.rota, origem) as Route;
-    return variante === "barra" ? (
-      <Link href={href} className={cn(classeDaBarra, className)} aria-label={rotulo}>
-        {conteudoDoBotao}
-      </Link>
-    ) : (
-      <Button asChild className={cn("h-9 gap-1.5", className)}>
-        <Link href={href}>{conteudoDoBotao}</Link>
-      </Button>
-    );
-  }
 
   return (
     <>
@@ -131,58 +72,32 @@ export function NovoLancamento({
         <button
           type="button"
           onClick={() => setAberto(true)}
-          className={cn(classeDaBarra, className)}
+          className={cn(
+            "flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            className
+          )}
           aria-label={rotulo}
         >
-          {conteudoDoBotao}
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-transform active:scale-95">
+            <Plus className="h-6 w-6" aria-hidden="true" />
+          </span>
         </button>
       ) : (
         <Button
           onClick={() => setAberto(true)}
-          className={cn("h-9 gap-1.5", className)}
+          className={cn("h-9 gap-1.5 rounded-xl px-4 shadow-sm", className)}
         >
-          {conteudoDoBotao}
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          {rotulo}
         </Button>
       )}
 
-      <Dialog open={aberto} onOpenChange={setAberto}>
-        <DialogContent className="sm:max-w-md rounded-2xl">
-          <DialogHeader>
-            <DialogTitle>Novo lançamento</DialogTitle>
-            <DialogDescription>O que você quer lançar?</DialogDescription>
-          </DialogHeader>
-
-          <div className="grid gap-2">
-            {TIPOS.map((t) => (
-              <Link
-                key={t.id}
-                href={comOrigem(t.rota, origem) as Route}
-                onClick={() => setAberto(false)}
-                className="flex items-start gap-3 rounded-xl border bg-card p-3 text-left transition-colors hover:border-primary hover:bg-primary/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span
-                  className={cn(
-                    "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
-                    t.id === "despesa" && "bg-destructive/10 text-destructive",
-                    t.id === "receita" && "bg-success/10 text-success",
-                    t.id === "transferencia" && "bg-info/10 text-info"
-                  )}
-                >
-                  <t.Icone className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-semibold text-foreground">
-                    {t.rotulo}
-                  </span>
-                  <span className="block text-sm text-muted-foreground">
-                    {t.frase}
-                  </span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
+      <UnifiedLaunchModal
+        aberto={aberto}
+        aoMudarAberto={setAberto}
+        tipoInicial={daTela ?? "despesa"}
+        origem={origem}
+      />
     </>
   );
 }
