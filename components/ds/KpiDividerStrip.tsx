@@ -79,7 +79,7 @@ export function KpiDividerStrip({
             </p>
             <p
               className={cn(
-                "mt-1 break-words text-xl font-bold tracking-tight tabular-nums sm:text-2xl",
+                "mt-1 whitespace-nowrap text-xl font-bold tracking-tight tabular-nums sm:text-2xl",
                 COR_DO_VALOR[kpi.tom ?? "neutro"]
               )}
             >

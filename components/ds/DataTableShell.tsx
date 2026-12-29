@@ -1,4 +1,6 @@
-import { CSSProperties, ReactNode } from "react";
+"use client";
+
+import { CSSProperties, ReactNode, createContext, useContext } from "react";
 import { cn } from "@/lib/utils";
 import { Superficie } from "@/components/ds/Superficie";
 
@@ -18,25 +20,64 @@ import { Superficie } from "@/components/ds/Superficie";
  * desliga: a linha vira um item compacto de duas linhas, e cada tela decide o
  * que esconde com `hidden md:block`. Nada de rolagem horizontal na pagina.
  */
+/**
+ * A largura a partir da qual a tabela vira grade. Tabela de 7 colunas so
+ * cabe a partir de `xl` (com a sidebar de 216px); as mais estreitas, de `md`.
+ */
+export type QuebraDaTabela = "md" | "lg" | "xl";
+
+const QuebraDaTabelaCtx = createContext<QuebraDaTabela>("md");
+
+/** Classes literais: o Tailwind so gera o que le inteiro no fonte. */
+const GRADES: Record<
+  QuebraDaTabela,
+  { grade: string; cabecalho: string; barra: string }
+> = {
+  md: {
+    grade: "md:grid md:[grid-template-columns:var(--colunas)] md:items-center md:gap-x-4",
+    cabecalho: "md:grid",
+    barra: "md:flex-row md:items-center md:justify-between",
+  },
+  lg: {
+    grade: "lg:grid lg:[grid-template-columns:var(--colunas)] lg:items-center lg:gap-x-4",
+    cabecalho: "lg:grid",
+    barra: "lg:flex-row lg:items-center lg:justify-between",
+  },
+  xl: {
+    grade: "xl:grid xl:[grid-template-columns:var(--colunas)] xl:items-center xl:gap-x-4",
+    cabecalho: "xl:grid",
+    barra: "xl:flex-row xl:items-center xl:justify-between",
+  },
+};
+
+/** A classe de grade da linha, para linhas desenhadas fora deste arquivo. */
+export function useGradeDaTabela(): string {
+  return GRADES[useContext(QuebraDaTabelaCtx)].grade;
+}
+
 export function DataTableShell({
   colunas,
+  quebra = "md",
   children,
   className,
   "aria-label": ariaLabel,
 }: {
   colunas: string;
+  quebra?: QuebraDaTabela;
   children: ReactNode;
   className?: string;
   "aria-label"?: string;
 }) {
   return (
-    <Superficie
-      className={cn("overflow-hidden", className)}
-      style={{ "--colunas": colunas } as CSSProperties}
-      aria-label={ariaLabel}
-    >
-      {children}
-    </Superficie>
+    <QuebraDaTabelaCtx.Provider value={quebra}>
+      <Superficie
+        className={cn("overflow-hidden", className)}
+        style={{ "--colunas": colunas } as CSSProperties}
+        aria-label={ariaLabel}
+      >
+        {children}
+      </Superficie>
+    </QuebraDaTabelaCtx.Provider>
   );
 }
 
@@ -51,10 +92,12 @@ export function DataTableToolbar({
   titulo?: ReactNode;
   className?: string;
 }) {
+  const quebra = useContext(QuebraDaTabelaCtx);
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 px-4 py-4 sm:px-6 md:flex-row md:items-center md:justify-between",
+        "flex flex-col gap-3 px-4 py-4 sm:px-6",
+        GRADES[quebra].barra,
         className
       )}
     >
@@ -69,8 +112,6 @@ export function DataTableToolbar({
   );
 }
 
-const GRADE = "md:grid md:[grid-template-columns:var(--colunas)] md:items-center md:gap-x-4";
-
 export interface CelulaDoCabecalho {
   rotulo: ReactNode;
   alinhar?: "esquerda" | "direita" | "centro";
@@ -79,12 +120,14 @@ export interface CelulaDoCabecalho {
 
 /** Cabecalho de colunas: uppercase 11px, so no desktop. */
 export function DataTableHead({ celulas }: { celulas: CelulaDoCabecalho[] }) {
+  const quebra = useContext(QuebraDaTabelaCtx);
   return (
     <div
       role="row"
       className={cn(
         "hidden border-y border-divisoria bg-faixa px-6 py-2.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground",
-        GRADE
+        GRADES[quebra].grade,
+        GRADES[quebra].cabecalho
       )}
     >
       {celulas.map((c, i) => (
@@ -140,13 +183,14 @@ export function DataTableRow({
   destaque?: boolean;
   onClick?: () => void;
 }) {
+  const grade = useGradeDaTabela();
   return (
     <div
       role="row"
       onClick={onClick}
       className={cn(
         "group relative flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-divisoria px-4 py-3 last:border-b-0 sm:px-6 md:min-h-[52px] md:py-2",
-        GRADE,
+        grade,
         "transition-colors hover:bg-faixa/70",
         destaque && "bg-primary-soft/40",
         onClick && "cursor-pointer",

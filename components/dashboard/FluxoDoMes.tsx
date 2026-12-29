@@ -223,7 +223,7 @@ export function FluxoDoMes({
               <YAxis
                 domain={[0, teto]}
                 tickCount={4}
-                width={68}
+                width={74}
                 tickLine={false}
                 axisLine={false}
                 tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}

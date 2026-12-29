@@ -53,7 +53,7 @@
 // que o selo aponta.
 // ---------------------------------------------------------------------------
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import Link from "next/link";
 
@@ -75,6 +75,10 @@ export function LinhaDaParcelaDoMyBank({
   valor,
   aoAvisar,
   online = true,
+  icone,
+  iconeDaOrigem,
+  selecao,
+  dataNaTabela,
 }: {
   parcela: ParcelaDevidaNaAgenda;
   /** O valor JA FORMATADO pela tela -- a mesma `moeda()` das outras linhas. */
@@ -82,6 +86,14 @@ export function LinhaDaParcelaDoMyBank({
   /** Recarregar a agenda: o `reported` muda o rotulo desta linha. */
   aoAvisar: () => void | Promise<void>;
   online?: boolean;
+  /** O quadrado da categoria, desenhado pela tela (components/ds). */
+  icone?: ReactNode;
+  /** O icone da pilula de origem. */
+  iconeDaOrigem?: ReactNode;
+  /** A caixa de selecao da coluna ☐. */
+  selecao?: ReactNode;
+  /** A data ja formatada pela tela ("01 nov 2026"). */
+  dataNaTabela?: string;
 }) {
   const [avisando, setAvisando] = useState(false);
 
@@ -124,52 +136,91 @@ export function LinhaDaParcelaDoMyBank({
     }
   }
 
+  const nDias = Math.abs(dias);
+  // A tarja do prazo com o tom do atraso (ver LinhaDaContaDoGrupo).
+  const tomDoPrazo = vencida
+    ? nDias > 7
+      ? "bg-atraso text-atraso-foreground"
+      : "bg-aviso text-aviso-foreground"
+    : dias === 0
+      ? "bg-aviso text-aviso-foreground"
+      : "bg-muted text-muted-foreground";
+
   return (
     <div
-      className="border-b border-border py-3 last:border-0"
+      role="row"
+      // A MESMA linha de tabela de components/grupos/LinhaDaContaDoGrupo.tsx
+      // (`LINHA_DA_TABELA`), repetida literal: a sonda desta linha roda sem
+      // aquele modulo.
+      className="group relative flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-divisoria px-4 py-3 transition-colors last:border-b-0 hover:bg-faixa/70 sm:px-6 xl:grid xl:min-h-[56px] xl:items-center xl:gap-x-4 xl:py-2 xl:[grid-template-columns:var(--colunas)]"
       // O ID DA PARCELA NO DOM, e nao so na memoria do React: e por ele que a
       // sonda de `/dashboard/bills` conta quantas vezes a mesma parcela esta
       // desenhada na pagina (HMO-386). Sem um marcador a contagem teria de sair
       // do TEXTO, e a descricao e do emprestimo -- as parcelas dele a repetem.
       data-parcela-do-mybank={parcela.mybank_installment_id}
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          {/* A MESMA tarja neutra da fatura sintetizada: divida de MyBank nao
-              tem categoria (ela nao e linha de `scheduled_transactions`). */}
-          <div className="mt-1 h-8 w-1 rounded" style={{ backgroundColor: "#94a3b8" }} />
-          <div className="min-w-0">
-            <p className="truncate font-medium text-foreground">{parcela.description}</p>
-            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <span>{dataOuMomentoNaTela(parcela.due_date)}</span>
-              {/* O SELO. Sem ele esta linha e INDISTINGUIVEL de uma conta de
-                  luz: mesmo formato, mesmo vencimento, mesmo valor -- e as duas
-                  se pagam de formas diferentes. O link leva a divida inteira,
-                  que e onde o nome de quem emprestou aparece. */}
-              <Link href={ENDERECO_DA_DIVIDA} className="hover:underline">
-                <Badge variant="outline" data-selo-do-mybank>
-                  {parcela.selo}
-                </Badge>
-              </Link>
-              <span data-parcela-rotulo className="text-xs">
-                parcela {parcela.installment_number} de {parcela.installment_total}
-              </span>
-            </div>
-          </div>
+      <div className="hidden xl:flex">{selecao}</div>
+
+      <div className="order-1 flex min-w-0 flex-1 items-center gap-3 xl:order-none">
+        {icone}
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium text-foreground">{parcela.description}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            <span className="xl:hidden">
+              {dataNaTabela ?? dataOuMomentoNaTela(parcela.due_date)} ·{" "}
+            </span>
+            <span data-parcela-rotulo>
+              parcela {parcela.installment_number} de {parcela.installment_total}
+            </span>
+          </p>
         </div>
+      </div>
 
-        <div className="flex items-center gap-3 sm:justify-end">
-          <div className="text-right">
-            <p className="font-semibold text-foreground">{valor}</p>
-            <Badge variant={vencida ? "destructive" : "secondary"} className="mt-1 whitespace-nowrap">
-              {vencida
-                ? `${Math.abs(dias)} ${Math.abs(dias) === 1 ? "dia" : "dias"} em atraso`
-                : dias === 0
-                  ? "vence hoje"
-                  : `em ${dias} dia(s)`}
-            </Badge>
-          </div>
+      <div className="hidden text-sm text-foreground/80 tabular-nums xl:block">
+        {dataNaTabela ?? dataOuMomentoNaTela(parcela.due_date)}
+      </div>
 
+      {/* O SELO, na coluna ORIGEM. Sem ele esta linha e INDISTINGUIVEL de uma
+          conta de luz: mesmo formato, mesmo vencimento, mesmo valor -- e as
+          duas se pagam de formas diferentes. O link leva a divida inteira,
+          que e onde o nome de quem emprestou aparece. */}
+      <div className="order-5 min-w-0 xl:order-none">
+        <Link href={ENDERECO_DA_DIVIDA} className="hover:underline">
+          <Badge
+            variant="outline"
+            data-selo-do-mybank
+            className="max-w-full gap-1 truncate rounded-full font-medium text-muted-foreground"
+          >
+            {iconeDaOrigem}
+            {parcela.selo}
+          </Badge>
+        </Link>
+      </div>
+
+      <div className="order-4 max-xl:ml-11 xl:order-none">
+        <span
+          className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium tabular-nums ${tomDoPrazo}`}
+        >
+          {vencida ? (
+            <>
+              {nDias} {nDias === 1 ? "dia" : "dias"}
+              <span className="sr-only"> em atraso</span>
+            </>
+          ) : dias === 0 ? (
+            "vence hoje"
+          ) : (
+            `em ${dias} dia(s)`
+          )}
+        </span>
+      </div>
+
+      <p className="order-2 shrink-0 text-right text-sm font-semibold text-foreground tabular-nums xl:order-none">
+        {valor}
+      </p>
+
+      <div aria-hidden="true" className="order-3 h-0 basis-full xl:hidden" />
+
+      <div className="order-6 ml-auto flex min-w-0 items-center justify-end gap-2 xl:order-none xl:ml-0">
           {podeAvisar ? (
             <Button
               size="sm"
@@ -192,7 +243,6 @@ export function LinhaDaParcelaDoMyBank({
               {ROTULO_DE_AVISAR} · falta quem emprestou confirmar
             </span>
           )}
-        </div>
       </div>
     </div>
   );
