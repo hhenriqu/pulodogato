@@ -81,7 +81,7 @@ interface Props {
    *  - `pilula`    "< Dezembro 2026 >" pequeno, no cabecalho do celular.
    * Os recortes leem o MESMO `periodo` e mudam pelo MESMO `aoMudar`.
    */
-  variante?: "completo" | "titulo" | "controles" | "pilula";
+  variante?: "completo" | "titulo" | "controles" | "pilula" | "caixa";
 }
 
 export function SeletorDePeriodo({
@@ -128,12 +128,16 @@ export function SeletorDePeriodo({
 
   const rotuloCapital = primeiraMaiuscula(rotuloDoPeriodo(periodo));
 
-  if (variante === "titulo" || variante === "pilula") {
+  if (variante === "titulo" || variante === "pilula" || variante === "caixa") {
     const grande = variante === "titulo";
-    const curto = grande ? rotuloCapital : rotuloCapital.replace(/^(\S+) de (\d{4})$/, "$1 $2");
+    const caixa = variante === "caixa";
+    const curto =
+      grande || caixa ? rotuloCapital : rotuloCapital.replace(/^(\S+) de (\d{4})$/, "$1 $2");
     const classeDaSeta = grande
       ? "flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground"
-      : "flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground";
+      : caixa
+        ? "flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+        : "flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground";
     return (
       <div
         role="group"
@@ -141,7 +145,9 @@ export function SeletorDePeriodo({
         className={
           grande
             ? "-ml-2 flex items-center gap-1"
-            : "mt-0.5 inline-flex h-7 items-center rounded-full border bg-card shadow-sm"
+            : caixa
+              ? "inline-flex h-9 items-center gap-0.5 rounded-xl border bg-card px-0.5 shadow-sm"
+              : "mt-0.5 inline-flex h-7 items-center rounded-full border bg-card shadow-sm"
         }
       >
         <button
@@ -157,7 +163,9 @@ export function SeletorDePeriodo({
           className={
             grande
               ? "whitespace-nowrap text-2xl font-bold tracking-tight text-foreground lg:text-[28px]"
-              : "whitespace-nowrap text-xs font-semibold text-foreground"
+              : caixa
+                ? "whitespace-nowrap px-1 text-sm font-semibold text-foreground"
+                : "whitespace-nowrap text-xs font-semibold text-foreground"
           }
         >
           {curto}

@@ -113,19 +113,19 @@ test("cada numero sai no cartao certo -- e nao no do lado", () => {
   // O par rotulo+numero, na ordem em que o HTML os emite. E a unica forma de
   // afirmar POSICAO: os tres numeros aparecem no HTML de qualquer jeito, e
   // trocados dois a dois o `includes` de cada um continuaria verde.
-  assert.ok(t.includes("Total R$ 3.090,10"), `Total fora de lugar em: ${t}`);
-  assert.ok(t.includes("Previsto R$ 159,90"), `Previsto fora de lugar em: ${t}`);
+  assert.ok(t.includes("Total em despesas R$ 3.090,10"), `Total fora de lugar em: ${t}`);
+  assert.ok(t.includes("Previsto no período R$ 159,90"), `Previsto fora de lugar em: ${t}`);
   assert.ok(
-    t.includes("Realizado R$ 2.930,20"),
+    t.includes("Realizado no período R$ 2.930,20"),
     `Realizado fora de lugar em: ${t}`
   );
 
   // CONTROLE: os dois pares que o defeito produziria. Sem estas negacoes, a
   // assercao acima passaria verde num HTML que mostra os tres numeros em
   // qualquer ordem.
-  assert.ok(!t.includes("Previsto R$ 2.930,20"));
-  assert.ok(!t.includes("Realizado R$ 159,90"));
-  assert.ok(!t.includes("Total R$ 159,90"));
+  assert.ok(!t.includes("Previsto no período R$ 2.930,20"));
+  assert.ok(!t.includes("Realizado no período R$ 159,90"));
+  assert.ok(!t.includes("Total em despesas R$ 159,90"));
 });
 
 test("a legenda do Total diz que ele e previsto + realizado", () => {
@@ -135,7 +135,7 @@ test("a legenda do Total diz que ele e previsto + realizado", () => {
   const t = texto(render());
   assert.ok(t.includes("previsto + realizado"));
   // E a contagem de linhas, que e o que liga o numero a lista logo abaixo.
-  assert.ok(t.includes("3 lançamento(s)"));
+  assert.ok(t.includes("3 lançamentos"));
 });
 
 test("as legendas de Previsto e Realizado vem do catalogo, nao do JSX", () => {
@@ -175,7 +175,7 @@ test("sem leitura NAO sai numero nenhum -- nem R$ 0,00", () => {
   }
   // E a contagem tambem vira travessao, pelo mesmo motivo: "0 lançamento(s)" e
   // o mesmo zero confiante em outra forma.
-  assert.ok(!t.includes("lançamento(s)"), `afirmou contagem sem leitura: ${t}`);
+  assert.ok(!t.includes("lançamento"), `afirmou contagem sem leitura: ${t}`);
 });
 
 test("sem rede e com erro do servidor tambem nao imprimem valor", () => {
@@ -213,7 +213,7 @@ test("o vencido aparece como nota, com o valor e a contagem", () => {
   const visto = visivel(
     render({ vencido: { total: 400, quantidade: 2 }, resumo: RESUMO })
   );
-  assert.ok(visto.includes("Previsto R$ 159,90"));
+  assert.ok(visto.includes("Previsto no período R$ 159,90"));
   assert.ok(!t.includes("R$ 559,90"));
 });
 

@@ -725,7 +725,8 @@ function PainelCompleto() {
               )}
               <Dica rotulo="Como o realizado é contado">
                 Receitas menos Despesas já realizadas no período.{" "}
-                {LEGENDA_DO_CARTAO.fatura} {LEGENDA_DO_CUSTO_REALIZADO}
+                {LEGENDA_DO_CARTAO.fatura}{" "}
+                {LEGENDA_DO_CUSTO_REALIZADO}{" "}
               </Dica>
             </span>
             <Link
@@ -797,8 +798,9 @@ function PainelCompleto() {
                   O que sobra até {diaEMes(periodo.ate)}: Receitas menos Despesas
                   {ehPeriodoCorrente(periodo, hoje) ? " do mês" : " do período"}
                   {sobra.reservaDeMetas > 0 ? ", e o que falta nas metas" : ""}.{" "}
-                  {LEGENDA_DO_LIQUIDO} A barra é quanto das Receitas as Despesas já
-                  realizadas consumiram.{" "}
+                  {LEGENDA_DO_LIQUIDO}{" "}
+                  A barra é quanto das Receitas as Despesas já realizadas
+                  consumiram.{" "}
                   {possoGastar.metas.length > 0 &&
                     `Metas: ${possoGastar.metas
                       .map((m) => `${m.title} ${moeda(m.reserva)}`)

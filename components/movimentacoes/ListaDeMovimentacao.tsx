@@ -375,6 +375,14 @@ export function ListaDeMovimentacao({
   /** A conta prevista aberta no formulario em linha, e os tres campos dela. */
   const [editando, setEditando] = useState<LinhaDaTela | null>(null);
   /**
+   * O FILTRO DA LISTA (Todos | Realizados | Previstos), como as abas da tabela
+   * do redesenho de 12/2026. So ESCONDE uma das duas secoes: os numeros dos
+   * cartoes e os subtotais de cada secao nao mudam com ele.
+   */
+  const [mostrar, setMostrar] = useState<"todos" | "realizados" | "previstos">(
+    "todos"
+  );
+  /**
    * A linha fixa cuja exclusao esta esperando a pergunta do alcance. `null`
    * quando o dialogo esta fechado.
    */
@@ -1223,6 +1231,58 @@ export function ListaDeMovimentacao({
             </Card>
           )}
 
+          {/* O TITULO DA LISTA E O FILTRO -- botoes simples, e nao o
+              SegmentedTabs do DS: esta lista roda numa sonda de navegador
+              que carrega so os modulos dela. */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-foreground">
+                Lançamentos de {tela.titulo.toLowerCase().replace(/s$/, "")}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {carregando
+                  ? "Carregando…"
+                  : `${previstas.length + realizadas.length} ${
+                      previstas.length + realizadas.length === 1
+                        ? "lançamento"
+                        : "lançamentos"
+                    } no período`}
+              </p>
+            </div>
+            <div
+              role="tablist"
+              aria-label="Filtrar lançamentos"
+              className="inline-flex max-w-full items-center gap-0.5 self-start overflow-x-auto rounded-xl bg-muted p-1 sm:self-auto"
+            >
+              {(
+                [
+                  ["todos", "Todos", previstas.length + realizadas.length],
+                  ["realizados", "Realizados", realizadas.length],
+                  ["previstos", "Previstos", previstas.length],
+                ] as const
+              ).map(([valor, rotulo, quantos]) => (
+                <button
+                  key={valor}
+                  type="button"
+                  role="tab"
+                  aria-selected={mostrar === valor}
+                  onClick={() => setMostrar(valor)}
+                  className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                    mostrar === valor
+                      ? "bg-card text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {rotulo}
+                  {!carregando && (
+                    <span className="ml-1 tabular-nums opacity-70">({quantos})</span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {mostrar !== "realizados" && (
           <SecaoDaTela
             titulo="Previsto no período"
             icone={<CalendarClock className="h-4 w-4 text-warning" />}
@@ -1282,6 +1342,7 @@ export function ListaDeMovimentacao({
             aparencia={aparencia}
             acoes={acoes}
           />
+          )}
 
           {/*
             "ELA PAGOU; EU CONFIRMO" -- HMO-366, fase F4 da HMO-360.
@@ -1361,6 +1422,7 @@ export function ListaDeMovimentacao({
             </Card>
           )}
 
+          {mostrar !== "previstos" && (
           <SecaoDaTela
             titulo="Realizado no período"
             icone={<CheckCircle2 className="h-4 w-4 text-success" />}
@@ -1375,6 +1437,7 @@ export function ListaDeMovimentacao({
             aparencia={aparencia}
             acoes={acoes}
           />
+          )}
 
           {/*
             O ACERTO JA CONFIRMADO, QUE E A PEGADINHA DE UX DESTA FASE -- HMO-366.
