@@ -44,9 +44,15 @@ import { cn } from "@/lib/utils";
 
 interface TituloPedido {
   titulo: string;
-  subtitulo?: ReactNode;
+  subtitulo?: string;
   /** Mostra a trilha ("Planejamento ›") acima do titulo grande. */
   migalha?: boolean;
+  /**
+   * O titulo visivel vem da tela, por `JuntoAoTitulo` (o Inicio usa o proprio
+   * seletor "< Dezembro de 2026 >" como titulo). O `titulo` vira so o da aba
+   * e o do leitor de tela.
+   */
+  tituloProprio?: boolean;
   /** No celular o titulo some (o Inicio abre direto no Hero). */
   ocultarNoCelular?: boolean;
 }
@@ -73,6 +79,8 @@ interface ContextoDoCabecalho {
   registrarVagaMovel: (el: HTMLElement | null) => void;
   vagaCta: HTMLElement | null;
   registrarVagaCta: (el: HTMLElement | null) => void;
+  vagaSubtitulo: HTMLElement | null;
+  registrarVagaSubtitulo: (el: HTMLElement | null) => void;
   ctasProprios: number;
   contarCta: (delta: number) => void;
 }
@@ -85,6 +93,7 @@ export function ProvedorDoCabecalho({ children }: { children: ReactNode }) {
   const [vagaTitulo, registrarVagaTitulo] = useState<HTMLElement | null>(null);
   const [vagaMovel, registrarVagaMovel] = useState<HTMLElement | null>(null);
   const [vagaCta, registrarVagaCta] = useState<HTMLElement | null>(null);
+  const [vagaSubtitulo, registrarVagaSubtitulo] = useState<HTMLElement | null>(null);
   const [ctasProprios, setCtas] = useState(0);
   const contarCta = useCallback((delta: number) => setCtas((n) => n + delta), []);
   const valor = useMemo(
@@ -99,10 +108,12 @@ export function ProvedorDoCabecalho({ children }: { children: ReactNode }) {
       registrarVagaMovel,
       vagaCta,
       registrarVagaCta,
+      vagaSubtitulo,
+      registrarVagaSubtitulo,
       ctasProprios,
       contarCta,
     }),
-    [pedido, vaga, vagaTitulo, vagaMovel, vagaCta, ctasProprios, contarCta]
+    [pedido, vaga, vagaTitulo, vagaMovel, vagaCta, vagaSubtitulo, ctasProprios, contarCta]
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }
@@ -111,20 +122,22 @@ export function ProvedorDoCabecalho({ children }: { children: ReactNode }) {
  * Pede o titulo grande no cabecalho enquanto a tela estiver montada. Ao sair,
  * devolve o titulo da rota -- senao a tela seguinte herdaria o da anterior.
  *
- * O `subtitulo` pode ser texto ou um no (ex.: "Faltam 3 dias · ● 2 vencidas").
+ * So TEXTO aqui (titulo e subtitulo): um no React mudaria a cada render e o
+ * efeito pediria de novo para sempre. Conteudo rico vai por portal --
+ * `JuntoAoTitulo` e `SubtituloDoCabecalho`.
  */
 export function useTituloDaTela(
   titulo: string,
-  subtitulo?: ReactNode,
-  opcoes: { migalha?: boolean; ocultarNoCelular?: boolean } = {}
+  subtitulo?: string,
+  opcoes: { migalha?: boolean; ocultarNoCelular?: boolean; tituloProprio?: boolean } = {}
 ) {
   const ctx = useContext(Contexto);
   const pedir = ctx?.pedir;
-  const { migalha, ocultarNoCelular } = opcoes;
+  const { migalha, ocultarNoCelular, tituloProprio } = opcoes;
   useEffect(() => {
     if (!pedir) return;
-    pedir({ titulo, subtitulo, migalha, ocultarNoCelular });
-  }, [pedir, titulo, subtitulo, migalha, ocultarNoCelular]);
+    pedir({ titulo, subtitulo, migalha, ocultarNoCelular, tituloProprio });
+  }, [pedir, titulo, subtitulo, migalha, ocultarNoCelular, tituloProprio]);
   useEffect(() => {
     if (!pedir) return;
     return () => pedir(null);
@@ -148,6 +161,12 @@ function portalPara(
 export function AcoesDoCabecalho({ children }: { children: ReactNode }) {
   const ctx = useContext(Contexto);
   return portalPara(ctx, ctx?.vaga ?? null, children);
+}
+
+/** Uma linha rica sob o titulo ("Faltam 3 dias · ● 2 vencidas"). */
+export function SubtituloDoCabecalho({ children }: { children: ReactNode }) {
+  const ctx = useContext(Contexto);
+  return portalPara(ctx, ctx?.vagaSubtitulo ?? null, children);
 }
 
 /** Colado ao titulo (o seletor de mes inline). */
@@ -232,16 +251,22 @@ export function CabecalhoDaTela({ user }: { user: User | null }) {
           <>
             {pedido.migalha && trilha}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <h1 className="text-2xl font-bold tracking-tight text-foreground lg:text-[28px]">
+              <h1
+                className={cn(
+                  "text-2xl font-bold tracking-tight text-foreground lg:text-[28px]",
+                  pedido.tituloProprio && "sr-only"
+                )}
+              >
                 {pedido.titulo}
               </h1>
               <div ref={ctx?.registrarVagaTitulo} className="contents" />
             </div>
             {pedido.subtitulo && (
-              <div className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 text-sm text-muted-foreground">
                 {pedido.subtitulo}
-              </div>
+              </p>
             )}
+            <div ref={ctx?.registrarVagaSubtitulo} className="contents" />
           </>
         ) : (
           tela && (

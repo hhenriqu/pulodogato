@@ -35,7 +35,7 @@ export function HeroCobaltCard({
   return (
     <section
       className={cn(
-        "relative isolate flex min-w-0 flex-col overflow-hidden rounded-3xl bg-hero p-5 text-hero-foreground shadow-elevada sm:p-6",
+        "relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-3xl bg-hero p-5 text-hero-foreground shadow-elevada sm:p-6",
         className
       )}
     >
@@ -59,9 +59,12 @@ export function HeroCobaltCard({
       {meio && <div className="mt-4">{meio}</div>}
       {children}
       {rodape && (
-        <footer className="mt-auto border-t border-hero-foreground/15 pt-4 text-[13px] text-hero-foreground/75 tabular-nums [margin-top:max(1.25rem,auto)]">
-          {rodape}
-        </footer>
+        <>
+          <div aria-hidden="true" className="min-h-5 flex-1" />
+          <footer className="border-t border-hero-foreground/15 pt-4 text-[13px] text-hero-foreground/75 tabular-nums">
+            {rodape}
+          </footer>
+        </>
       )}
     </section>
   );

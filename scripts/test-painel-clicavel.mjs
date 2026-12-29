@@ -365,7 +365,11 @@ const PARTES = [
   // vencidas e o cartao das contas vao REAIS -- nao buscam rede nenhuma, e o
   // «Abrir Despesas» e o «Comparar em Despesas» agora moram dentro da moldura.
   "components/dashboard/CartaoDoPainel.js",
-  "components/dashboard/FaixaDeVencidas.js",
+  "components/dashboard/VencidasCompacto.js",
+  // Reformulacao 12/2026: o card-ancora (Hero) e o selo do banco vao REAIS --
+  // o «Abrir Despesas» mora dentro do Hero, e o selo nao busca rede.
+  "components/ds/HeroCobaltCard.js",
+  "components/ds/BancoBadge.js",
   "components/dashboard/ContasEFaturas.js",
   PAGINA_COMPILADA,
 ];
@@ -534,6 +538,7 @@ MODULOS["lucide-react"] = new Proxy({}, {
 
 MODULOS["@/lib/utils"] = {
   cn: (...partes) => partes.filter(Boolean).join(" "),
+  primeiraMaiuscula: (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t),
 };
 MODULOS["class-variance-authority"] = { cva: (base) => () => base };
 MODULOS["@radix-ui/react-slot"] = {
@@ -586,6 +591,25 @@ MODULOS["@/components/SemRede"] = {
 MODULOS["@/components/CabecalhoDaTela"] = {
   useTituloDaTela: () => {},
   AcoesDoCabecalho: (props) => props.children,
+  // Reformulacao 12/2026: as outras vagas do cabecalho. Fora do layout, o
+  // componente real desenha no proprio lugar -- aqui, o titulo e o subtitulo
+  // nao interessam a nenhuma assercao, e o MesNoCabecalho so desenha no
+  // celular, entao os tres ficam vazios (nao mudam a lista de esbocos).
+  JuntoAoTitulo: () => null,
+  SubtituloDoCabecalho: () => null,
+  MesNoCabecalho: () => null,
+  CtaDoCabecalho: (props) => props.children,
+};
+// O "Fluxo do mês" (reformulacao 12/2026) busca a propria curva em
+// /api/reports/lancamentos -- como os widgets acima, fica fora da rede da
+// sonda. O esboco desenha so acaoDoRodape, que e da PAGINA: e la que mora o
+// «Comparar em Despesas» que os casos abaixo medem.
+MODULOS["@/components/dashboard/FluxoDoMes"] = {
+  FluxoDoMes: (props) => React.createElement("div", null, props.acaoDoRodape),
+};
+// O rodape de Casa/Metas busca /api/expense-groups/my-balance. Nulo.
+MODULOS["@/components/dashboard/RodapeDoPainel"] = {
+  RodapeDoPainel: () => null,
 };
 // A curva do Resultado busca /api/reports/cash-flow por conta propria, como os
 // widgets acima. Nula, e nao esboco, pelo motivo do aviso de pagamento abaixo:
