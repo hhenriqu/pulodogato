@@ -73,13 +73,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -133,6 +126,11 @@ import { toast } from "sonner";
 
 import { Dica } from "@/components/ui/dica";
 import { SeletorDeMes } from "@/components/ui/seletor-de-mes";
+import { CtaDoCabecalho, JuntoAoTitulo, useTituloDaTela } from "@/components/CabecalhoDaTela";
+import { HeroCobaltCard, MetricasDoHero } from "@/components/ds/HeroCobaltCard";
+import { Superficie } from "@/components/ds/Superficie";
+import { AbasContasECartoes } from "@/components/contas/AbasContasECartoes";
+import { limiteDoCartao } from "@/lib/limite-do-cartao";
 export default function CartoesPage() {
   const {
     ativas,
@@ -288,6 +286,29 @@ export default function CartoesPage() {
     [ativas]
   );
 
+  // O EM ABERTO E O LIMITE SOMADOS do Hero: a mesma conta de cada card
+  // (`limiteDoCartao`), so dos cartoes que SOMAM (mesmo recorte do total).
+  // `null` sem numero confiavel; o limite fica `null` se algum cartao que soma
+  // nao tem limite cadastrado -- uma soma parcial sob "Limite total" seria um
+  // numero menor que o certo, sem nada na tela dizendo que falta uma parte.
+  const limitesSomados = useMemo(() => {
+    if (!podeMostrarNumero(estadoDasContas)) return null;
+    const somam = ativas.filter((c) => idsQueSomam.includes(c.id));
+    if (somam.length === 0) return null;
+    let emAberto = 0;
+    let limite: number | null = 0;
+    for (const conta of somam) {
+      const dele = limiteDoCartao(conta);
+      if (!dele) return null;
+      emAberto += Math.round(dele.emAberto * 100);
+      limite =
+        limite !== null && dele.limite !== null
+          ? limite + Math.round(dele.limite * 100)
+          : null;
+    }
+    return { emAberto: emAberto / 100, limite: limite === null ? null : limite / 100 };
+  }, [ativas, idsQueSomam, estadoDasContas]);
+
   // As TRES condicoes do numero -- ver o mesmo trio em `CartaoDaLista`.
   const mostraTotal =
     podeMostrarNumero(estado) && rotuloDoMes !== null && fatura !== null;
@@ -310,6 +331,8 @@ export default function CartoesPage() {
     }
   }
 
+  useTituloDaTela("Cartões", undefined, { migalha: true });
+
   if (carregando) {
     return (
       <div className="flex items-center justify-center py-16">
@@ -320,25 +343,18 @@ export default function CartoesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Cartões</h1>
-          <p className="text-sm text-muted-foreground">
-            O que tem fatura.{" "}
-            <Link
-              href="/dashboard/contas"
-              className="underline underline-offset-2 hover:text-foreground"
-            >
-              Contas e cartão de débito ficam em outra tela
-            </Link>
-            .
-          </p>
-        </div>
-        <Button onClick={abrirNovo} disabled={!online}>
+      {/* Titulo, trilha e "+ Novo cartão" no cabecalho unico; as abas
+          Contas | Cartões ao lado do titulo (Contas e cartão de débito
+          ficam na outra aba). */}
+      <JuntoAoTitulo>
+        <AbasContasECartoes ativa="cartoes" />
+      </JuntoAoTitulo>
+      <CtaDoCabecalho>
+        <Button onClick={abrirNovo} disabled={!online} className="rounded-full">
           <Plus className="mr-2 h-4 w-4" />
           {online ? "Novo cartão" : "Novo cartão (precisa de rede)"}
         </Button>
-      </div>
+      </CtaDoCabecalho>
 
       {/* OS PAINEIS DE FALHA OLHAM O CADASTRO, E NAO AS DUAS LEITURAS.
           A distincao e o que mantem a promessa do cabecalho ("esta tela abre
@@ -380,109 +396,115 @@ export default function CartoesPage() {
         />
       ) : (
         <>
-          <Card>
-            <CardHeader className="pb-2">
-              {/* O SELETOR E O TOTAL NO MESMO BLOCO: e o seletor que diz a que
-                  mes o total responde. Mesma disposicao de `FaturaDoCartao`. */}
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <CardDescription className="flex items-center gap-1.5">
-                    {rotuloDoMes
-                      ? `Faturas de ${rotuloDoMes}`
-                      : "Faturas do mês"}
-                    <Dica rotulo="Sobre as faturas do mês">
-                      O que os cartões ativos cobram no mês escolhido. Não entra no
-                      saldo: é dívida, não dinheiro que você tem.
-                    </Dica>
-                  </CardDescription>
-                  <CardTitle className="text-2xl text-warning">
-                    {mostraTotal ? (
-                      formatarValor(fatura)
-                    ) : (
-                      <NumeroIndisponivel />
-                    )}
-                  </CardTitle>
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="mes-das-faturas" className="text-xs">
-                    Mês da fatura
-                  </Label>
-                  {/* `type="month"` e nao o campo de data nativo: o que se
-                      escolhe aqui e o MES da fatura, e ele e o mesmo controle
-                      que a tela de um cartao usa. */}
-                  <SeletorDeMes
-                    id="mes-das-faturas"
-                    value={mes}
-                    onChange={setMes}
-                  />
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-2">
-
-              {/* A FRASE DO CARTAO FORA DOS TOTAIS (HMO-434).
-                  REQUISITO, nao enfeite -- ver `avisoDosCartoesForaDosTotais`.
-                  Sem ela a tela imprime "Faturas de outubro: R$ 400,00" com
-                  dois cards de R$ 400 embaixo: o selo no card diz QUE aquele
-                  cartao saiu, e nada ao lado do TOTAL diz que e dele que vem a
-                  falta. A conclusao disponivel e "o total esta errado".
-
-                  QUEM A LIBERA E O CADASTRO (`estadoDasContas`), e nao o estado
-                  combinado: ela e uma afirmacao sobre a LISTA de cartoes, igual
-                  ao contador de "ainda nao fecha fatura" logo abaixo. Amarra-la
-                  a `mostraTotal` esconderia a explicacao justamente no mes cuja
-                  fatura nao carregou -- e, pior, a esconderia junto com o
-                  numero que ela explica, que e quando ela menos custa e mais
-                  tarde se procura. */}
-              {podeMostrarNumero(estadoDasContas) && avisoForaDosTotais && (
-                <p className="text-xs text-warning">{avisoForaDosTotais}</p>
-              )}
-
-              {/* O QUE AS PARCELAS AINDA VAO COBRAR (HMO-290).
-                  Antes desta troca o total exagerava a fatura somando a divida
-                  inteira; sem esta linha ele passaria a esconder o que ja esta
-                  comprometido. Ela e secundaria e NAO soma com o total acima. */}
-              {mostraTotal &&
-                parcelasFuturas !== null &&
-                parcelasFuturas > 0 && (
-                  <p className="text-xs text-muted-foreground">
-                    + {formatarValor(parcelasFuturas)} em parcelas que vencem
-                    nos meses seguintes.
-                  </p>
-                )}
-              {/*
-                O contador so aparece quando ha numero para mostrar. Sem dado
-                confiavel, "1 cartão sem fechamento" seria uma afirmacao sobre
-                uma lista que a tela nao conseguiu ler.
-              */}
-              {/* O contador fala da LISTA de cartoes, nao da fatura: quem o
-                  libera e o cadastro. Amarra-lo ao estado combinado esconderia
-                  "1 cartão ainda não fecha fatura" -- um aviso de CADASTRO --
-                  porque a fatura de outro mes nao carregou. */}
-              {podeMostrarNumero(estadoDasContas) && semDiasDeFatura > 0 && (
-                <p className="text-xs text-warning">
-                  {semDiasDeFatura === 1
-                    ? "1 cartão ainda não fecha fatura: falta o fechamento ou o vencimento."
-                    : `${semDiasDeFatura} cartões ainda não fecham fatura: falta o fechamento ou o vencimento.`}
-                </p>
-              )}
-            </CardContent>
-          </Card>
+          {/* LINHA 1: o Hero das faturas (o seletor e o total no mesmo
+              bloco -- e o seletor que diz a que mes o total responde) e, ao
+              lado, a composicao. */}
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[5fr_7fr]">
+          <HeroCobaltCard
+            titulo={
+              <span className="flex items-center gap-1.5">
+                {rotuloDoMes ? `Faturas de ${rotuloDoMes}` : "Faturas do mês"}
+                <span className="[&_button]:text-hero-foreground/70">
+                  <Dica rotulo="Sobre as faturas do mês">
+                    O que os cartões ativos cobram no mês escolhido. Não entra
+                    no saldo: é dívida, não dinheiro que você tem.
+                  </Dica>
+                </span>
+              </span>
+            }
+            selo={
+              <span className="flex items-center gap-2">
+                <Label htmlFor="mes-das-faturas" className="sr-only">
+                  Mês da fatura
+                </Label>
+                {/* `type="month"` e nao o campo de data nativo: o que se
+                    escolhe aqui e o MES da fatura, e ele e o mesmo controle
+                    que a tela de um cartao usa. */}
+                <SeletorDeMes
+                  id="mes-das-faturas"
+                  value={mes}
+                  onChange={setMes}
+                  className="h-8 rounded-full border-hero-foreground/25 [&_button]:h-7 [&_button]:w-7 [&_button]:rounded-full [&_button]:text-hero-foreground bg-hero-foreground/10 text-xs text-hero-foreground [color-scheme:dark]"
+                />
+              </span>
+            }
+            valor={
+              mostraTotal ? formatarValor(fatura) : <NumeroIndisponivel />
+            }
+            subvalor={
+              mostraTotal && parcelasFuturas !== null && parcelasFuturas > 0
+                ? `+ ${formatarValor(
+                    parcelasFuturas
+                  )} em parcelas que vencem nos meses seguintes.`
+                : undefined
+            }
+            meio={
+              limitesSomados ? (
+                <MetricasDoHero
+                  itens={[
+                    {
+                      rotulo: "Em aberto (todos os meses)",
+                      valor: formatarValor(limitesSomados.emAberto),
+                    },
+                    {
+                      rotulo: "Limite total",
+                      valor:
+                        limitesSomados.limite !== null
+                          ? formatarValor(limitesSomados.limite)
+                          : "—",
+                    },
+                  ]}
+                />
+              ) : undefined
+            }
+            rodape={
+              avisoForaDosTotais || semDiasDeFatura > 0 ? (
+                <span className="space-y-1">
+                  {/* A FRASE DO CARTAO FORA DOS TOTAIS (HMO-434): quem a
+                      libera e o cadastro (`estadoDasContas`), nao o estado
+                      combinado -- ver o comentario no Git (HMO-434). */}
+                  {podeMostrarNumero(estadoDasContas) && avisoForaDosTotais && (
+                    <span className="block">{avisoForaDosTotais}</span>
+                  )}
+                  {/* O contador fala da LISTA de cartoes, nao da fatura: quem
+                      o libera e o cadastro. */}
+                  {podeMostrarNumero(estadoDasContas) && semDiasDeFatura > 0 && (
+                    <span className="block">
+                      {semDiasDeFatura === 1
+                        ? "1 cartão ainda não fecha fatura: falta o fechamento ou o vencimento."
+                        : `${semDiasDeFatura} cartões ainda não fecham fatura: falta o fechamento ou o vencimento.`}
+                    </span>
+                  )}
+                </span>
+              ) : (
+                <span>
+                  {ativas.length}{" "}
+                  {ativas.length === 1 ? "cartão ativo" : "cartões ativos"} ·
+                  Contas ficam na aba Contas
+                </span>
+              )
+            }
+          />
 
           {/* A COMPOSICAO DOS CARTOES (docs/COMPOSICAO-DA-FATURA.md): o
               MENSAL do mes do seletor, e a chave TOTAL com quanto seria
               preciso para quitar os cartoes hoje. So com cartao cadastrado. */}
           {ativas.length > 0 && (
-            <ComposicaoDosCartoes mes={mes} rotuloDoMes={rotuloDoMes} />
+            <ComposicaoDosCartoes
+              mes={mes}
+              rotuloDoMes={rotuloDoMes}
+              formato="barra"
+            />
           )}
+          </div>
 
           {/* "Voce ainda nao tem cartoes" e uma afirmacao sobre o CADASTRO.
               Pedi-la ao estado combinado faria a tela esconder o convite de
               cadastrar porque a leitura de faturas falhou -- e quem nao tem
               cartao nenhum tambem nao tem fatura para ler. */}
           {ativas.length === 0 && podeAfirmarVazio(estadoDasContas) ? (
-            <Card>
-              <CardContent className="py-10 text-center">
+            <Superficie className="px-6 py-10 text-center">
+              <div>
                 <CreditCard className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
                 <p className="font-medium text-foreground">
                   Você ainda não tem cartões de crédito
@@ -495,10 +517,10 @@ export default function CartoesPage() {
                   <Plus className="mr-2 h-4 w-4" />
                   Cadastrar o primeiro
                 </Button>
-              </CardContent>
-            </Card>
+              </div>
+            </Superficie>
           ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
               {/* O card inteiro e link para os gastos do cartao. Editar e
                   Arquivar ficam FORA da area clicavel -- ver o cabecalho de
                   CartaoDaLista: dentro dela, arquivar um cartao tambem
@@ -524,8 +546,7 @@ export default function CartoesPage() {
 
           <ContasArquivadas contas={arquivadas} aoReativar={reativar} />
 
-          <Card>
-            <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4">
+          <Superficie className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
               <div className="flex items-center gap-2">
                 <Wallet className="h-4 w-4 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
@@ -536,8 +557,7 @@ export default function CartoesPage() {
               <Button variant="outline" size="sm" asChild>
                 <Link href="/dashboard/contas">Ir para Contas</Link>
               </Button>
-            </CardContent>
-          </Card>
+          </Superficie>
         </>
       )}
 

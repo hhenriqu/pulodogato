@@ -52,15 +52,9 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Archive, CreditCard, Pencil } from "lucide-react";
+import { Archive, Pencil } from "lucide-react";
+import { Superficie } from "@/components/ds/Superficie";
+import { BancoBadge } from "@/components/ds/BancoBadge";
 import type { CardInvoice, FinancialAccount } from "@/types/financial";
 import { faltaFatura } from "@/lib/contas";
 import { formatarValor } from "@/lib/dinheiro";
@@ -131,149 +125,87 @@ export function CartaoDaLista({
   const mostraTotal =
     podeMostrarNumero(estado) && rotuloDoMes !== null && total !== null;
 
+  // Cor do selo da situacao: aberta (azul), fechada (coral), demais neutro.
+  const tomDaSituacao =
+    situacao === "aberta"
+      ? "bg-info/10 text-info"
+      : situacao === "fechada"
+        ? "bg-atraso text-atraso-foreground"
+        : "bg-muted text-muted-foreground";
+
   return (
-    <Card className="overflow-hidden">
-      {/* A area clicavel: tudo que e LEITURA do cartao. Os botoes ficam fora. */}
+    <Superficie className="flex flex-col overflow-hidden">
+      {/* A area clicavel: tudo que e LEITURA do cartao. Os botoes ficam fora
+          (Arquivar dentro do link tambem navegava). */}
       <Link
         href={caminhoDoCartao(conta.id)}
-        className="block transition-colors hover:bg-muted/50"
+        className="group block flex-1 p-5 transition-colors hover:bg-faixa/60 sm:p-6"
       >
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <span
-              className="flex h-9 w-9 items-center justify-center rounded-md"
-              style={{ backgroundColor: `${conta.color_hex}20` }}
-            >
-              <CreditCard
-                className="h-4 w-4"
-                style={{ color: conta.color_hex }}
-              />
-            </span>
-            <div>
-              <CardTitle className="text-base">{conta.name}</CardTitle>
-              <CardDescription className="text-xs">
-                {conta.bank_name || "Cartão de crédito"}
-                {conta.last_four_digits
-                  ? ` · ••${conta.last_four_digits}`
-                  : ""}
-              </CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div>
-            {/* O ROTULO DIZ O MES. "Fatura atual" sobre um numero de fatura nao
-                diz a qual fatura o numero responde, e esta tela mostra o mes
-                que o seletor escolheu -- que nem sempre e o corrente. */}
-            <p className="text-xs text-muted-foreground">
-              {rotuloDoMes ? `Fatura de ${rotuloDoMes}` : "Fatura"}
-              {situacao ? (
-                <Badge
-                  variant="outline"
-                  className={`ml-2 px-1.5 py-0 text-[10px] ${
-                    situacao === "aberta"
-                      ? "border-info/40 text-info"
-                      : situacao === "fechada"
-                        ? "border-destructive/40 text-destructive"
-                        : "text-muted-foreground"
-                  }`}
-                >
-                  {ROTULO_DA_SITUACAO[situacao]}
-                </Badge>
-              ) : null}
-              {/* "FORA DOS TOTAIS" AO LADO DO ROTULO (HMO-434).
-                  Mesma decisao da tela de Contas (HMO-431), e por isso o selo
-                  cai no mesmo lugar: ao lado do ROTULO, nao do numero. A
-                  escolha foi a (b) do escopo da issue -- o cartao CONTINUA na
-                  lista, com a fatura dele inteira, e o que ele deixa de fazer e
-                  somar em "Faturas em aberto" no topo.
-
-                  POR QUE A FATURA NAO ENCOLHE: o flag diz quem SOMA, nunca o
-                  que o cartao cobra. A fatura do app tem de bater com a do
-                  banco, e para reconciliar diferenca de verdade existe o Ajuste
-                  de saldo -- as duas ferramentas brigariam pelo mesmo numero.
-                  Mesma semantica da Opcao A da HMO-455 e de
-                  `AVISO_DA_FATURA_INTEIRA`. Por isso a opcao (a) do escopo
-                  (esconder o cartao da lista) foi descartada: ela deixaria a
-                  divida sem lugar nenhum no app, que e pior que o total nao
-                  fechar.
-
-                  `=== false` E NAO `!...`: cartao vindo do cache offline de
-                  antes da 058 nao tem o campo, e um `!conta.include_in_total`
-                  marcaria TODOS eles como fora dos totais -- justamente quando
-                  a tela nao tem rede para conferir. Mesmo aviso do bloco de
-                  `contasQueSomam` em lib/contas.ts.
-
-                  O SELO NAO TEM PEDAGIO DE ESTADO, ao contrario do numero
-                  abaixo: ele le o CADASTRO (`conta`), que esta tela abre sem
-                  rede, e nao a fatura. Passa-lo por `mostraTotal` esconderia a
-                  explicacao exatamente quando o numero ao lado e
-                  `<NumeroIndisponivel />` -- duas ausencias sem causa visivel.
-
-                  As palavras sao as de `SELO_FORA_DOS_TOTAIS`, e o literal esta
-                  inline aqui pelo mesmo motivo que esta inline na tela de
-                  Contas: as duas descrevem o flag da CONTA (058), e aqueles
-                  constantes homonimos descrevem o da LINHA (060), em modulos
-                  que esta arvore nao importa. */}
-              {conta.include_in_total === false ? (
-                <span className="ml-1 text-warning">· fora dos totais</span>
-              ) : null}
+        <div className="flex items-center gap-3">
+          <BancoBadge nome={conta.name} banco={conta.bank_name} tamanho="lg" />
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-base font-semibold text-foreground">
+              {conta.name}
+            </h3>
+            <p className="truncate text-xs text-muted-foreground">
+              {conta.bank_name || "Cartão de crédito"}
+              {conta.last_four_digits
+                ? ` · ••${conta.last_four_digits}`
+                : ""}
             </p>
-            <p className="text-lg font-semibold">
+          </div>
+          {situacao ? (
+            <span
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${tomDaSituacao}`}
+            >
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
+              {ROTULO_DA_SITUACAO[situacao]}
+            </span>
+          ) : null}
+        </div>
+
+        <div className="mt-5">
+          {/* O ROTULO DIZ O MES: esta tela mostra o mes que o seletor
+              escolheu, que nem sempre e o corrente.
+              "FORA DOS TOTAIS" AO LADO DO ROTULO (HMO-434): o cartao continua
+              na lista com a fatura INTEIRA -- o flag diz quem SOMA, nunca o
+              que o cartao cobra. `=== false` E NAO `!...` (cache de antes da
+              058). O selo nao tem pedagio de estado: le o cadastro. */}
+          <p className="text-xs text-muted-foreground">
+            {rotuloDoMes ? `Fatura de ${rotuloDoMes}` : "Fatura"}
+            {conta.include_in_total === false ? (
+              <span className="ml-1 text-warning">· fora dos totais</span>
+            ) : null}
+          </p>
+          <div className="mt-0.5 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+            <p className="whitespace-nowrap text-[26px] font-bold leading-tight tracking-tight text-foreground tabular-nums">
               {mostraTotal ? (
                 formatarValor(total, conta.currency)
               ) : (
                 <NumeroIndisponivel />
               )}
             </p>
-
-            {/* AS PARCELAS FUTURAS (HMO-290).
-                Depois da troca, o risco se inverte: a tela parava de exagerar a
-                fatura e passava a esconder o que ja esta comprometido. Esta
-                linha e secundaria de proposito -- ela nao e a fatura, e nao soma
-                com ela.
-
-                So aparece quando ha numero a mostrar E quando ele nao e zero:
-                "+ R$ 0,00 em parcelas futuras" embaixo de toda fatura sem
-                parcelamento seria ruido em todo cartao de todo mes. */}
-            {mostraTotal && parcelasFuturas !== null && parcelasFuturas > 0 && (
-              <p className="text-xs text-muted-foreground">
-                + {formatarValor(parcelasFuturas, conta.currency)} em parcelas
-                futuras
-              </p>
-            )}
+            <span className="mb-1 shrink-0 text-xs font-semibold text-primary group-hover:underline">
+              Ver os gastos deste cartão →
+            </span>
           </div>
 
-          {/* LIMITE, EM ABERTO E DISPONIVEL, como no Minhas Financas. Em
-              aberto e a divida inteira do cartao, parcelas futuras incluidas;
-              disponivel e o limite menos ela. Sem limite cadastrado, so o em
-              aberto. */}
+          {/* AS PARCELAS FUTURAS (HMO-290): secundaria, nao soma com a
+              fatura, e so aparece quando nao e zero. */}
+          {mostraTotal && parcelasFuturas !== null && parcelasFuturas > 0 && (
+            <p className="text-xs text-muted-foreground">
+              + {formatarValor(parcelasFuturas, conta.currency)} em parcelas
+              futuras
+            </p>
+          )}
+        </div>
+
+        {/* LIMITE, EM ABERTO E DISPONIVEL. Em aberto e a divida inteira do
+            cartao, parcelas futuras incluidas; disponivel e o limite menos
+            ela. Sem limite cadastrado, so o em aberto. */}
+        <div className="mt-4">
           {limite && limite.limite !== null && limite.disponivel !== null ? (
-            <div className="space-y-1">
-              <div className="grid grid-cols-3 gap-2 text-xs">
-                <div>
-                  <p className="text-muted-foreground">Limite</p>
-                  <p className="font-medium">
-                    {formatarValor(limite.limite, conta.currency)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground">Em aberto</p>
-                  <p className="font-medium">
-                    {formatarValor(limite.emAberto, conta.currency)}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-muted-foreground">Disponível</p>
-                  <p
-                    className={`font-medium ${
-                      limite.disponivel < 0 ? "text-destructive" : ""
-                    }`}
-                  >
-                    {formatarValor(limite.disponivel, conta.currency)}
-                  </p>
-                </div>
-              </div>
+            <div className="space-y-3">
               <div
                 className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
                 role="progressbar"
@@ -287,6 +219,30 @@ export function CartaoDaLista({
                   style={{ width: `${limite.percentualUsado ?? 0}%` }}
                 />
               </div>
+              <div className="grid grid-cols-3 gap-2 text-xs">
+                <div className="min-w-0">
+                  <p className="text-muted-foreground">Limite</p>
+                  <p className="truncate font-semibold tabular-nums text-foreground">
+                    {formatarValor(limite.limite, conta.currency)}
+                  </p>
+                </div>
+                <div className="min-w-0 border-l border-divisoria pl-3">
+                  <p className="text-muted-foreground">Em aberto</p>
+                  <p className="truncate font-semibold tabular-nums text-foreground">
+                    {formatarValor(limite.emAberto, conta.currency)}
+                  </p>
+                </div>
+                <div className="min-w-0 border-l border-divisoria pl-3">
+                  <p className="text-muted-foreground">Disponível</p>
+                  <p
+                    className={`truncate font-semibold tabular-nums ${
+                      limite.disponivel < 0 ? "text-destructive" : "text-success"
+                    }`}
+                  >
+                    {formatarValor(limite.disponivel, conta.currency)}
+                  </p>
+                </div>
+              </div>
             </div>
           ) : limite ? (
             <p className="text-xs text-muted-foreground">
@@ -297,32 +253,39 @@ export function CartaoDaLista({
               Limite {formatarValor(Number(conta.credit_limit), conta.currency)}
             </p>
           ) : null}
-
-          {semDias || !ciclo ? (
-            <Badge variant="outline" className="border-warning/30 text-warning">
-              Falta fechamento e vencimento
-            </Badge>
-          ) : (
-            <p className="text-xs text-muted-foreground">{ciclo}</p>
-          )}
-
-          <p className="text-xs text-info">Ver os gastos deste cartão</p>
-        </CardContent>
+        </div>
       </Link>
 
       {/* FORA do link, de proposito -- ver o cabecalho do arquivo. */}
-      <CardContent className="pt-0">
-        <div className="flex gap-2">
-          <Button size="sm" variant="outline" onClick={() => aoEditar(conta)}>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-divisoria px-5 py-3 sm:px-6">
+        {semDias || !ciclo ? (
+          <span className="inline-flex items-center rounded-full bg-aviso px-2.5 py-0.5 text-[11px] font-semibold text-aviso-foreground">
+            Falta fechamento e vencimento
+          </span>
+        ) : (
+          <p className="text-xs text-muted-foreground">{ciclo}</p>
+        )}
+        <div className="flex gap-1">
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-8 text-muted-foreground"
+            onClick={() => aoEditar(conta)}
+          >
             <Pencil className="mr-1 h-3 w-3" />
             Editar
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => aoArquivar(conta)}>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-8 text-muted-foreground"
+            onClick={() => aoArquivar(conta)}
+          >
             <Archive className="mr-1 h-3 w-3" />
             Arquivar
           </Button>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </Superficie>
   );
 }

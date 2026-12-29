@@ -40,7 +40,7 @@ export function HeroCobaltCard({
       )}
     >
       <MarcaDagua />
-      <header className="flex items-start justify-between gap-3">
+      <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <h2 className="text-[15px] font-medium text-hero-foreground/90 sm:text-base">
           {titulo}
         </h2>
