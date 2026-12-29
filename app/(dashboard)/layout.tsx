@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/hooks/useAuth";
 import Sidebar from "@/components/Sidebar";
 import { DashboardHeader } from "@/components/DashboardHeader";
 import { OfflineBanner } from "@/components/OfflineBanner";
+import { BarraInferior } from "@/components/BarraInferior";
 import { PuxarParaAtualizar } from "@/components/PuxarParaAtualizar";
 import { AvisoEntrouComo } from "@/components/admin/AvisoEntrouComo";
 import {
@@ -98,6 +99,13 @@ export default function DashboardLayout({
             setIsMobileMenuOpen={setIsMobileMenuOpen}
           />
         </Suspense>
+
+        {/* A barra inferior do celular (avaliacao de UX, 12/2026): Início,
+            Lançamentos, "+", Contas e Menu ao alcance do polegar. Le a rota,
+            dai o mesmo `<Suspense>` do Sidebar. */}
+        <Suspense fallback={null}>
+          <BarraInferior aoAbrirMenu={() => setIsMobileMenuOpen(true)} />
+        </Suspense>
       </div>
 
       {/* Main content */}
@@ -144,7 +152,7 @@ export default function DashboardLayout({
           botao fisico ha uma barra de gesto de 34px sobre o rodape da pagina,
           e o ultimo botao de cada tela ficava debaixo dela.
         */}
-        <main className="mx-auto w-full max-w-[1280px] pt-6 lg:pt-8 pb-[calc(1.5rem_+_var(--safe-bottom))] px-4 sm:px-6 lg:px-8 print:p-0">
+        <main className="mx-auto w-full max-w-[1280px] pt-6 lg:pt-8 pb-[calc(5.5rem_+_var(--safe-bottom))] lg:pb-[calc(1.5rem_+_var(--safe-bottom))] px-4 sm:px-6 lg:px-8 print:p-0">
           {/* O cabecalho de linha unica (titulo, sino, tema, "+ Novo
               lançamento"). Le a query da URL, dai o `<Suspense>` -- o mesmo
               motivo do que envolve o Sidebar, mais acima. */}

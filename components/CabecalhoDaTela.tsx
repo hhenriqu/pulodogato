@@ -104,7 +104,7 @@ export function CabecalhoDaTela({ user }: { user: User | null }) {
   }, [tituloDaAba]);
 
   return (
-    <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between print:hidden">
+    <header className="mb-4 lg:mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between print:hidden">
       <div className="min-w-0">
         {pedido ? (
           <>
@@ -142,7 +142,9 @@ export function CabecalhoDaTela({ user }: { user: User | null }) {
           <NotificationBell user={user} />
           <ThemeToggle className="h-9 w-9 border bg-card" />
         </div>
-        <NovoLancamento />
+        {/* No celular o "+" mora na barra inferior (components/BarraInferior.tsx);
+            aqui ele so ocuparia uma linha inteira no topo de toda tela. */}
+        <NovoLancamento className="hidden lg:inline-flex" />
       </div>
     </header>
   );

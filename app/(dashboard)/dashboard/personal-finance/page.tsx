@@ -2113,9 +2113,14 @@ function Lancamentos() {
                     */
                     <div
                       key={transaction.id}
-                      className="group flex items-center justify-between gap-3 p-3 border rounded-xl transition-colors hover:bg-muted/50"
+                      className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 p-3 border rounded-xl transition-colors hover:bg-muted/50 sm:flex sm:justify-between"
                     >
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                      {/* No celular a linha vira grade (redesenho de UX,
+                          12/2026): texto a esquerda ocupando as duas linhas,
+                          valor em cima a direita e editar/excluir embaixo dele.
+                          Antes valor e botoes dividiam a mesma fila e
+                          espremiam a descricao para "Tera…". */}
+                      <div className="row-span-2 flex items-center gap-3 min-w-0 flex-1">
                         <div
                           className="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-white"
                           style={{
@@ -2258,10 +2263,10 @@ function Lancamentos() {
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-3 shrink-0">
-                        <div className="text-right">
+                      <div className="contents sm:flex sm:items-center sm:gap-3 sm:shrink-0">
+                        <div className="text-right self-end sm:self-auto">
                           <p
-                            className={`font-semibold ${
+                            className={`font-semibold tabular-nums ${
                               transaction.amount >= 0
                                 ? "text-success"
                                 : "text-destructive"
@@ -2281,7 +2286,7 @@ function Lancamentos() {
                             de toque (`hover: none`) eles ficam sempre visiveis,
                             e o `focus-within` os mostra para quem navega por
                             teclado. */}
-                        <div className="flex items-center gap-1 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-within:opacity-100">
+                        <div className="flex items-center justify-end self-start sm:self-auto gap-1 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-within:opacity-100">
                           {/*
                             Editar leva para a tela do TIPO do lançamento, com
                             o id na URL. `tipoDoLancamento` devolve `null` para

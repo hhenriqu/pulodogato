@@ -186,8 +186,8 @@ export function TelaDeMovimentacao({ tipo }: { tipo: TipoDaTela }) {
           linha de 320px com mais nada (HMO-168). */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <aparencia.Icone className={`h-8 w-8 ${aparencia.cor}`} />
+          <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2">
+            <aparencia.Icone className={`h-6 w-6 sm:h-8 sm:w-8 ${aparencia.cor}`} />
             {tela.titulo}
           </h1>
           {/*
@@ -211,22 +211,11 @@ export function TelaDeMovimentacao({ tipo }: { tipo: TipoDaTela }) {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* A porta de lançar DESTA tela -- e so dela. Finanças Pessoais
-              oferece as tres de uma vez porque e a lista de tudo; aqui um
-              segundo botao levaria a pessoa a lançar o tipo que ela nao veio
-              lançar. O `as Route` e o do `irPara` acima, pela mesma razao.
-
-              `comOrigem` leva o endereco DESTA tela, com o `?de=&ate=` dentro
-              (HMO-249): sem ele, salvar uma despesa de janeiro devolveria a
-              pessoa ao mes corrente, onde ela nao esta. */}
-          <Button asChild className="gap-2">
-            <Link href={comOrigem(aparencia.rotaDeLancar, origem) as Route}>
-              <aparencia.Icone className="h-4 w-4" />
-              {aparencia.textoDeLancar}
-            </Link>
-          </Button>
-        </div>
+        {/* O botao "Nova Despesa" que morava aqui saiu (avaliacao de UX,
+            12/2026): era um segundo botao azul ao lado do "+ Novo
+            lançamento" do cabecalho. Nesta tela o do cabecalho -- e o "+" da
+            barra inferior no celular -- ja leva direto ao formulario deste
+            tipo, com a origem (components/NovoLancamento.tsx). */}
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

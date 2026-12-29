@@ -69,15 +69,11 @@ export function SoftFeatureGuard({
   if (showUpgradePrompt) {
     return (
       <div className="space-y-6">
-        {/* Mostrar conteúdo com overlay */}
-        <div className="relative">
-          <div className="pointer-events-none opacity-50 select-none">
-            {children}
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent pointer-events-none" />
-        </div>
-
-        {/* Card de upgrade */}
+        {/* Card de upgrade -- PRIMEIRO desde a avaliacao de UX de 12/2026.
+            Ele vinha depois da previa, e no celular a previa de Investimentos
+            mede ~2.800px: a pessoa rolava uma tela inteira cinza, que nao
+            respondia ao toque, sem saber por que, e so no fim achava o aviso.
+            Parecia app quebrado. */}
         <Card className="border-warning/30 bg-warning/10">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -129,6 +125,15 @@ export function SoftFeatureGuard({
             </div>
           </CardContent>
         </Card>
+        {/* Previa do conteudo, com altura limitada: o bastante para ver o
+            que o plano libera, sem uma tela inteira travada para rolar. */}
+        <div className="relative max-h-[28rem] overflow-hidden rounded-2xl" aria-hidden="true">
+          <div className="pointer-events-none opacity-50 select-none">
+            {children}
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent pointer-events-none" />
+        </div>
+
       </div>
     );
   }

@@ -722,7 +722,7 @@ function LinhaDaSecao({
   const conteudo = (
     <>
       <SituacaoDaLinha linha={linha} />
-      <div className="min-w-0 space-y-0.5 flex-1">
+      <div className="row-span-2 min-w-0 space-y-0.5 flex-1">
         {destinoDoCartao ? (
           <p className="truncate font-medium">
             <Link
@@ -853,14 +853,19 @@ function LinhaDaSecao({
         </p>
       </div>
       <ColunasDaLinha linha={linha} />
-      <p className="shrink-0 font-semibold md:w-28 md:text-right tabular-nums">
+      <p className="shrink-0 text-right font-semibold md:w-28 tabular-nums">
         {moeda(linha.valor)}
       </p>
     </>
   );
 
   const classe =
-    "flex items-start justify-between gap-3 border-b border-border py-2 last:border-0 md:items-center";
+    // No celular, GRADE de duas colunas (avaliacao de UX, 12/2026): o texto
+    // ocupa a coluna da esquerda nas duas linhas, o valor fica em cima a
+    // direita e os botoes embaixo dele. Em fila unica valor + tres botoes
+    // tomavam ~190px dos 343px e a descricao virava "Fatura Nu…", com data,
+    // categoria e conta descendo uma por linha.
+    "grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 border-b border-border py-2 last:border-0 md:flex md:items-center md:justify-between";
 
   // NENHUMA LINHA E `<a>` DESDE A HMO-311 -- e o que mudou foi a fatura.
   //
@@ -887,7 +892,7 @@ function LinhaDaSecao({
         toda linha -- com e sem botao. No celular `contents` some com a caixa e
         a linha fica como era.
       */}
-      <div className="contents md:flex md:w-32 md:shrink-0 md:justify-end">
+      <div className="col-start-2 flex justify-end md:w-32 md:shrink-0">
         <BotoesDaLinha linha={linha} acoes={acoes} />
       </div>
     </div>

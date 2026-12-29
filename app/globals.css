@@ -261,6 +261,12 @@
     padding-left: var(--safe-left);
   }
 
+  /* A barra inferior do celular (components/BarraInferior.tsx) fica acima da
+     barra de gesto do iPhone. */
+  .pb-safe {
+    padding-bottom: var(--safe-bottom);
+  }
+
   .px-safe {
     padding-left: var(--safe-left);
     padding-right: var(--safe-right);
