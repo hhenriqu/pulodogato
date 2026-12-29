@@ -207,8 +207,9 @@ test("trocar o mes troca o rotulo (o eixo de tempo e vivo)", () => {
 test("o seletor do mes mostra o mes que esta na tela", () => {
   const html = render();
 
-  assert.match(html, /type="month"/);
-  assert.match(html, /value="2026-10"/);
+  // O seletor e o `SeletorDeMes` (portugues) desde a avaliacao de UX de
+  // 12/2026, e nao mais o `<input type="month">` nativo.
+  assert.match(html, /data-mes="2026-10"/);
 });
 
 test("sem mes para nomear, o total nao aparece", () => {

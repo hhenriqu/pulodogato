@@ -56,6 +56,7 @@ import { NovaContaRapida } from "@/components/contas/NovaContaRapida";
 import type { AccountType } from "@/types/financial";
 
 import { Dica } from "@/components/ui/dica";
+import { SeletorDeMes } from "@/components/ui/seletor-de-mes";
 const moeda = (valor: number) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(valor);
 
@@ -717,13 +718,12 @@ export default function StatementsPage() {
                     compra de maio entra no dia 1 deste mês, e cada linha fica na fatura deste mês.
                   </Dica>
                 </Label>
-                <Input
+                <SeletorDeMes
                   id="mes-da-fatura-importada"
-                  type="month"
                   value={mesDaFatura}
-                  onChange={(e) => {
+                  onChange={(valor) => {
                     mesTocado.current = true;
-                    setMesDaFatura(e.target.value);
+                    setMesDaFatura(valor);
                   }}
                 />
               </div>

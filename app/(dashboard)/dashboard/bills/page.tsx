@@ -60,6 +60,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import {
   AlertCircle,
@@ -67,6 +73,7 @@ import {
   Check,
   Link2,
   Loader2,
+  MoreHorizontal,
   Paperclip,
   Pencil,
   Plus,
@@ -892,18 +899,26 @@ export default function BillsPage() {
         <div className="flex items-center gap-3 sm:justify-end">
           <div className="text-right">
             <p className="font-semibold text-foreground">{moeda(Number(conta.amount))}</p>
-            <Badge variant={vencida ? "destructive" : "secondary"} className="mt-1">
+            <Badge variant={vencida ? "destructive" : "secondary"} className="mt-1 whitespace-nowrap">
               {vencida
-                ? `${Math.abs(dias)} dia(s) em atraso`
+                ? `${Math.abs(dias)} ${Math.abs(dias) === 1 ? "dia" : "dias"} em atraso`
                 : dias === 0
                   ? "vence hoje"
                   : `em ${dias} dia(s)`}
             </Badge>
           </div>
 
-          <div className="flex gap-1">
+          {/*
+            OS BOTOES COM NOME (avaliacao de UX, 12/2026). Eram cinco icones
+            soltos (✓, lapis, corrente, pular, clipe) cujo significado so
+            aparecia no `title` -- que no celular nunca aparece. Agora a acao
+            principal diz o verbo, e as outras ficam num menu "Mais", cada uma
+            com o nome escrito. Os mesmos handlers de antes.
+          */}
+          <div className="flex items-center gap-1">
             <Button
               size="sm"
+              className="gap-1.5"
               onClick={() => pedirBaixa(conta)}
               disabled={agindo === chave || !online}
               title={
@@ -919,63 +934,64 @@ export default function BillsPage() {
               ) : (
                 <Check className="h-4 w-4" />
               )}
+              {conta.direction === "income" ? "Recebi" : "Paguei"}
             </Button>
             {!prevista && (
-              <>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => pedirEdicao(conta)}
-                  disabled={agindo === chave || !online}
-                  title={
-                    conta.recurring_rule_id
-                      ? "Alterar (só esta ou as próximas)"
-                      : "Alterar esta conta"
-                  }
-                >
-                  <Pencil className="h-4 w-4" />
-                </Button>
-                {/* Fatura e transferencia prevista ficam sem o botao: elas tem
-                    duas pernas e o estorno delas e o do `/pay`. A rota recusa
-                    as duas tambem (lib/vinculo-da-prevista.ts). */}
-                {!ehFatura(conta.notes) && conta.direction !== "transfer" && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() =>
-                      setContaParaVincular({
-                        id: conta.id,
-                        description: conta.description,
-                      })
-                    }
-                    disabled={agindo === chave || !online}
-                    title="Já lancei: fundir com um lançamento"
+                    className="h-9 w-9 p-0"
+                    aria-label={`Mais ações para ${conta.description}`}
+                    disabled={agindo === chave}
                   >
-                    <Link2 className="h-4 w-4" />
+                    <MoreHorizontal className="h-4 w-4" />
                   </Button>
-                )}
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => pedirExclusao(conta)}
-                  disabled={agindo === chave || !online}
-                  title={
-                    conta.recurring_rule_id
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-60">
+                  <DropdownMenuItem
+                    disabled={!online}
+                    onSelect={() => pedirEdicao(conta)}
+                  >
+                    <Pencil className="mr-2 h-4 w-4" />
+                    {conta.recurring_rule_id
+                      ? "Alterar (só esta ou as próximas)"
+                      : "Alterar esta conta"}
+                  </DropdownMenuItem>
+                  {/* Fatura e transferencia prevista ficam sem a opcao: elas
+                      tem duas pernas e o estorno delas e o do `/pay`. A rota
+                      recusa as duas tambem (lib/vinculo-da-prevista.ts). */}
+                  {!ehFatura(conta.notes) && conta.direction !== "transfer" && (
+                    <DropdownMenuItem
+                      disabled={!online}
+                      onSelect={() =>
+                        setContaParaVincular({
+                          id: conta.id,
+                          description: conta.description,
+                        })
+                      }
+                    >
+                      <Link2 className="mr-2 h-4 w-4" />
+                      Já lancei: fundir com um lançamento
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onSelect={() => setAnexosAbertos((v) => !v)}>
+                    <Paperclip className="mr-2 h-4 w-4" />
+                    {anexosAbertos ? "Fechar comprovante" : "Comprovante"}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={!online}
+                    onSelect={() => pedirExclusao(conta)}
+                    className="text-destructive focus:text-destructive"
+                  >
+                    <SkipForward className="mr-2 h-4 w-4" />
+                    {conta.recurring_rule_id
                       ? "Apagar (só esta, desta em diante, ou todas)"
-                      : "Tirar esta conta da agenda"
-                  }
-                >
-                  <SkipForward className="h-4 w-4" />
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setAnexosAbertos((v) => !v)}
-                  title="Comprovante"
-                >
-                  <Paperclip className="h-4 w-4" />
-                </Button>
-              </>
+                      : "Tirar esta conta da agenda"}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
           </div>
         </div>
@@ -1379,7 +1395,7 @@ export default function BillsPage() {
             {/* "a pagar" no rotulo, e nao so "Em atraso": o cartao passou a
                 contar apenas a perna de despesa, e sem a palavra a mudanca de
                 numero pareceria dado sumindo. */}
-            <CardDescription>Em atraso a pagar</CardDescription>
+            <CardDescription>Em atraso a pagar (todos os meses)</CardDescription>
             <CardTitle className="text-2xl text-destructive">
               {podeMostrarNumero(estado) ? (
                 moeda(totais.vencidoAPagar)
@@ -1544,7 +1560,7 @@ export default function BillsPage() {
         voce nao deve nada.
       */}
       <Secao
-        titulo="Vencidas"
+        titulo="Vencidas, de todos os meses"
         icone={<AlertCircle className="h-4 w-4 text-destructive" />}
         contas={grupos.vencidas}
         vazio={

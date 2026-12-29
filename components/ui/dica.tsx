@@ -158,7 +158,10 @@ export function Dica({
         aria-expanded={aberta}
         aria-describedby={idDoTexto}
         className={cn(
-          "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full align-middle text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          // O `after:` estende a area de TOQUE para 40x40 sem mudar o desenho
+          // de 20x20 (avaliacao de UX, 12/2026): o ⓘ era um alvo pequeno
+          // demais para o dedo, e errar o toque abria o link do lado.
+          "relative inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full align-middle text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring after:absolute after:-inset-2.5 after:content-['']",
           className,
         )}
         onPointerEnter={(e) => {

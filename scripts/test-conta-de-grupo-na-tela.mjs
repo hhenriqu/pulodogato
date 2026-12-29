@@ -475,7 +475,10 @@ test("nenhum dos `title` das quatro acoes da agenda aparece nesta linha", () => 
   // titulados; o dia em que ela tiver menos, esta mensagem manda olhar para
   // la em vez de deixar o guard textual casando com um nome que ja morreu.
   const fonte = readFileSync(PAGINA_DE_CONTAS, "utf8");
-  const quantosTitulos = (fonte.match(/\stitle=/g) ?? []).length;
+  // Desde a avaliacao de UX de 12/2026 so a acao principal ("Paguei") ainda e
+  // um botao titulado; alterar, fundir, comprovante e tirar da agenda viraram
+  // itens com NOME ESCRITO do menu "Mais". Os dois contam como controle.
+  const quantosTitulos = (fonte.match(/\stitle=|<DropdownMenuItem\b/g) ?? []).length;
 
   assert.ok(
     quantosTitulos >= 4,

@@ -124,7 +124,7 @@ export function RoscaDeDespesas({
   moeda: string;
 }) {
   return (
-    <div className="flex flex-col items-center gap-5 sm:flex-row md:flex-col lg:flex-row xl:flex-col 2xl:flex-row">
+    <div className="flex flex-col items-center gap-5 sm:flex-row md:flex-col 2xl:flex-row">
       <div className="relative h-36 w-36 shrink-0">
         {/* Tamanho FIXO, sem ResponsiveContainer: a caixa e sempre de
             144px, e medir o pai so custaria um quadro em branco. Anel FINO

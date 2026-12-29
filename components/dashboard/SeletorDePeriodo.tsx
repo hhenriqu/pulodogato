@@ -132,7 +132,7 @@ export function SeletorDePeriodo({ periodo, hoje, aoMudar }: Props) {
             tela clica na seta e, sem isto, nao ouve nada mudar. */}
         <span
           aria-live="polite"
-          className="min-w-[9.5rem] px-1 text-center text-sm font-semibold"
+          className="min-w-[8rem] sm:min-w-[9.5rem] px-1 text-center text-sm font-semibold"
         >
           {primeiraMaiuscula(rotuloDoPeriodo(periodo))}
         </span>
@@ -165,7 +165,7 @@ export function SeletorDePeriodo({ periodo, hoje, aoMudar }: Props) {
         value={valorDoSeletor(preset, personalizado)}
         onValueChange={(valor) => aplicar({ tipo: "item", valor })}
       >
-        <SelectTrigger className="h-9 w-[10.5rem] rounded-[10px] bg-card font-medium" aria-label="Período">
+        <SelectTrigger className="h-9 w-[8.5rem] sm:w-[10.5rem] rounded-[10px] bg-card font-medium" aria-label="Período">
           <CalendarRange className="h-4 w-4 mr-2 shrink-0" />
           <SelectValue />
         </SelectTrigger>

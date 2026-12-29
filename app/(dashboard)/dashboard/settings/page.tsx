@@ -236,25 +236,25 @@ export default function ConfiguracoesPage() {
       </div>
 
       <Tabs defaultValue="painel">
-        <TabsList>
+        <TabsList className="h-auto flex-wrap gap-y-1">
           <TabsTrigger value="painel">
-            <LayoutDashboard className="h-4 w-4 mr-2" />
+            <LayoutDashboard className="hidden sm:inline-block h-4 w-4 mr-2" />
             Painel
           </TabsTrigger>
           <TabsTrigger value="moeda">
-            <Coins className="h-4 w-4 mr-2" />
+            <Coins className="hidden sm:inline-block h-4 w-4 mr-2" />
             Moeda
           </TabsTrigger>
           <TabsTrigger value="limites">
-            <Gauge className="h-4 w-4 mr-2" />
+            <Gauge className="hidden sm:inline-block h-4 w-4 mr-2" />
             Plano e limites
           </TabsTrigger>
           <TabsTrigger value="claude">
-            <Bot className="h-4 w-4 mr-2" />
+            <Bot className="hidden sm:inline-block h-4 w-4 mr-2" />
             Claude
           </TabsTrigger>
           <TabsTrigger value="conta">
-            <AlertTriangle className="h-4 w-4 mr-2" />
+            <AlertTriangle className="hidden sm:inline-block h-4 w-4 mr-2" />
             Conta
           </TabsTrigger>
         </TabsList>
@@ -326,14 +326,14 @@ export default function ConfiguracoesPage() {
                     } ${item.visivel ? "" : "bg-muted/50"}`}
                   >
                     <GripVertical
-                      className="h-5 w-5 text-muted-foreground shrink-0 cursor-grab"
+                      className="hidden sm:block h-5 w-5 text-muted-foreground shrink-0 cursor-grab"
                       aria-hidden="true"
                     />
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span
-                          className={`font-medium truncate ${
+                          className={`font-medium sm:truncate ${
                             item.visivel ? "" : "text-muted-foreground"
                           }`}
                         >

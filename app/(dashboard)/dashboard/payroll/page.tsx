@@ -50,6 +50,7 @@ import type { FinancialAccount, TransactionCategory } from "@/types/financial";
 import { today } from "@/lib/recurrence";
 
 import { Dica } from "@/components/ui/dica";
+import { SeletorDeMes } from "@/components/ui/seletor-de-mes";
 const TIPOS_DESCONTO = [
   { valor: "INSS", rotulo: "INSS" },
   { valor: "IRRF", rotulo: "Imposto de Renda (IRRF)" },
@@ -465,12 +466,7 @@ export default function PayrollPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="mes">Mês de referência *</Label>
-                <Input
-                  id="mes"
-                  type="month"
-                  value={mes}
-                  onChange={(e) => setMes(e.target.value)}
-                />
+                <SeletorDeMes id="mes" value={mes} onChange={setMes} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="empregador">Empregador</Label>

@@ -164,7 +164,11 @@ export function ContasEFaturas({
                       {moeda(valor)}
                     </span>
                     <span className="block text-[11px] text-muted-foreground">
-                      {ehCartao(conta) ? "Usado no cartão" : "Disponível"}
+                      {ehCartao(conta)
+                        ? "Usado no cartão"
+                        : valor < 0
+                          ? "Saldo negativo"
+                          : "Disponível"}
                     </span>
                   </span>
                 </div>

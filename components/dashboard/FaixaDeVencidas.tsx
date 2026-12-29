@@ -21,12 +21,20 @@ export function FaixaDeVencidas({
   total,
   aReceber,
   moeda,
+  noPeriodo,
 }: {
   quantas: number;
   total: number;
   /** Receita vencida (dinheiro que devem A VOCE). Fica fora do alerta. */
   aReceber: number;
   moeda: (valor: number) => string;
+  /**
+   * O periodo do painel, por extenso ("dezembro de 2026"). A faixa conta so as
+   * vencidas DO PERIODO, e Contas Previstas lista as de todos os meses: sem o
+   * rotulo, "2 contas vencidas" aqui e "Vencidas (5)" la se liam como numeros
+   * que nao batem (avaliacao de UX, 12/2026).
+   */
+  noPeriodo?: string;
 }) {
   const chave = `faixa-vencidas:${quantas}:${total.toFixed(2)}`;
   const [dispensada, setDispensada] = useState(false);
@@ -62,6 +70,7 @@ export function FaixaDeVencidas({
         <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="font-semibold">
           {quantas} {quantas === 1 ? "conta vencida" : "contas vencidas"}
+          {noPeriodo ? ` em ${noPeriodo}` : ""}
         </span>
         <span>({moeda(total)} em atraso)</span>
         {aReceber > 0 && (
@@ -78,7 +87,7 @@ export function FaixaDeVencidas({
         type="button"
         onClick={dispensar}
         aria-label="Dispensar aviso de contas vencidas nesta sessão"
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full hover:bg-alerta-borda/60"
+        className="flex h-9 w-9 -mr-1.5 shrink-0 items-center justify-center rounded-full hover:bg-alerta-borda/60"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>

@@ -62,6 +62,7 @@ import {
 } from "@/components/financial/CartaoOrcamentoGrupo";
 
 import { Dica } from "@/components/ui/dica";
+import { SeletorDeMes } from "@/components/ui/seletor-de-mes";
 const moeda = (valor: number) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(valor);
 
@@ -416,13 +417,7 @@ export default function BudgetsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Input
-            type="month"
-            value={mes}
-            onChange={(e) => setMes(e.target.value)}
-            className="w-[170px]"
-            aria-label="Mês do orçamento"
-          />
+          <SeletorDeMes value={mes} onChange={setMes} />
 
           <Dialog open={dialogOrcamento} onOpenChange={setDialogOrcamento}>
             <DialogTrigger asChild>
