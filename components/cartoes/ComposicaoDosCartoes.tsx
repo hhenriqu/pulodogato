@@ -322,7 +322,7 @@ export function BarraDaComposicao({ composicao }: { composicao: Composicao }) {
           />
         ))}
       </div>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-x-4 gap-y-2 text-sm">
         {TIPOS_DO_GASTO.map((t) => {
           const valor = composicao[t];
           const parte = desenhado > 0 && valor > 0 ? valor / desenhado : 0;

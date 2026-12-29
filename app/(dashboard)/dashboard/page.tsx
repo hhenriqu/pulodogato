@@ -56,12 +56,6 @@ import { ReactNode, Suspense, useCallback, useEffect, useState } from "react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   Wallet,
@@ -119,6 +113,8 @@ import { NumeroIndisponivel } from "@/components/SemRede";
 import { PrevistoXRealizado } from "@/components/dashboard/PrevistoXRealizado";
 import { MapaDeCalor } from "@/components/dashboard/MapaDeCalor";
 import { DespesasPorCategoria } from "@/components/dashboard/DespesasPorCategoria";
+import { Superficie } from "@/components/ds/Superficie";
+import { cn } from "@/lib/utils";
 import { ComposicaoDosCartoes } from "@/components/cartoes/ComposicaoDosCartoes";
 import { mesCorrenteDaFatura, rotuloDaFatura } from "@/lib/fatura-do-cartao";
 import { UltimasDespesas } from "@/components/dashboard/UltimasDespesas";
@@ -1013,6 +1009,7 @@ function PainelCompleto() {
       <ComposicaoDosCartoes
         mes={mesCorrenteDaFatura()}
         rotuloDoMes={rotuloDaFatura(mesCorrenteDaFatura())}
+        formato="barra"
       />
     ),
     "ultimas-despesas": (
@@ -1069,12 +1066,16 @@ function PainelCompleto() {
   // REALIZADO; o tile abaixo mostra o TOTAL ESPERADO (realizado + previsão,
   // com a fatura aberta); o mapa de calor conta a compra no cartao no dia da
   // compra. Cada um diz qual e na propria linha.
+  const comVariavel = Boolean(janelaPrevisao && baseDoVariavel);
   const numerosDoPeriodo = (
-    <div className="space-y-4">
-      {/* `grid-cols-1` explicito e obrigatorio: sem ele o grid nasce numa
-          coluna implicita dimensionada pelo conteudo, e no celular a pagina
-          ganha rolagem horizontal (HMO-181). */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+    // UMA superficie, quatro celulas separadas por divisorias (redesenho
+    // 12/2026): Receitas | Despesas / Custo fixo | Gasto variavel. Caixa
+    // dentro de caixa e proibido -- por isso os tiles vem `plano`.
+    // `grid-cols-1` explicito e obrigatorio: sem ele o grid nasce numa coluna
+    // implicita dimensionada pelo conteudo, e no celular a pagina ganha
+    // rolagem horizontal (HMO-181).
+    <Superficie className="h-full overflow-hidden">
+      <div className="grid h-full grid-cols-1 sm:grid-cols-2">
         {/* Os dois tiles sao a porta da tela cheia do lado deles, com a
             janela da tela junto (`rotaDaTelaDoLado`, a mesma `periodoParaQuery`
             do seletor). O `as Route` e o do `irPara` da tela de movimentacao:
@@ -1082,7 +1083,7 @@ function PainelCompleto() {
             de execucao. */}
         <Link
           href={rotaDaTelaDoLado("receita", periodo) as Route}
-          className="block rounded-2xl transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="block border-b border-divisoria transition-colors hover:bg-faixa/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:border-r"
         >
           <TileRealizadoEPrevisao
             lado="receita"
@@ -1091,12 +1092,13 @@ function PainelCompleto() {
             periodoEncerrado={janelaPrevisao === null}
             periodoFuturo={janelaRealizadoDaTela === null}
             previsaoIncompleta={previsaoIncompleta}
+            plano
           />
         </Link>
 
         <Link
           href={rotaDaTelaDoLado("despesa", periodo) as Route}
-          className="block rounded-2xl transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="block border-b border-divisoria transition-colors hover:bg-faixa/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           <TileRealizadoEPrevisao
             lado="despesa"
@@ -1105,49 +1107,54 @@ function PainelCompleto() {
             periodoEncerrado={janelaPrevisao === null}
             periodoFuturo={janelaRealizadoDaTela === null}
             previsaoIncompleta={previsaoIncompleta}
+            plano
           />
         </Link>
 
         {/* Sem eixo de tempo: o custo fixo sai das regras recorrentes ATIVAS,
             uma afirmacao sobre o presente. */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center gap-2">
-              <CalendarClock className="h-4 w-4" />
-              Custo fixo mensal
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {moeda(previstas?.fixed_monthly_cost ?? 0)}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {temHoje
-                ? "Soma dos gastos fixos cadastrados"
-                : "Gastos fixos de hoje — não é do período escolhido"}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+        <div
+          className={cn(
+            "p-5 sm:p-6",
+            comVariavel
+              ? "border-b border-divisoria sm:border-b-0 sm:border-r"
+              : "sm:col-span-2"
+          )}
+        >
+          <p className="flex items-center gap-2 text-[15px] font-medium text-foreground">
+            <CalendarClock className="h-4 w-4 text-muted-foreground" />
+            Custo fixo mensal
+          </p>
+          <div className="mt-2 text-[28px] font-bold leading-tight tracking-tight tabular-nums">
+            {moeda(previstas?.fixed_monthly_cost ?? 0)}
+          </div>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {temHoje
+              ? "Soma dos gastos fixos cadastrados"
+              : "Gastos fixos de hoje — não é do período escolhido"}
+          </p>
+        </div>
 
-      {/* A LINHA DO GASTO VARIAVEL, de fora dos seis numeros (HMO-145). So
-          com janela de previsao: em periodo encerrado nao ha dia pela frente.
-          Os dias dela comecam AMANHA (o gasto de hoje ja esta no Realizado),
-          e por isso podem ser um a menos que os do "quanto posso gastar" --
-          a frase da linha diz isso (lib/dias-restantes.ts). */}
-      {janelaPrevisao && baseDoVariavel && (
-        <LinhaDeGastoVariavel
-          total={variavel.total}
-          porDia={variavel.porDia}
-          dias={variavel.dias}
-          temBase={baseDoVariavel.temBase}
-          mesesBase={baseDoVariavel.mesesBase}
-          ajustado={gastoDiario !== null}
-          onMudar={setGastoDiario}
-          onRestaurar={() => setGastoDiario(null)}
-        />
-      )}
-    </div>
+        {/* A LINHA DO GASTO VARIAVEL, de fora dos seis numeros (HMO-145). So
+            com janela de previsao: em periodo encerrado nao ha dia pela frente.
+            Os dias dela comecam AMANHA (o gasto de hoje ja esta no Realizado),
+            e por isso podem ser um a menos que os do "quanto posso gastar" --
+            a frase da linha diz isso (lib/dias-restantes.ts). */}
+        {janelaPrevisao && baseDoVariavel && (
+          <LinhaDeGastoVariavel
+            total={variavel.total}
+            porDia={variavel.porDia}
+            dias={variavel.dias}
+            temBase={baseDoVariavel.temBase}
+            mesesBase={baseDoVariavel.mesesBase}
+            ajustado={gastoDiario !== null}
+            onMudar={setGastoDiario}
+            onRestaurar={() => setGastoDiario(null)}
+            plano
+          />
+        )}
+      </div>
+    </Superficie>
   );
 
   // ------------------------------------------------------------------------
@@ -1320,16 +1327,61 @@ function PainelCompleto() {
               />
             </summary>
             <div className="space-y-5 border-t border-divisoria bg-background/60 p-4 sm:p-6 lg:space-y-6">
-              {ve("resumo") && numerosDoPeriodo}
-              {secundarios.map((id) => (
-                <div key={id}>
-                  {id === "a-vencer" ? (
-                    <CartaoDoPainel titulo="A vencer">{blocos[id]}</CartaoDoPainel>
-                  ) : (
-                    blocos[id]
+              {/* LINHA 1: o saldo das contas (Hero) + os quatro numeros.
+                  LINHA 2: composicao dos cartoes + mapa de calor. Depois, o
+                  resto na ordem da configuracao. Cada linha so existe com
+                  ao menos um bloco ligado, e um bloco sozinho ocupa a linha. */}
+              {(ve("resumo") || secundarios.includes("saldo-do-mes")) && (
+                <div
+                  className={cn(
+                    "grid grid-cols-1 gap-4 lg:gap-5",
+                    ve("resumo") &&
+                      secundarios.includes("saldo-do-mes") &&
+                      "xl:grid-cols-[5fr_7fr]"
                   )}
+                >
+                  {secundarios.includes("saldo-do-mes") && blocos["saldo-do-mes"]}
+                  {ve("resumo") && numerosDoPeriodo}
                 </div>
-              ))}
+              )}
+              {(secundarios.includes("composicao-dos-cartoes") ||
+                secundarios.includes("mapa-de-calor")) && (
+                <div
+                  className={cn(
+                    "grid grid-cols-1 gap-4 lg:gap-5",
+                    secundarios.includes("composicao-dos-cartoes") &&
+                      secundarios.includes("mapa-de-calor") &&
+                      "xl:grid-cols-2"
+                  )}
+                >
+                  {secundarios
+                    .filter(
+                      (id) =>
+                        id === "composicao-dos-cartoes" || id === "mapa-de-calor"
+                    )
+                    .map((id) => (
+                      <div key={id} className="min-w-0">
+                        {blocos[id]}
+                      </div>
+                    ))}
+                </div>
+              )}
+              {secundarios
+                .filter(
+                  (id) =>
+                    id !== "saldo-do-mes" &&
+                    id !== "composicao-dos-cartoes" &&
+                    id !== "mapa-de-calor"
+                )
+                .map((id) => (
+                  <div key={id}>
+                    {id === "a-vencer" ? (
+                      <CartaoDoPainel titulo="A vencer">{blocos[id]}</CartaoDoPainel>
+                    ) : (
+                      blocos[id]
+                    )}
+                  </div>
+                ))}
             </div>
           </details>
         )}

@@ -370,6 +370,9 @@ const PARTES = [
   // o «Abrir Despesas» mora dentro do Hero, e o selo nao busca rede.
   "components/ds/HeroCobaltCard.js",
   "components/ds/BancoBadge.js",
+  // A superficie branca dos quatro numeros de "Mais números do período"
+  // (reformulacao 12/2026, fase 7): so marcacao, vai real.
+  "components/ds/Superficie.js",
   "components/dashboard/ContasEFaturas.js",
   PAGINA_COMPILADA,
 ];

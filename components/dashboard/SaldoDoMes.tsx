@@ -16,8 +16,8 @@
 import Link from "next/link";
 import type { Route } from "next";
 import { useEffect, useState } from "react";
-import { ArrowRight, Landmark } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { ChevronRight } from "lucide-react";
+import { HeroCobaltCard } from "@/components/ds/HeroCobaltCard";
 import { NumeroIndisponivel } from "@/components/SemRede";
 import { formatarValor } from "@/lib/dinheiro";
 import {
@@ -88,63 +88,72 @@ export function SaldoDoMes({
   if (estado === "pronto" && saldo === null) return null;
 
   return (
-    <Card>
-      <CardContent className="flex flex-col gap-4 py-4 md:flex-row md:items-center">
-        <div className="flex items-center gap-2 md:w-48 md:shrink-0">
-          <Landmark className="h-5 w-5 text-muted-foreground" />
-          <div>
-            <p className="text-sm font-semibold">Saldo das contas</p>
-            <p className="text-xs text-muted-foreground">{nomeDoMes(mes)}</p>
-          </div>
-        </div>
-        {estado === "carregando" ? (
-          <p className="text-sm text-muted-foreground">Carregando…</p>
+    <HeroCobaltCard
+      titulo="Saldo das contas"
+      selo={
+        <Link
+          href={"/dashboard/contas" as Route}
+          className="inline-flex items-center gap-1 text-[13px] font-medium text-hero-foreground/85 hover:text-hero-foreground hover:underline"
+        >
+          Ver contas
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      }
+      valor={
+        estado === "carregando" ? (
+          <span className="text-base font-normal text-hero-foreground/75">
+            Carregando…
+          </span>
         ) : estado === "erro" || saldo === null ? (
           <NumeroIndisponivel />
         ) : (
+          formatarValor(saldo.atual, "BRL")
+        )
+      }
+      meio={
+        estado === "pronto" && saldo !== null ? (
           <PassosDoSaldo saldo={saldo} />
-        )}
-        <Link
-          href={"/dashboard/contas" as Route}
-          className="inline-flex items-center gap-1 text-xs text-muted-foreground underline hover:text-foreground md:ml-auto"
-        >
-          Ver contas
-          <ArrowRight className="h-3 w-3" />
-        </Link>
-      </CardContent>
-    </Card>
+        ) : undefined
+      }
+      rodape={<span className="first-letter:uppercase">{nomeDoMes(mes)}</span>}
+    />
   );
 }
 
-/** Os tres numeros com as setas entre eles: props entram, marcacao sai. */
+/**
+ * Os tres numeros na trilha Inicial -> Atual -> Previsto, com os pontos
+ * ligados por uma linha (redesenho 12/2026): props entram, marcacao sai.
+ */
 export function PassosDoSaldo({ saldo }: { saldo: Saldo }) {
-  const passos: { rotulo: string; valor: number; destaque?: boolean }[] = [
+  const passos: { rotulo: string; valor: number }[] = [
     { rotulo: "Inicial", valor: saldo.inicial },
-    { rotulo: "Atual", valor: saldo.atual, destaque: true },
+    { rotulo: "Atual", valor: saldo.atual },
     { rotulo: "Previsto", valor: saldo.previsto },
   ];
   return (
-    <ol className="grid flex-1 grid-cols-3 items-center gap-2">
-      {passos.map((p, i) => (
-        <li key={p.rotulo} className="flex items-center gap-2">
-          {i > 0 && (
-            <ArrowRight
-              aria-hidden="true"
-              className="hidden h-4 w-4 shrink-0 text-muted-foreground sm:block"
-            />
-          )}
-          <div className="min-w-0">
-            <p className="text-xs text-muted-foreground">{p.rotulo}</p>
-            <p
-              className={`truncate tabular-nums ${
-                p.destaque ? "text-lg font-bold" : "text-sm font-semibold"
-              } ${p.valor < 0 ? "text-destructive" : ""}`}
-            >
+    <div>
+      <div aria-hidden="true" className="relative mx-1 mb-3 flex items-center justify-between">
+        <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-hero-foreground/25" />
+        {passos.map((p) => (
+          <span
+            key={p.rotulo}
+            className="relative h-2.5 w-2.5 rounded-full bg-hero-foreground/80 ring-4 ring-hero-de/40"
+          />
+        ))}
+      </div>
+      <ol className="grid grid-cols-3 gap-2">
+        {passos.map((p, i) => (
+          <li
+            key={p.rotulo}
+            className={`min-w-0 ${i === 1 ? "text-center" : i === 2 ? "text-right" : ""}`}
+          >
+            <p className="text-xs text-hero-foreground/70">{p.rotulo}</p>
+            <p className="truncate text-sm font-semibold tabular-nums text-hero-foreground">
               {formatarValor(p.valor, "BRL")}
             </p>
-          </div>
-        </li>
-      ))}
-    </ol>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
