@@ -417,8 +417,12 @@ test("lancamentos: a linha nao empurra a pagina (min-w-0 + truncate)", () => {
       "recusar a encolher, o `truncate` la dentro nunca chega a ser " +
       `acionado. Cadeia encontrada: ${juntas}`,
   );
+  // O embrulho do texto pode ter `flex-1` tambem (avaliacao de UX, 12/2026:
+  // sem ele o embrulho encolhia ate o tamanho do conteudo e cada pedaco dos
+  // metadados caia numa linha). O que se exige e um SEGUNDO `min-w-0`, alem
+  // do do bloco da esquerda.
   assert.ok(
-    cadeia.some((c) => c.trim() === "min-w-0"),
+    cadeia.filter((c) => /\bmin-w-0\b/.test(c)).length >= 2,
     "falta o `min-w-0` no embrulho do texto (descricao + metadados), que e " +
       "quem repassa a permissao de encolher para o `truncate`",
   );
@@ -495,8 +499,12 @@ test("parte de grupo: a linha nova da lista tambem nao empurra a pagina", () => 
     "o bloco da esquerda (`flex-1`) precisa do proprio `min-w-0` -- a mesma " +
       `razao do caso da linha comum. Cadeia encontrada: ${juntas}`,
   );
+  // O embrulho do texto pode ter `flex-1` tambem (avaliacao de UX, 12/2026:
+  // sem ele o embrulho encolhia ate o tamanho do conteudo e cada pedaco dos
+  // metadados caia numa linha). O que se exige e um SEGUNDO `min-w-0`, alem
+  // do do bloco da esquerda.
   assert.ok(
-    cadeia.some((c) => c.trim() === "min-w-0"),
+    cadeia.filter((c) => /\bmin-w-0\b/.test(c)).length >= 2,
     "falta o `min-w-0` no embrulho do texto, que e quem repassa a permissao " +
       "de encolher para o `truncate`",
   );
