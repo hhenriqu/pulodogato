@@ -453,7 +453,7 @@ test("a tarja de atraso sai de `my_effective_status`, e nao do estado do DONO", 
   // `my_effective_status: "overdue"` (eu nao). Lendo a coluna errada, a conta
   // apareceria "em dia" para quem ainda deve a parte dela -- vencida ha
   // quatro dias e sem tarja vermelha.
-  assert.match(r.d_texto, /4 dia\(s\) em atraso/);
+  assert.match(r.d_texto, /4 dias em atraso/);
 });
 
 // ---------------------------------------------------------------------------
