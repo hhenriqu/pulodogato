@@ -158,7 +158,7 @@ export function NotificationBell({ user }: NotificationsProps) {
         <Button
           variant="outline"
           size="icon"
-          className="relative h-9 w-9"
+          className="relative h-9 w-9 rounded-full bg-card shadow-sm"
           aria-label={
             unreadCount > 0
               ? `Notificações: ${unreadCount} não lida${unreadCount === 1 ? "" : "s"}`

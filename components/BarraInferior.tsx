@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { Route } from "next";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ArrowLeftRight, Home, Menu, Wallet } from "lucide-react";
+import { CreditCard, Home, MoreHorizontal, ReceiptText } from "lucide-react";
 import { NovoLancamento } from "@/components/NovoLancamento";
 import { itemAtivoDoMenu } from "@/components/navegacao-do-menu";
 import { ID_MENU_MOBILE } from "@/components/MobileMenuChrome";
@@ -29,12 +29,19 @@ const DESTINOS = [
   { href: "/dashboard", rotulo: "Início", Icone: Home },
   {
     href: "/dashboard/personal-finance",
-    rotulo: "Lançamentos",
-    Icone: ArrowLeftRight,
+    rotulo: "Extrato",
+    Icone: ReceiptText,
   },
-  { href: "/dashboard/contas", rotulo: "Contas", Icone: Wallet },
+  { href: "/dashboard/cartoes", rotulo: "Cartões", Icone: CreditCard },
 ] as const;
 
+/**
+ * REFORMULACAO 12/2026: o dock virou uma PILULA FLUTUANTE (`rounded-full`),
+ * branca e elevada, acima do recorte de baixo do iPhone. Cinco itens:
+ * Início | Extrato | + | Cartões | Mais. Nao ha FAB solto cobrindo cards: o
+ * "+" e o botao circular do meio do proprio dock. "Mais" abre a folha com o
+ * menu inteiro (components/Sidebar.tsx), entao nenhuma tela sumiu.
+ */
 export function BarraInferior({ aoAbrirMenu }: { aoAbrirMenu: () => void }) {
   const caminho = usePathname() ?? "";
   const busca = useSearchParams().toString();
@@ -55,8 +62,8 @@ export function BarraInferior({ aoAbrirMenu }: { aoAbrirMenu: () => void }) {
         href={d.href as Route}
         aria-current={aceso ? "page" : undefined}
         className={cn(
-          "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium",
-          aceso ? "text-primary" : "text-muted-foreground"
+          "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full py-1.5 text-[11px] font-medium transition-colors",
+          aceso ? "bg-primary-soft text-primary" : "text-muted-foreground"
         )}
       >
         <d.Icone className="h-5 w-5" aria-hidden="true" />
@@ -68,9 +75,9 @@ export function BarraInferior({ aoAbrirMenu }: { aoAbrirMenu: () => void }) {
   return (
     <nav
       aria-label="Navegação principal"
-      className="lg:hidden print:hidden fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 backdrop-blur pb-safe px-safe"
+      className="lg:hidden print:hidden fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.5rem_+_var(--safe-bottom))] pointer-events-none"
     >
-      <div className="mx-auto flex h-16 max-w-md items-stretch px-2">
+      <div className="pointer-events-auto mx-auto flex h-16 max-w-md items-stretch gap-1 rounded-full border bg-card/95 p-1.5 shadow-elevada backdrop-blur">
         {item(DESTINOS[0])}
         {item(DESTINOS[1])}
         <div className="flex flex-1 items-center justify-center">
@@ -81,10 +88,11 @@ export function BarraInferior({ aoAbrirMenu }: { aoAbrirMenu: () => void }) {
           type="button"
           onClick={aoAbrirMenu}
           aria-controls={ID_MENU_MOBILE}
-          className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium text-muted-foreground"
+          aria-haspopup="dialog"
+          className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full py-1.5 text-[11px] font-medium text-muted-foreground"
         >
-          <Menu className="h-5 w-5" aria-hidden="true" />
-          <span>Menu</span>
+          <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
+          <span>Mais</span>
         </button>
       </div>
     </nav>
