@@ -155,14 +155,22 @@ test("cada numero sai na coluna dele", () => {
   );
 });
 
-test("a diferenca sai com sinal, e o sinal segue realizado - previsto", () => {
+test("a diferenca sai em palavras, e a direcao segue realizado - previsto", () => {
   const t = texto(render({ previsto: PREVISTO, realizado: REALIZADO }));
 
-  // Entrou R$ 200 menos que o previsto e saiu R$ 1.200 mais. O "−" e o sinal
-  // tipografico (U+2212), nao hifen. A diferenca de resultado (R$ 1.400) nao
-  // aparece mais: o Resultado mora nos cartoes do topo.
-  assert.ok(t.includes("− R$ 200,00"), "falta a diferenca de entradas");
-  assert.ok(t.includes("+ R$ 1.200,00"), "falta a diferenca de despesas");
+  // Entrou R$ 200 menos que o previsto e saiu R$ 1.200 mais. Desde a avaliacao
+  // de UX de 12/2026 a direcao e dita em PALAVRAS ("acima"/"abaixo do
+  // previsto"), e nao com "+"/"−": a linha de despesas dizia "−R$ 270,62" em
+  // verde ao lado do chip "+R$ 270,62 economizados". A diferenca de resultado
+  // (R$ 1.400) nao aparece mais: o Resultado mora nos cartoes do topo.
+  assert.ok(
+    t.includes("R$ 200,00 abaixo do previsto"),
+    "falta a diferenca de entradas"
+  );
+  assert.ok(
+    t.includes("R$ 1.200,00 acima do previsto"),
+    "falta a diferenca de despesas"
+  );
   assert.ok(!t.includes("R$ 1.400,00"), "a diferenca de resultado voltou");
 });
 

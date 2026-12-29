@@ -514,7 +514,11 @@ export default function GoalsPage() {
         </Dialog>
       </div>
 
-      {/* O topo responde "eu chego?" antes de "quanto eu tenho". */}
+      {/* O topo responde "eu chego?" antes de "quanto eu tenho". Sem meta
+          nenhuma ele sai (avaliacao de UX, 12/2026): eram quatro cartoes de
+          "R$ 0,00" empilhados no celular antes do convite para criar a
+          primeira. */}
+      {metas.length > 0 && (
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
@@ -563,6 +567,7 @@ export default function GoalsPage() {
           </CardContent>
         </Card>
       </div>
+      )}
 
       {metas.length === 0 ? (
         <Card>
@@ -573,6 +578,10 @@ export default function GoalsPage() {
               Uma meta é um valor e (opcionalmente) um prazo. O app calcula
               quanto você precisa guardar por mês e acompanha cada aporte.
             </p>
+            <Button onClick={() => setDialogoAberto(true)} className="gap-2">
+              <Plus className="h-4 w-4" />
+              Criar minha primeira meta
+            </Button>
           </CardContent>
         </Card>
       ) : (

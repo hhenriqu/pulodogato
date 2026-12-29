@@ -72,7 +72,6 @@ import {
 import { LEGENDA_DO_CAIXA_REALIZADO } from "@/lib/legenda-do-bruto-e-do-liquido";
 import { today } from "@/lib/recurrence";
 import { ROTA_DA_TRANSFERENCIA } from "@/lib/transferencia";
-import { comOrigem } from "@/lib/retorno-do-lancamento";
 import { useOrigemDaTela } from "@/lib/hooks/useOrigemDaTela";
 import {
   telaDoTipo,
@@ -433,7 +432,7 @@ function AbasDaMovimentacao({
   return (
     <nav
       aria-label="Movimentações"
-      className="inline-flex w-full overflow-x-auto rounded-lg border border-border bg-muted/40 p-1 sm:w-auto"
+      className="inline-flex w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-lg border border-border bg-muted/40 p-1 sm:w-auto"
     >
       {ABAS.map((aba) => {
         const ativa = aba.chave === tipo;
@@ -442,7 +441,7 @@ function AbasDaMovimentacao({
             key={aba.chave}
             href={`${aba.rota}?${queryDoPeriodo}` as Route}
             aria-current={ativa ? "page" : undefined}
-            className={`flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-center text-sm font-medium transition-colors sm:flex-none ${
+            className={`flex-1 whitespace-nowrap rounded-md px-2 py-1.5 text-center text-[13px] font-medium transition-colors sm:flex-none sm:px-3 sm:text-sm ${
               ativa
                 ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"

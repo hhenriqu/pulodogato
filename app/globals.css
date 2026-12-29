@@ -416,3 +416,21 @@
     display: none;
   }
 }
+
+/*
+ * TITULO DAS TELAS NO CELULAR (avaliacao de UX, 12/2026). Quase toda tela do
+ * painel abre com um `<h1 className="text-3xl">` e um icone de 32px: no
+ * celular o titulo quebrava em duas linhas e empurrava o primeiro numero para
+ * a metade de baixo da tela. Uma regra aqui, e nao `sm:text-3xl` em trinta
+ * arquivos: o tamanho do titulo e decisao da casca, nao de cada tela.
+ */
+@media (max-width: 639px) {
+  main h1.text-3xl {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+  main h1.text-3xl > svg.h-8 {
+    height: 1.5rem;
+    width: 1.5rem;
+  }
+}

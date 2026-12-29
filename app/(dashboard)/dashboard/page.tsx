@@ -651,6 +651,12 @@ function PainelCompleto() {
       ? null
       : sobra.livre < 0
         ? { texto: "No vermelho", tom: "alerta" }
+        : // Conta negativa ganha do "No ritmo" (avaliacao de UX, 12/2026):
+          // o chip verde ao lado de um saldo em conta vermelho, no cartao
+          // vizinho, deixava a pessoa sem saber em qual acreditar. O ritmo do
+          // mes pode estar bom e o dinheiro de hoje, nao.
+          saldoEmConta !== null && saldoEmConta.saldo_final < 0
+          ? { texto: "Conta no negativo", tom: "alerta" }
         : fracaoGasta <= fracaoDoTempo
           ? { texto: "No ritmo", tom: "positivo" }
           : { texto: "Acima do ritmo", tom: "alerta" };
@@ -881,6 +887,7 @@ function PainelCompleto() {
             : 0
         }
         moeda={moeda}
+        noPeriodo={rotuloDoPeriodo(periodo)}
       />
     ),
 

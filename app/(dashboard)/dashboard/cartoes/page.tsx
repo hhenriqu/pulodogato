@@ -132,6 +132,7 @@ import { usePreferenciaDeMoeda } from "@/lib/hooks/usePreferenciaDeMoeda";
 import { toast } from "sonner";
 
 import { Dica } from "@/components/ui/dica";
+import { SeletorDeMes } from "@/components/ui/seletor-de-mes";
 export default function CartoesPage() {
   const {
     ativas,
@@ -409,12 +410,10 @@ export default function CartoesPage() {
                   {/* `type="month"` e nao o campo de data nativo: o que se
                       escolhe aqui e o MES da fatura, e ele e o mesmo controle
                       que a tela de um cartao usa. */}
-                  <input
+                  <SeletorDeMes
                     id="mes-das-faturas"
-                    type="month"
                     value={mes}
-                    onChange={(evento) => setMes(evento.target.value)}
-                    className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                    onChange={setMes}
                   />
                 </div>
               </div>

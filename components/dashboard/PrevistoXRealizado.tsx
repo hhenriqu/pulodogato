@@ -79,9 +79,12 @@ function Diferenca({
   // acima do previsto nao e. A decisao vem da lib, nao de um ternario aqui.
   const bom = maiorEMelhor ? valor > 0 : valor < 0;
 
+  // Em PALAVRAS, e nao "+"/"−" (avaliacao de UX, 12/2026): a linha de
+  // despesas dizia "Diferença: −R$ 270,62" em verde ao lado do chip
+  // "+R$ 270,62 economizados" -- o mesmo dinheiro com dois sinais.
   return (
     <span className={bom ? "text-success" : "text-destructive"}>
-      {valor > 0 ? "+" : "−"} {moeda(Math.abs(valor))}
+      {moeda(Math.abs(valor))} {valor > 0 ? "acima" : "abaixo"} do previsto
     </span>
   );
 }
@@ -244,7 +247,6 @@ export function PrevistoXRealizado({
                 }
               />
               <p className="text-right text-xs text-muted-foreground">
-                Diferença:{" "}
                 <Diferenca
                   valor={linha.diferenca}
                   maiorEMelhor={linha.maiorEMelhor}
