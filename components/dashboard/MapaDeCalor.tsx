@@ -22,13 +22,7 @@
 
 import { useEffect, useState } from "react";
 import { Flame } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Superficie } from "@/components/ds/Superficie";
 import { NumeroIndisponivel } from "@/components/SemRede";
 import {
   diaEMesDoMapa,
@@ -129,10 +123,11 @@ export function MapaDeCalor({
   const mapa = resposta?.mapa;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <Flame className="h-5 w-5" />
+    <Superficie className="h-full p-5 sm:p-6">
+      <header className="mb-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <div className="min-w-0">
+        <h2 className="flex items-center gap-2 text-base font-semibold">
+          <Flame className="h-4 w-4 text-muted-foreground" />
           Mapa de calor dos gastos
           <Dica rotulo="Como o mapa conta os gastos">
             Cada despesa conta no dia em que aconteceu — a compra no cartão no
@@ -150,12 +145,19 @@ export function MapaDeCalor({
               </>
             )}
           </Dica>
-        </CardTitle>
-        <CardDescription>
+        </h2>
+        <p className="text-xs text-muted-foreground">
           Quanto saiu em cada dia — <span className="lowercase">{rotulo}</span>
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+        </p>
+        </div>
+        {mapa && !longoDemais && estado !== "erro" && (
+          <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground tabular-nums">
+            {mapa.diasComGasto} de {mapa.diasPassados}{" "}
+            {mapa.diasPassados === 1 ? "dia" : "dias"} com gasto
+          </span>
+        )}
+      </header>
+      <div className="space-y-4">
         {longoDemais ? (
           <p className="text-sm text-muted-foreground">
             O mapa de calor desenha períodos de até {MAXIMO_DE_DIAS_DO_MAPA}{" "}
@@ -176,21 +178,21 @@ export function MapaDeCalor({
                 : "space-y-4 transition-opacity"
             }
           >
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] md:items-center">
-              <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 gap-3 text-sm">
-                <div>
-                  <p className="text-muted-foreground">Total no período</p>
-                  <p className="text-lg font-semibold">{moeda(mapa.total)}</p>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,11rem)_minmax(0,1fr)] md:items-center">
+              <div className="grid grid-cols-3 gap-3 text-sm md:grid-cols-1 md:gap-4">
+                <div className="min-w-0">
+                  <p className="text-xs text-muted-foreground">Total no período</p>
+                  <p className="truncate font-semibold tabular-nums sm:text-lg">{moeda(mapa.total)}</p>
                 </div>
-                <div>
-                  <p className="text-muted-foreground">Média por dia</p>
-                  <p className="text-lg font-semibold">
+                <div className="min-w-0">
+                  <p className="text-xs text-muted-foreground">Média por dia</p>
+                  <p className="truncate font-semibold tabular-nums sm:text-lg">
                     {moeda(mapa.mediaPorDia)}
                   </p>
                 </div>
-                <div>
-                  <p className="text-muted-foreground">Dia mais caro</p>
-                  <p className="text-lg font-semibold">
+                <div className="min-w-0">
+                  <p className="text-xs text-muted-foreground">Dia mais caro</p>
+                  <p className="font-semibold tabular-nums sm:text-lg">
                     {mapa.maiorDia ? (
                       <>
                         {moeda(mapa.maiorDia.valor)}{" "}
@@ -210,28 +212,22 @@ export function MapaDeCalor({
               <Calendario semanas={mapa.semanas} moeda={moeda} />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-              <div className="flex items-center gap-1">
-                <span>Menos</span>
-                {([0, 1, 2, 3, 4] as NivelDoMapa[]).map((n) => (
-                  <span
-                    key={n}
-                    className={`h-3 w-3 rounded-sm ${COR_DO_NIVEL[n]}`}
-                    aria-hidden
-                  />
-                ))}
-                <span>Mais</span>
-              </div>
-              <span>
-                {mapa.diasComGasto} de {mapa.diasPassados}{" "}
-                {mapa.diasPassados === 1 ? "dia" : "dias"} com gasto
-              </span>
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span>Menos</span>
+              {([0, 1, 2, 3, 4] as NivelDoMapa[]).map((n) => (
+                <span
+                  key={n}
+                  className={`h-2.5 w-2.5 rounded-full ${COR_DO_NIVEL[n]}`}
+                  aria-hidden
+                />
+              ))}
+              <span>Mais</span>
             </div>
 
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </Superficie>
   );
 }
 
@@ -244,7 +240,7 @@ function Calendario({
 }) {
   return (
     <div className="mx-auto w-full max-w-md">
-      <div className="grid grid-cols-[2rem_repeat(7,minmax(0,1fr))] gap-1 text-center text-xs text-muted-foreground">
+      <div className="grid grid-cols-[2rem_repeat(7,minmax(0,1fr))] gap-1.5 text-center text-[11px] font-medium text-muted-foreground">
         <span />
         {DIAS_DA_SEMANA.map((d, i) => (
           <span key={i} aria-hidden>
@@ -252,12 +248,12 @@ function Calendario({
           </span>
         ))}
       </div>
-      <div className="mt-1 space-y-1" role="grid" aria-label="Gasto por dia">
+      <div className="mt-1.5 space-y-1.5" role="grid" aria-label="Gasto por dia">
         {semanas.map((semana, i) => (
           <div
             key={i}
             role="row"
-            className="grid grid-cols-[2rem_repeat(7,minmax(0,1fr))] gap-1"
+            className="grid grid-cols-[2rem_repeat(7,minmax(0,1fr))] gap-1.5"
           >
             <span className="self-center text-left text-xs text-muted-foreground">
               {rotuloDaSemana(semana, i === 0)}
@@ -297,7 +293,7 @@ function Celula({
       role="gridcell"
       title={descricao}
       aria-label={descricao}
-      className={`flex aspect-square items-center justify-center rounded-sm text-[0.65rem] leading-none ${
+      className={`flex aspect-square max-h-10 items-center justify-center rounded-lg text-xs font-medium leading-none tabular-nums ${
         celula.futuro
           ? "border border-dashed border-border text-muted-foreground/60"
           : `${COR_DO_NIVEL[celula.nivel]} ${TEXTO_DO_NIVEL[celula.nivel]}`

@@ -10,6 +10,44 @@ module.exports = {
     extend: {
       colors: {
         border: "hsl(var(--border))",
+        divisoria: "hsl(var(--divisoria))",
+        faixa: "hsl(var(--faixa))",
+        hero: {
+          de: "hsl(var(--hero-de))",
+          ate: "hsl(var(--hero-ate))",
+          foreground: "hsl(var(--hero-foreground))",
+        },
+        dica: {
+          DEFAULT: "hsl(var(--dica))",
+          foreground: "hsl(var(--dica-foreground))",
+        },
+        atraso: {
+          DEFAULT: "hsl(var(--atraso))",
+          foreground: "hsl(var(--atraso-foreground))",
+        },
+        aviso: {
+          DEFAULT: "hsl(var(--aviso))",
+          foreground: "hsl(var(--aviso-foreground))",
+        },
+        banco: {
+          nubank: "hsl(var(--banco-nubank))",
+          c6: "hsl(var(--banco-c6))",
+        },
+        composicao: {
+          fixo: "hsl(var(--composicao-fixo))",
+          assinatura: "hsl(var(--composicao-assinatura))",
+          parcelado: "hsl(var(--composicao-parcelado))",
+          esporadico: "hsl(var(--composicao-esporadico))",
+        },
+        pastel: Object.fromEntries(
+          ["azul", "indigo", "ambar", "verde", "rosa", "coral", "violeta", "ceu", "ardosia"].flatMap(
+            (cor) => [
+              [cor, `hsl(var(--pastel-${cor}))`],
+              [`${cor}-foreground`, `hsl(var(--pastel-${cor}-foreground))`],
+            ]
+          )
+        ),
+
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
@@ -19,6 +57,7 @@ module.exports = {
           foreground: "hsl(var(--primary-foreground))",
           hover: "hsl(var(--primary-hover))",
           soft: "hsl(var(--primary-soft))",
+          borda: "hsl(var(--primary-borda))",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -90,7 +129,13 @@ module.exports = {
       },
       boxShadow: {
         // Sombra difusa e muito leve dos cards do redesenho de 12/2026.
-        cartao: "0 1px 2px rgb(16 24 40 / 0.04), 0 4px 16px rgb(16 24 40 / 0.04)",
+        // Reformulacao 12/2026: uma sombra so, difusa e bem leve.
+        cartao: "0 4px 20px -2px rgb(15 23 42 / 0.04)",
+        elevada: "0 8px 30px -6px rgb(15 23 42 / 0.12)",
+        dica: "0 10px 30px -8px rgb(15 23 42 / 0.35)",
+      },
+      backgroundImage: {
+        hero: "linear-gradient(135deg, hsl(var(--hero-de)) 0%, hsl(var(--hero-ate)) 100%)",
       },
       borderRadius: {
         lg: `var(--radius)`,

@@ -41,7 +41,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { CampoDeValor } from "@/components/ui/campo-de-valor";
 import { CampoDeData } from "@/components/ui/campo-de-data";
@@ -58,7 +57,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -69,18 +67,45 @@ import {
 import { toast } from "sonner";
 import {
   AlertCircle,
-  CalendarClock,
+  ArrowRight,
   Check,
+  ChevronDown,
+  CreditCard,
+  Home,
+  Landmark,
   Link2,
   Loader2,
   MoreHorizontal,
   Paperclip,
   Pencil,
   Plus,
+  Receipt,
   Repeat,
+  Search,
   SkipForward,
-  Wallet,
+  type LucideIcon,
 } from "lucide-react";
+import { CtaDoCabecalho, useTituloDaTela } from "@/components/CabecalhoDaTela";
+import { HeroCobaltCard, SeloDoHero } from "@/components/ds/HeroCobaltCard";
+import { KpiDividerStrip } from "@/components/ds/KpiDividerStrip";
+import { SegmentedTabs } from "@/components/ds/SegmentedTabs";
+import {
+  DataTableEmpty,
+  DataTableFooter,
+  DataTableGroup,
+  DataTableHead,
+  DataTableShell,
+  DataTableToolbar,
+} from "@/components/ds/DataTableShell";
+import { CategoryIconBox } from "@/components/ds/CategoryIconBox";
+import {
+  PilulaContornada,
+  StatusDotPill,
+  tomDoAtraso,
+} from "@/components/ds/StatusDotPill";
+import { Superficie } from "@/components/ds/Superficie";
+import { dataCurtaPorExtenso, rotuloDoMesCapitalizado } from "@/lib/mes-na-tela";
+import { comAcento } from "@/lib/rotulo-do-sistema";
 import type { AlcanceDaEdicao } from "@/lib/recorrencia-edicao";
 import {
   consequenciaNaTela,
@@ -95,6 +120,7 @@ import { ApelidosDaContaFixa } from "@/components/vinculo/ApelidosDaContaFixa";
 import { Receipts } from "@/components/Receipts";
 import { LinhaDaParcelaDoMyBank } from "@/components/mybank/LinhaDaParcelaDoMyBank";
 import {
+  LINHA_DA_TABELA,
   LinhaDaContaDoGrupo,
   type ContaDeGrupoNaAgenda,
 } from "@/components/grupos/LinhaDaContaDoGrupo";
@@ -244,6 +270,71 @@ const chaveDeAcao = (conta: LinhaDaAgendaOuFatura) =>
     : ehParcelaDoMyBank(conta)
       ? conta.mybank_installment_id
       : conta.id;
+
+/** As tres abas da tabela: as mesmas tres secoes de antes. */
+type AbaDaAgenda = "vencidas" | "semana" | "depois";
+type Agrupamento = "mes" | "origem" | "nenhum";
+
+const ROTULO_DO_AGRUPAMENTO: Record<Agrupamento, string> = {
+  mes: "Mês",
+  origem: "Origem",
+  nenhum: "Sem agrupamento",
+};
+
+/**
+ * DE ONDE A CONTA VEM (coluna ORIGEM). Sai so do que a linha ja traz: o grupo
+ * do embed, a fatura (sintetizada ou fechada), a regra recorrente, o MyBank.
+ * Nenhum rotulo inventado: a conta sem nada disso e "Avulsa", que e
+ * exatamente o que o formulario de cadastro chama de conta avulsa.
+ */
+function origemDaConta(conta: LinhaDaAgendaOuFatura): {
+  chave: string;
+  rotulo: string;
+  Icone: LucideIcon;
+} {
+  if (ehParcelaDoMyBank(conta)) {
+    return { chave: "mybank", rotulo: conta.selo, Icone: Landmark };
+  }
+  if (ehFaturaPrevista(conta) || ehFatura(conta.notes)) {
+    return { chave: "cartao", rotulo: "Cartão", Icone: CreditCard };
+  }
+  const grupo = "group" in conta ? conta.group?.name : null;
+  if (grupo) return { chave: `grupo:${grupo}`, rotulo: grupo, Icone: Home };
+  if (conta.recurring_rule_id) {
+    return { chave: "fixo", rotulo: "Gasto fixo", Icone: Repeat };
+  }
+  return { chave: "avulsa", rotulo: "Avulsa", Icone: Receipt };
+}
+
+/**
+ * A pilula do prazo. Vencida: "58 dias" com o tom do atraso (rosa acima de 7
+ * dias, ambar ate 7 -- `tomDoAtraso`); o "em atraso" fica para o leitor de
+ * tela, porque a coluna ja se chama ATRASO.
+ */
+function PrazoDaConta({ vencida, dias }: { vencida: boolean; dias: number }) {
+  const n = Math.abs(dias);
+  if (vencida) {
+    return (
+      <StatusDotPill tom={tomDoAtraso(n)}>
+        {n} {n === 1 ? "dia" : "dias"}
+        <span className="sr-only"> em atraso</span>
+      </StatusDotPill>
+    );
+  }
+  if (dias === 0) return <StatusDotPill tom="aviso">vence hoje</StatusDotPill>;
+  return (
+    <StatusDotPill tom="neutro" semPonto>
+      em {n} {n === 1 ? "dia" : "dias"}
+    </StatusDotPill>
+  );
+}
+
+/** Busca sem acento e sem caixa: "agua" acha "Água". */
+const normalizar = (texto: string | null | undefined) =>
+  (texto ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 
 export default function BillsPage() {
   // A UNIAO, e nao `ScheduledTransaction[]`: a fatura aberta chega aqui junto
@@ -506,6 +597,123 @@ export default function BillsPage() {
       aReceber: soma(emAberto, "income"),
     };
   }, [grupos]);
+
+  // ---------------------------------------------------------------------
+  // A TABELA (padrao de components/ds/DataTableShell)
+  //
+  // As tres secoes de antes viraram tres ABAS da mesma tabela, com as MESMAS
+  // listas (`grupos`): nenhuma conta muda de lugar, so de desenho. Sem aba
+  // escolhida, abre na primeira que tem conta -- vencidas primeiro, como a
+  // tela sempre respondeu.
+  // ---------------------------------------------------------------------
+  const [abaEscolhida, setAbaEscolhida] = useState<AbaDaAgenda | null>(null);
+  const aba: AbaDaAgenda =
+    abaEscolhida ??
+    (grupos.vencidas.length > 0
+      ? "vencidas"
+      : grupos.semana.length > 0
+        ? "semana"
+        : "depois");
+  const [busca, setBusca] = useState("");
+  const [agrupamento, setAgrupamento] = useState<Agrupamento>("mes");
+  const [anexoAberto, setAnexoAberto] = useState<string | null>(null);
+  const [selecionadas, setSelecionadas] = useState<Set<string>>(() => new Set());
+
+  const alternarSelecao = useCallback((chave: string) => {
+    setSelecionadas((atual) => {
+      const nova = new Set(atual);
+      if (nova.has(chave)) nova.delete(chave);
+      else nova.add(chave);
+      return nova;
+    });
+  }, []);
+
+  const contasDaAba = useMemo(() => {
+    const termo = normalizar(busca.trim());
+    const lista = grupos[aba].filter((conta) => {
+      if (!termo) return true;
+      const categoria =
+        "category" in conta && conta.category ? conta.category.name : "";
+      return [conta.description, categoria, origemDaConta(conta).rotulo].some(
+        (campo) => normalizar(campo).includes(termo)
+      );
+    });
+    // Data crescente: a mais antiga (ou a mais proxima) primeiro. `sort` e
+    // estavel, entao contas do mesmo dia mantem a ordem da agenda.
+    return [...lista].sort((a, b) => a.due_date.localeCompare(b.due_date));
+  }, [grupos, aba, busca]);
+
+  const blocosDaTabela = useMemo(() => {
+    if (agrupamento === "nenhum") {
+      return [{ chave: "todas", titulo: "", contas: contasDaAba }];
+    }
+    const blocos = new Map<string, { chave: string; titulo: string; contas: LinhaDaAgendaOuFatura[] }>();
+    for (const conta of contasDaAba) {
+      const chave =
+        agrupamento === "mes"
+          ? conta.due_date.slice(0, 7)
+          : origemDaConta(conta).chave;
+      const titulo =
+        agrupamento === "mes"
+          ? rotuloDoMesCapitalizado(conta.due_date.slice(0, 7))
+          : origemDaConta(conta).rotulo;
+      const bloco = blocos.get(chave) ?? { chave, titulo, contas: [] };
+      bloco.contas.push(conta);
+      blocos.set(chave, bloco);
+    }
+    return Array.from(blocos.values());
+  }, [contasDaAba, agrupamento]);
+
+  /** "3 contas · R$ 861,29" -- a soma e so do que SAI; a receita vai a parte. */
+  const resumoDe = (contas: LinhaDaAgendaOuFatura[]) => {
+    const sai = contas
+      .filter((c) => direcaoDaAgenda(c.direction) === "expense")
+      .reduce((t, c) => t + Math.abs(Number(c.amount)), 0);
+    const entra = contas
+      .filter((c) => direcaoDaAgenda(c.direction) === "income")
+      .reduce((t, c) => t + Math.abs(Number(c.amount)), 0);
+    const partes = [
+      `${contas.length} ${contas.length === 1 ? "conta" : "contas"}`,
+      moeda(sai),
+    ];
+    if (entra > 0) partes.push(`${moeda(entra)} a receber`);
+    return partes.join(" · ");
+  };
+
+  const marcadas = useMemo(
+    () =>
+      [...grupos.vencidas, ...grupos.semana, ...grupos.depois].filter((conta) => {
+        const chave = chaveDeAcao(conta);
+        return chave !== null && selecionadas.has(chave);
+      }),
+    [grupos, selecionadas]
+  );
+
+  // O proximo vencimento que ainda nao venceu, de qualquer aba.
+  const proximoVencimento = useMemo(() => {
+    const datas = [...grupos.semana, ...grupos.depois]
+      .map((conta) => conta.due_date)
+      .sort();
+    return datas[0] ?? null;
+  }, [grupos]);
+
+  const aPagarNaSemana = useMemo(
+    () =>
+      grupos.semana
+        .filter((conta) => direcaoDaAgenda(conta.direction) === "expense")
+        .reduce((total, conta) => total + Math.abs(Number(conta.amount)), 0),
+    [grupos]
+  );
+  const aReceberQuantas = [...grupos.vencidas, ...grupos.semana, ...grupos.depois].filter(
+    (conta) => direcaoDaAgenda(conta.direction) === "income"
+  ).length;
+  const vencidasAPagar = grupos.vencidas.filter(
+    (conta) => direcaoDaAgenda(conta.direction) === "expense"
+  ).length;
+
+  useTituloDaTela("Contas Previstas", "O que vai sair e os gastos recorrentes", {
+    migalha: true,
+  });
 
   /**
    * A baixa que NAO e de fatura -- a conta de luz, o salario, a transferencia
@@ -825,20 +1033,22 @@ export default function BillsPage() {
   };
 
   /**
-   * A linha da previsao gravada e da fatura sintetizada.
+   * A linha da previsao gravada e da fatura sintetizada, na tabela padrao
+   * (components/ds/DataTableShell): duas linhas no celular, sete colunas a
+   * partir de `xl`.
    *
    * A PARCELA DO MYBANK NAO PASSA POR AQUI (HMO-386): ela tem desenho proprio
-   * (`LinhaDaParcelaDoMyBank`), e quem escolhe e a `Secao`. O tipo diz isso --
-   * `Exclude<..., ParcelaDevidaNaAgenda>` --, e e ele que impede o galho de
-   * voltar para dentro deste componente: aqui dentro ja ha um `useState` (o do
-   * comprovante), e um `return` condicional antes dele seria chamada de hook em
-   * ordem variavel.
+   * (`LinhaDaParcelaDoMyBank`), e quem escolhe e `desenharLinhas`. O tipo diz
+   * isso -- `Exclude<..., ParcelaDevidaNaAgenda>` --, e e ele que impede o
+   * galho de voltar para dentro desta funcao.
+   *
+   * E UMA FUNCAO, E NAO UM COMPONENTE DEFINIDO AQUI DENTRO: componente criado
+   * no corpo da tela e um tipo novo a cada render, e o React remontaria todas
+   * as linhas a cada caixa marcada (o foco do teclado sumiria no meio da
+   * tabela). Pelo mesmo motivo o "comprovante aberto" mora na tela
+   * (`anexoAberto`), e nao num `useState` da linha.
    */
-  const Linha = ({
-    conta,
-  }: {
-    conta: Exclude<LinhaDaAgendaOuFatura, ParcelaDevidaNaAgenda>;
-  }) => {
+  const linha = (conta: Exclude<LinhaDaAgendaOuFatura, ParcelaDevidaNaAgenda>) => {
     const vencida = conta.effective_status === "overdue";
     const dias = conta.days_until_due ?? 0;
     // A fatura ABERTA (HMO-227). Ela nao tem `id`, entao as tres acoes que
@@ -855,153 +1065,173 @@ export default function BillsPage() {
     const copia = copiaDaPrevisao(conta.direction);
     // O comprovante fica fechado por padrao: a lista existe para responder "o
     // que falta pagar", e um bloco de anexo por conta afogaria essa resposta.
-    const [anexosAbertos, setAnexosAbertos] = useState(false);
+    const anexosAbertos = !prevista && anexoAberto === conta.id;
+    const origem = origemDaConta(conta);
+    const categoria = prevista ? null : conta.category?.name ?? null;
+
+    // O que a linha diz alem do nome. A fatura sintetizada nao tem categoria
+    // -- a fatura INTEIRA nao tem uma (o `close` herda a da compra mais
+    // recente so porque a coluna e NOT NULL).
+    const detalhes = [
+      categoria ? comAcento(categoria) : null,
+      ehFatura(conta.notes) ? "fatura de cartão" : null,
+      // O rotulo que diz que o valor pode ainda mudar. Sem ele a fatura aberta
+      // e INDISTINGUIVEL da fechada nesta lista, e a diferenca e real: a
+      // fatura aberta continua recebendo compras ate o fechamento.
+      prevista ? "ainda em aberto" : null,
+      // Sem este rotulo a receita prevista e INDISTINGUIVEL da conta a pagar:
+      // mesmo formato, mesmo valor positivo, mesma tarja de vencimento.
+      conta.direction === "income" ? "a receber" : null,
+    ].filter(Boolean) as string[];
 
     return (
-      <div className="border-b border-border py-3 last:border-0">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          {/* A fatura sintetizada nao tem categoria -- a fatura INTEIRA nao tem
-              uma (o `close` herda a da compra mais recente so porque a coluna e
-              NOT NULL). Ela fica com a tarja neutra, igual a qualquer previsao
-              sem categoria. */}
-          <div
-            className="mt-1 h-8 w-1 rounded"
-            style={{
-              backgroundColor: prevista
-                ? "#94a3b8"
-                : conta.category?.color_hex ?? "#94a3b8",
-            }}
+      <div key={chave ?? undefined} role="row" className={LINHA_DA_TABELA}>
+        <div className="hidden xl:flex">{caixaDaLinha(chave, conta.description)}</div>
+
+        <div className="order-1 flex min-w-0 flex-1 items-center gap-3 xl:order-none">
+          <CategoryIconBox
+            nome={prevista || ehFatura(conta.notes) ? "cartão de crédito" : categoria}
+            nomeSecundario={conta.description}
           />
-          <div>
-            <p className="font-medium text-foreground">{conta.description}</p>
-            <p className="text-sm text-muted-foreground">
-              {dataCurta(conta.due_date)}
-              {!prevista && conta.category ? ` · ${conta.category.name}` : ""}
-              {!prevista && conta.group ? ` · ${conta.group.name}` : ""}
-              {conta.recurring_rule_id ? " · fixo" : ""}
-              {ehFatura(conta.notes) ? " · fatura de cartão" : ""}
-              {/* O rotulo que diz que o valor pode ainda mudar. Sem ele a
-                  fatura aberta e INDISTINGUIVEL da fechada nesta lista -- mesmo
-                  formato, mesmo vencimento, mesma palavra "fatura" -- e a
-                  diferenca e real: a fatura aberta continua recebendo compras
-                  ate o fechamento, e o numero de hoje nao e o numero final. */}
-              {prevista ? " · ainda em aberto" : ""}
-              {/* Sem este rotulo a receita prevista e INDISTINGUIVEL da conta a
-                  pagar na lista: mesmo formato, mesmo valor positivo, mesmo
-                  badge de vencimento. O botao muda de titulo, mas titulo de
-                  botao so aparece no hover -- e no celular, nunca. */}
-              {conta.direction === "income" ? " · a receber" : ""}
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-foreground">
+              {comAcento(conta.description)}
+            </p>
+            <p className="truncate text-xs text-muted-foreground">
+              <span className="xl:hidden">
+                {dataCurtaPorExtenso(conta.due_date)} · {origem.rotulo}
+                {detalhes.length > 0 ? " · " : ""}
+              </span>
+              {detalhes.join(" · ")}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 sm:justify-end">
-          <div className="text-right">
-            <p className="font-semibold text-foreground">{moeda(Number(conta.amount))}</p>
-            <Badge variant={vencida ? "destructive" : "secondary"} className="mt-1 whitespace-nowrap">
-              {vencida
-                ? `${Math.abs(dias)} ${Math.abs(dias) === 1 ? "dia" : "dias"} em atraso`
-                : dias === 0
-                  ? "vence hoje"
-                  : `em ${dias} dia(s)`}
-            </Badge>
-          </div>
-
-          {/*
-            OS BOTOES COM NOME (avaliacao de UX, 12/2026). Eram cinco icones
-            soltos (✓, lapis, corrente, pular, clipe) cujo significado so
-            aparecia no `title` -- que no celular nunca aparece. Agora a acao
-            principal diz o verbo, e as outras ficam num menu "Mais", cada uma
-            com o nome escrito. Os mesmos handlers de antes.
-          */}
-          <div className="flex items-center gap-1">
-            <Button
-              size="sm"
-              className="gap-1.5"
-              onClick={() => pedirBaixa(conta)}
-              disabled={agindo === chave || !online}
-              title={
-                prevista
-                  ? "Informei que paguei o cartão (escolher a conta)"
-                  : ehFatura(conta.notes)
-                    ? "Pagar a fatura (escolher a conta)"
-                    : copia.confirmar
-              }
-            >
-              {agindo === chave ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Check className="h-4 w-4" />
-              )}
-              {conta.direction === "income" ? "Recebi" : "Paguei"}
-            </Button>
-            {!prevista && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-9 w-9 p-0"
-                    aria-label={`Mais ações para ${conta.description}`}
-                    disabled={agindo === chave}
-                  >
-                    <MoreHorizontal className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-60">
-                  <DropdownMenuItem
-                    disabled={!online}
-                    onSelect={() => pedirEdicao(conta)}
-                  >
-                    <Pencil className="mr-2 h-4 w-4" />
-                    {conta.recurring_rule_id
-                      ? "Alterar (só esta ou as próximas)"
-                      : "Alterar esta conta"}
-                  </DropdownMenuItem>
-                  {/* Fatura e transferencia prevista ficam sem a opcao: elas
-                      tem duas pernas e o estorno delas e o do `/pay`. A rota
-                      recusa as duas tambem (lib/vinculo-da-prevista.ts). */}
-                  {!ehFatura(conta.notes) && conta.direction !== "transfer" && (
-                    <DropdownMenuItem
-                      disabled={!online}
-                      onSelect={() =>
-                        setContaParaVincular({
-                          id: conta.id,
-                          description: conta.description,
-                        })
-                      }
-                    >
-                      <Link2 className="mr-2 h-4 w-4" />
-                      Já lancei: fundir com um lançamento
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuItem onSelect={() => setAnexosAbertos((v) => !v)}>
-                    <Paperclip className="mr-2 h-4 w-4" />
-                    {anexosAbertos ? "Fechar comprovante" : "Comprovante"}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    disabled={!online}
-                    onSelect={() => pedirExclusao(conta)}
-                    className="text-destructive focus:text-destructive"
-                  >
-                    <SkipForward className="mr-2 h-4 w-4" />
-                    {conta.recurring_rule_id
-                      ? "Apagar (só esta, desta em diante, ou todas)"
-                      : "Tirar esta conta da agenda"}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-          </div>
+        <div className="hidden text-sm text-foreground/80 tabular-nums xl:block">
+          {dataCurtaPorExtenso(conta.due_date)}
         </div>
-      </div>
+
+        {/* No celular a origem vai na segunda linha do texto (acima): a
+            linha de baixo fica so com o prazo e a acao. */}
+        <div className="hidden min-w-0 xl:block">
+          <PilulaContornada
+            className="max-w-full"
+            icone={<origem.Icone className="h-3 w-3" aria-hidden="true" />}
+          >
+            <span className="truncate">{origem.rotulo}</span>
+          </PilulaContornada>
+        </div>
+
+        <div className="order-4 max-xl:ml-11 xl:order-none">
+          <PrazoDaConta vencida={vencida} dias={dias} />
+        </div>
+
+        <p className="order-2 shrink-0 text-right text-sm font-semibold text-foreground tabular-nums xl:order-none">
+          {moeda(Number(conta.amount))}
+        </p>
+
+        <div aria-hidden="true" className="order-3 h-0 basis-full xl:hidden" />
+
+        {/*
+          OS BOTOES COM NOME (avaliacao de UX, 12/2026). Eram cinco icones
+          soltos (✓, lapis, corrente, pular, clipe) cujo significado so
+          aparecia no `title` -- que no celular nunca aparece. Agora a acao
+          principal diz o verbo, e as outras ficam num menu "Mais", cada uma
+          com o nome escrito. Os mesmos handlers de antes.
+        */}
+        <div className="order-6 ml-auto flex items-center justify-end gap-1.5 xl:order-none xl:ml-0">
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-8 gap-1.5 rounded-full px-3 xl:h-9 border-primary-borda bg-primary-soft font-semibold text-primary hover:bg-primary-soft/70 hover:text-primary"
+            onClick={() => pedirBaixa(conta)}
+            disabled={agindo === chave || !online}
+            title={
+              prevista
+                ? "Informei que paguei o cartão (escolher a conta)"
+                : ehFatura(conta.notes)
+                  ? "Pagar a fatura (escolher a conta)"
+                  : copia.confirmar
+            }
+          >
+            {agindo === chave ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Check className="h-4 w-4" />
+            )}
+            {conta.direction === "income" ? "Recebi" : "Paguei"}
+          </Button>
+          {!prevista ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 w-8 rounded-full p-0 text-muted-foreground xl:h-9 xl:w-9"
+                  aria-label={`Mais ações para ${conta.description}`}
+                  disabled={agindo === chave}
+                >
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-60">
+                <DropdownMenuItem
+                  disabled={!online}
+                  onSelect={() => pedirEdicao(conta)}
+                >
+                  <Pencil className="mr-2 h-4 w-4" />
+                  {conta.recurring_rule_id
+                    ? "Alterar (só esta ou as próximas)"
+                    : "Alterar esta conta"}
+                </DropdownMenuItem>
+                {/* Fatura e transferencia prevista ficam sem a opcao: elas
+                    tem duas pernas e o estorno delas e o do `/pay`. A rota
+                    recusa as duas tambem (lib/vinculo-da-prevista.ts). */}
+                {!ehFatura(conta.notes) && conta.direction !== "transfer" && (
+                  <DropdownMenuItem
+                    disabled={!online}
+                    onSelect={() =>
+                      setContaParaVincular({
+                        id: conta.id,
+                        description: conta.description,
+                      })
+                    }
+                  >
+                    <Link2 className="mr-2 h-4 w-4" />
+                    Já lancei: fundir com um lançamento
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem
+                  onSelect={() =>
+                    setAnexoAberto((aberto) => (aberto === conta.id ? null : conta.id))
+                  }
+                >
+                  <Paperclip className="mr-2 h-4 w-4" />
+                  {anexosAbertos ? "Fechar comprovante" : "Comprovante"}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={!online}
+                  onSelect={() => pedirExclusao(conta)}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <SkipForward className="mr-2 h-4 w-4" />
+                  {conta.recurring_rule_id
+                    ? "Apagar (só esta, desta em diante, ou todas)"
+                    : "Tirar esta conta da agenda"}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            // O lugar do menu, para o "Paguei" alinhar com as outras linhas.
+            <span aria-hidden="true" className="hidden h-9 w-9 xl:block" />
+          )}
+        </div>
 
         {/* O componente so e montado quando abre: cada instancia faz uma
             chamada a API, e montar um por conta da lista dispararia dezenas de
             requisicoes para anexos que ninguem pediu para ver. */}
         {anexosAbertos && !prevista && (
-          <div className="mt-3 rounded-md bg-muted p-3">
+          <div className="order-7 basis-full rounded-xl bg-muted p-3 xl:[grid-column:1/-1]">
             <Receipts alvo={{ scheduled_transaction_id: conta.id }} />
           </div>
         )}
@@ -1009,71 +1239,82 @@ export default function BillsPage() {
     );
   };
 
-  const Secao = ({
-    titulo,
-    icone,
-    contas,
-    vazio,
-  }: {
-    titulo: string;
-    icone: React.ReactNode;
-    contas: LinhaDaAgendaOuFatura[];
-    vazio: string;
-  }) => (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="flex items-center gap-2 text-base">
-          {icone}
-          {titulo}
-          <span className="text-sm font-normal text-muted-foreground">({contas.length})</span>
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        {contas.length === 0 ? (
-          <p className="py-2 text-sm text-muted-foreground">{vazio}</p>
-        ) : (
-          // `chaveDeAcao` e nao `conta.id`: a fatura sintetizada e a parcela do
-          // MyBank vem com `id: null`, e duas delas na mesma secao dariam a
-          // MESMA key -- o React reusaria uma linha no lugar da outra.
-          //
-          // A ESCOLHA DO DESENHO E AQUI, E NAO DENTRO DE `Linha` (HMO-386).
-          //
-          // A parcela do MyBank e UMA linha desta lista -- e e por isso que
-          // «Total a pagar» nao muda: ela continua vindo da agenda e continua
-          // somada uma vez. O que ela nao pode e herdar as acoes daqui: todas
-          // montariam a URL com o `id: null` que ela tem por construcao, e o
-          // gesto dela e «avisar que paguei», que nao move dinheiro nenhum.
-          // O porque de o bloco da divida ter saido desta tela esta no
-          // cabecalho de `LinhaDaParcelaDoMyBank`.
-          // A CONTA DE GRUPO DE OUTRO DONO E O TERCEIRO DESENHO (HMO-411), e
-          // ela entra na MESMA lista e no MESMO «Total a pagar» -- o que muda
-          // e so o gesto. Os quatro botoes da `Linha` falham calados nela:
-          // «dar baixa» responde 404 e «alterar»/«pular» voltam 200 sem
-          // alterar nada. Ver lib/conta-de-grupo-na-agenda.ts.
-          contas.map((conta) =>
+  /** A caixa da coluna ☐: soma as contas marcadas no rodape da tabela. */
+  const caixaDaLinha = (chave: string | null, rotulo: string) =>
+    chave ? (
+      <input
+        type="checkbox"
+        className="h-4 w-4 cursor-pointer rounded border-border accent-primary"
+        aria-label={`Selecionar ${rotulo}`}
+        checked={selecionadas.has(chave)}
+        onChange={() => alternarSelecao(chave)}
+      />
+    ) : null;
+
+  const desenharLinhas = (contas: LinhaDaAgendaOuFatura[]) => (
+    <div role="rowgroup">
+      {contas.length === 0 ? null : (
+        // `chaveDeAcao` e nao `conta.id`: a fatura sintetizada e a parcela do
+        // MyBank vem com `id: null`, e duas delas na mesma secao dariam a
+        // MESMA key -- o React reusaria uma linha no lugar da outra.
+        //
+        // A ESCOLHA DO DESENHO E AQUI, E NAO DENTRO DE `linha` (HMO-386).
+        //
+        // A parcela do MyBank e UMA linha desta lista -- e e por isso que
+        // «Total a pagar» nao muda: ela continua vindo da agenda e continua
+        // somada uma vez. O que ela nao pode e herdar as acoes daqui: todas
+        // montariam a URL com o `id: null` que ela tem por construcao, e o
+        // gesto dela e «avisar que paguei», que nao move dinheiro nenhum.
+        // O porque de o bloco da divida ter saido desta tela esta no
+        // cabecalho de `LinhaDaParcelaDoMyBank`.
+        // A CONTA DE GRUPO DE OUTRO DONO E O TERCEIRO DESENHO (HMO-411), e
+        // ela entra na MESMA lista e no MESMO «Total a pagar» -- o que muda
+        // e so o gesto. Os quatro botoes da `linha` falham calados nela:
+        // «dar baixa» responde 404 e «alterar»/«pular» voltam 200 sem
+        // alterar nada. Ver lib/conta-de-grupo-na-agenda.ts.
+        <>
+          {contas.map((conta) =>
             ehParcelaDoMyBank(conta) ? (
               <LinhaDaParcelaDoMyBank
                 key={chaveDeAcao(conta)}
-                parcela={conta}
+                parcela={{ ...conta, description: comAcento(conta.description) }}
                 valor={moeda(Number(conta.amount))}
                 aoAvisar={carregar}
                 online={online}
+                icone={<CategoryIconBox icone={Landmark} tom="violeta" />}
+                iconeDaOrigem={<Landmark className="h-3 w-3" aria-hidden="true" />}
+                selecao={caixaDaLinha(chaveDeAcao(conta), conta.description)}
+                dataNaTabela={dataCurtaPorExtenso(conta.due_date)}
               />
             ) : ehContaDeGrupoDeOutro(conta, meuUserId) ? (
               <LinhaDaContaDoGrupo
                 key={chaveDeAcao(conta)}
-                conta={conta as ContaDeGrupoNaAgenda}
+                conta={
+                  {
+                    ...conta,
+                    description: comAcento(conta.description),
+                  } as ContaDeGrupoNaAgenda
+                }
                 valor={moeda(Number(conta.amount))}
                 aoAvisar={carregar}
                 online={online}
+                icone={
+                  <CategoryIconBox
+                    nome={"category" in conta ? conta.category?.name : null}
+                    nomeSecundario={conta.description}
+                  />
+                }
+                iconeDaOrigem={<Home className="h-3 w-3" aria-hidden="true" />}
+                selecao={caixaDaLinha(chaveDeAcao(conta), conta.description)}
+                dataNaTabela={dataCurtaPorExtenso(conta.due_date)}
               />
             ) : (
-              <Linha key={chaveDeAcao(conta)} conta={conta} />
+              linha(conta)
             )
-          )
-        )}
-      </CardContent>
-    </Card>
+          )}
+        </>
+      )}
+    </div>
   );
 
   if (loading) {
@@ -1086,24 +1327,46 @@ export default function BillsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Contas Previstas</h1>
-          <p className="text-sm text-muted-foreground">
-            O que ainda vai sair, e os gastos que se repetem todo mês.
-          </p>
-        </div>
-
-        <div className="flex gap-2">
-          <Dialog open={dialogAvulsa} onOpenChange={aoAbrirDialogAvulsa}>
-            <DialogTrigger asChild>
-              {/* Cadastrar precisa de rede: o formulario tem sete campos, e
-                  perde-los no botao Salvar e pior do que o botao apagado. */}
-              <Button variant="outline" disabled={!online}>
-                <Plus className="mr-2 h-4 w-4" />
-                Conta avulsa
+      {/* O titulo, a trilha e o subtitulo moram no cabecalho unico
+          (`useTituloDaTela`, acima). Aqui so os dois botoes da tela: o
+          contornado para o gasto fixo e o primario com as duas opcoes.
+          Cadastrar precisa de rede: o formulario tem sete campos, e
+          perde-los no botao Salvar e pior do que o botao apagado. */}
+      <CtaDoCabecalho>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            className="hidden rounded-full bg-card sm:inline-flex"
+            disabled={!online}
+            onClick={() => setDialogFixo(true)}
+          >
+            <Plus className="mr-1.5 h-4 w-4" />
+            Gasto fixo
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button className="rounded-full" disabled={!online}>
+                <Plus className="mr-1.5 h-4 w-4" />
+                Nova conta
+                <ChevronDown className="ml-1.5 h-4 w-4 opacity-80" />
               </Button>
-            </DialogTrigger>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuItem onSelect={() => aoAbrirDialogAvulsa(true)}>
+                <Receipt className="mr-2 h-4 w-4" />
+                Conta avulsa
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setDialogFixo(true)}>
+                <Repeat className="mr-2 h-4 w-4" />
+                Gasto fixo
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </CtaDoCabecalho>
+
+      {/* Os dois formularios de cadastro, abertos pelos botoes acima. */}
+          <Dialog open={dialogAvulsa} onOpenChange={aoAbrirDialogAvulsa}>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Nova conta prevista</DialogTitle>
@@ -1194,12 +1457,6 @@ export default function BillsPage() {
           </Dialog>
 
           <Dialog open={dialogFixo} onOpenChange={setDialogFixo}>
-            <DialogTrigger asChild>
-              <Button disabled={!online}>
-                <Repeat className="mr-2 h-4 w-4" />
-                Gasto fixo
-              </Button>
-            </DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Novo gasto fixo</DialogTitle>
@@ -1349,8 +1606,6 @@ export default function BillsPage() {
               </div>
             </DialogContent>
           </Dialog>
-        </div>
-      </div>
 
       {estado === "do-aparelho" && (
         <FaixaDadoDoAparelho
@@ -1387,74 +1642,93 @@ export default function BillsPage() {
         />
       ) : (
         <>
-      {/* grid-cols-1 explicito: sem ele o `grid` estoura a largura no celular
-          e a pagina ganha scroll horizontal. */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-2">
-            {/* "a pagar" no rotulo, e nao so "Em atraso": o cartao passou a
-                contar apenas a perna de despesa, e sem a palavra a mudanca de
-                numero pareceria dado sumindo. */}
-            <CardDescription>Em atraso a pagar (todos os meses)</CardDescription>
-            <CardTitle className="text-2xl text-destructive">
-              {podeMostrarNumero(estado) ? (
+      {/* LINHA 1: o Hero "Total a pagar" e a faixa de KPIs. Os numeros sao os
+          mesmos quatro cartoes de antes (`totais` e `custoFixo`), com as
+          mesmas guardas de leitura (`podeMostrarNumero`). No celular os dois
+          empilham (grid-cols-1 explicito: sem ele o `grid` estoura a largura
+          e a pagina ganha scroll horizontal). */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[5fr_7fr]">
+        <HeroCobaltCard
+          titulo="Total a pagar"
+          // "Proximos meses incluidos": a soma e de TODA a agenda em aberto
+          // (vencidas + semana + depois), e nao so do mes corrente.
+          selo={<SeloDoHero>Próx. meses incluídos</SeloDoHero>}
+          valor={
+            podeMostrarNumero(estado) ? (
+              moeda(totais.aPagar)
+            ) : (
+              <NumeroIndisponivel />
+            )
+          }
+          rodape={
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-1.5">
+                <Repeat className="h-3.5 w-3.5" aria-hidden="true" />
+                Custo fixo mensal
+              </span>
+              {/* Estado proprio: este numero vem de outro endereco, e pode
+                  faltar com a agenda presente (ou o contrario). */}
+              <span className="font-semibold text-hero-foreground">
+                {podeMostrarNumero(estadoDoResumo) ? (
+                  moeda(custoFixo)
+                ) : (
+                  <NumeroIndisponivel />
+                )}
+              </span>
+            </div>
+          }
+        />
+        <KpiDividerStrip
+          className="h-full"
+          itens={[
+            {
+              // "(todos os meses)": o atraso nao respeita o mes da tela.
+              // So a perna de despesa: receita atrasada e atraso de QUEM
+              // PAGA voce, nao divida sua.
+              rotulo: "Em atraso (todos os meses)",
+              ponto: "negativo",
+              tom: totais.vencidoAPagar > 0 ? "negativo" : "neutro",
+              valor: podeMostrarNumero(estado) ? (
                 moeda(totais.vencidoAPagar)
               ) : (
                 <NumeroIndisponivel />
-              )}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Total a pagar</CardDescription>
-            <CardTitle className="text-2xl">
-              {podeMostrarNumero(estado) ? (
-                moeda(totais.aPagar)
-              ) : (
-                <NumeroIndisponivel />
-              )}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            {/* O contrapeso do cartao anterior. Sem ele, separar as direcoes
-                faria a receita prevista sumir da tela -- e quem cadastrou o
-                salario concluiria que o app o perdeu.
-
-                `vencidoAReceber` aparece como nota e nao como cartao proprio:
-                receita atrasada e atraso de QUEM PAGA voce, nao divida sua, e
-                um quinto cartao vermelho diria o contrario. */}
-            <CardDescription>Total a receber</CardDescription>
-            <CardTitle className="text-2xl">
-              {podeMostrarNumero(estado) ? (
+              ),
+              nota: podeMostrarNumero(estado)
+                ? `${vencidasAPagar} ${vencidasAPagar === 1 ? "conta" : "contas"}`
+                : undefined,
+            },
+            {
+              // O contrapeso: sem ele, separar as direcoes faria a receita
+              // prevista sumir da tela. `vencidoAReceber` aparece como nota,
+              // e nao como numero vermelho.
+              rotulo: "Total a receber",
+              ponto: "positivo",
+              tom: "positivo",
+              valor: podeMostrarNumero(estado) ? (
                 moeda(totais.aReceber)
               ) : (
                 <NumeroIndisponivel />
-              )}
-            </CardTitle>
-            {podeMostrarNumero(estado) && totais.vencidoAReceber > 0 && (
-              <p className="text-xs text-muted-foreground">
-                {moeda(totais.vencidoAReceber)} já venceu
-              </p>
-            )}
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Custo fixo mensal</CardDescription>
-            {/* Estado proprio: este numero vem de outro endereco, e pode
-                faltar com a agenda presente (ou o contrario). */}
-            <CardTitle className="text-2xl">
-              {podeMostrarNumero(estadoDoResumo) ? (
-                moeda(custoFixo)
+              ),
+              nota: !podeMostrarNumero(estado)
+                ? undefined
+                : totais.vencidoAReceber > 0
+                  ? `${moeda(totais.vencidoAReceber)} já venceu`
+                  : `${aReceberQuantas} ${aReceberQuantas === 1 ? "prevista" : "previstas"}`,
+            },
+            {
+              rotulo: "Próximos 7 dias",
+              ponto: "primario",
+              valor: podeMostrarNumero(estado) ? (
+                moeda(aPagarNaSemana)
               ) : (
                 <NumeroIndisponivel />
-              )}
-            </CardTitle>
-          </CardHeader>
-        </Card>
+              ),
+              nota: podeMostrarNumero(estado)
+                ? `${grupos.semana.length} ${grupos.semana.length === 1 ? "conta" : "contas"}`
+                : undefined,
+            },
+          ]}
+        />
       </div>
 
       {/* ------------------------------------------------------------------
@@ -1553,71 +1827,255 @@ export default function BillsPage() {
         </Card>
       )}
 
-      {/*
-        As tres frases de vazio passaram a depender de `podeAfirmarVazio`. A
-        primeira delas, "Nada em atraso.", e a razao desta tela ter ficado
-        fora do precache ate aqui: dita sem dado, ela e o app afirmando que
-        voce nao deve nada.
-      */}
-      <Secao
-        titulo="Vencidas, de todos os meses"
-        icone={<AlertCircle className="h-4 w-4 text-destructive" />}
-        contas={grupos.vencidas}
-        vazio={
-          podeAfirmarVazio(estado)
-            ? "Nada em atraso."
-            : "Não dá para conferir o que está em atraso agora."
-        }
-      />
-      <Secao
-        titulo="Próximos 7 dias"
-        icone={<CalendarClock className="h-4 w-4 text-warning" />}
-        contas={grupos.semana}
-        vazio={
-          podeAfirmarVazio(estado)
-            ? "Nenhuma conta vence nesta semana."
-            : "Não dá para conferir a semana agora."
-        }
-      />
-      <Secao
-        titulo="Mais adiante"
-        icone={<Wallet className="h-4 w-4 text-info" />}
-        contas={grupos.depois}
-        vazio={
-          podeAfirmarVazio(estado)
-            ? "Nada previsto no período."
-            : "Não dá para conferir o período agora."
-        }
-      />
+      {/* ------------------------------------------------------------------
+          A TABELA PADRAO: abas Vencidas | Proximos 7 dias | Mais adiante
+          sobre as MESMAS tres listas de antes (`grupos`), busca, agrupamento
+          e as sete colunas a partir de `xl`. No celular cada conta vira um
+          bloco de duas linhas -- sem rolagem horizontal.
+
+          As tres frases de vazio continuam dependendo de `podeAfirmarVazio`.
+          A primeira delas, "Nada em atraso.", e a razao desta tela ter ficado
+          fora do precache ate a HMO-145: dita sem dado, ela e o app afirmando
+          que voce nao deve nada.
+          ------------------------------------------------------------------ */}
+      <DataTableShell
+        quebra="xl"
+        colunas="20px minmax(0,1fr) 108px 150px 104px 116px 176px"
+        aria-label="Contas previstas"
+      >
+        <DataTableToolbar
+          esquerda={
+            <SegmentedTabs
+              rotulo="Contas por prazo"
+              valor={aba}
+              aoMudar={(valor) => {
+                setAbaEscolhida(valor);
+                setSelecionadas(new Set());
+              }}
+              opcoes={[
+                {
+                  valor: "vencidas",
+                  rotulo: "Vencidas",
+                  contagem: grupos.vencidas.length,
+                  ponto: grupos.vencidas.length > 0 ? "coral" : undefined,
+                },
+                {
+                  valor: "semana",
+                  rotulo: (
+                    <>
+                      <span className="sm:hidden">7 dias</span>
+                      <span className="hidden sm:inline">Próximos 7 dias</span>
+                    </>
+                  ),
+                  contagem: grupos.semana.length,
+                },
+                {
+                  valor: "depois",
+                  rotulo: (
+                    <>
+                      <span className="sm:hidden">Adiante</span>
+                      <span className="hidden sm:inline">Mais adiante</span>
+                    </>
+                  ),
+                  contagem: grupos.depois.length,
+                },
+              ]}
+            />
+          }
+          direita={
+            <>
+              <div className="relative min-w-0 flex-1 sm:w-56 sm:flex-none">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <Input
+                  type="search"
+                  value={busca}
+                  onChange={(e) => setBusca(e.target.value)}
+                  placeholder="Buscar conta..."
+                  aria-label="Buscar conta"
+                  className="h-9 rounded-full bg-faixa pl-9"
+                />
+              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="h-9 rounded-full">
+                    <span className="text-muted-foreground">Agrupar:</span>
+                    <span className="ml-1 font-semibold">
+                      {ROTULO_DO_AGRUPAMENTO[agrupamento]}
+                    </span>
+                    <ChevronDown className="ml-1 h-4 w-4 text-muted-foreground" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  {(Object.keys(ROTULO_DO_AGRUPAMENTO) as Agrupamento[]).map((opcao) => (
+                    <DropdownMenuItem key={opcao} onSelect={() => setAgrupamento(opcao)}>
+                      <Check
+                        className={`mr-2 h-4 w-4 ${opcao === agrupamento ? "opacity-100" : "opacity-0"}`}
+                      />
+                      {ROTULO_DO_AGRUPAMENTO[opcao]}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          }
+        />
+
+        <DataTableHead
+          celulas={[
+            {
+              rotulo: (
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 cursor-pointer rounded border-border accent-primary"
+                  aria-label="Selecionar todas desta aba"
+                  checked={
+                    contasDaAba.length > 0 &&
+                    contasDaAba.every((conta) => {
+                      const chave = chaveDeAcao(conta);
+                      return chave !== null && selecionadas.has(chave);
+                    })
+                  }
+                  onChange={(e) => {
+                    const marcar = e.target.checked;
+                    setSelecionadas(() => {
+                      if (!marcar) return new Set();
+                      return new Set(
+                        contasDaAba
+                          .map((conta) => chaveDeAcao(conta))
+                          .filter((chave): chave is string => chave !== null)
+                      );
+                    });
+                  }}
+                />
+              ),
+            },
+            { rotulo: "Conta" },
+            { rotulo: "Vencimento" },
+            { rotulo: "Origem" },
+            { rotulo: aba === "vencidas" ? "Atraso" : "Prazo" },
+            { rotulo: "Valor", alinhar: "direita" },
+            { rotulo: "Ação", alinhar: "direita" },
+          ]}
+        />
+
+        {contasDaAba.length === 0 ? (
+          <DataTableEmpty>
+            {busca.trim()
+              ? `Nenhuma conta com “${busca.trim()}” nesta aba.`
+              : aba === "vencidas"
+                ? podeAfirmarVazio(estado)
+                  ? "Nada em atraso."
+                  : "Não dá para conferir o que está em atraso agora."
+                : aba === "semana"
+                  ? podeAfirmarVazio(estado)
+                    ? "Nenhuma conta vence nesta semana."
+                    : "Não dá para conferir a semana agora."
+                  : podeAfirmarVazio(estado)
+                    ? "Nada previsto no período."
+                    : "Não dá para conferir o período agora."}
+          </DataTableEmpty>
+        ) : (
+          blocosDaTabela.map((bloco) => (
+            <div key={bloco.chave} role="rowgroup">
+              {agrupamento !== "nenhum" && (
+                <DataTableGroup titulo={bloco.titulo} resumo={resumoDe(bloco.contas)} />
+              )}
+              {desenharLinhas(bloco.contas)}
+            </div>
+          ))
+        )}
+
+        <DataTableFooter
+          acao={
+            <Link
+              href="/dashboard/cash-flow"
+              className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-primary hover:underline"
+            >
+              Ver agenda completa
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          }
+        >
+          {marcadas.length > 0 ? (
+            <span className="flex flex-wrap items-center gap-x-2">
+              <span className="font-medium text-foreground">
+                {marcadas.length} {marcadas.length === 1 ? "selecionada" : "selecionadas"} ·{" "}
+                {resumoDe(marcadas).split(" · ").slice(1).join(" · ")}
+              </span>
+              <button
+                type="button"
+                className="text-primary hover:underline"
+                onClick={() => setSelecionadas(new Set())}
+              >
+                Limpar
+              </button>
+            </span>
+          ) : (
+            <>
+              Exibindo {contasDaAba.length}{" "}
+              {aba === "vencidas"
+                ? contasDaAba.length === 1
+                  ? "vencida"
+                  : "vencidas"
+                : contasDaAba.length === 1
+                  ? "conta"
+                  : "contas"}
+              {proximoVencimento && (
+                <>
+                  {" · "}Próximo vencimento:{" "}
+                  <span className="font-medium text-foreground">
+                    {dataCurtaPorExtenso(proximoVencimento)}
+                  </span>
+                </>
+              )}
+            </>
+          )}
+        </DataTableFooter>
+      </DataTableShell>
 
       {rules.length > 0 && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Repeat className="h-4 w-4 text-muted-foreground" />
+        <Superficie className="overflow-hidden">
+          <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
               Gastos fixos ativos
               <span className="text-sm font-normal text-muted-foreground">({rules.length})</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            </h2>
+            <span className="text-sm text-muted-foreground tabular-nums">
+              {podeMostrarNumero(estadoDoResumo) ? `${moeda(custoFixo)} / mês` : null}
+            </span>
+          </div>
+          <div className="border-t border-divisoria">
             {rules.map((regra) => (
               <div
                 key={regra.id}
-                className="flex items-center justify-between border-b border-border py-2 last:border-0"
+                className="flex items-center justify-between gap-3 border-b border-divisoria px-4 py-3 last:border-b-0 sm:px-6"
               >
-                <div>
-                  <p className="font-medium text-foreground">{regra.description}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {FREQUENCIAS.find((f) => f.valor === regra.frequency)?.rotulo ?? regra.frequency}
-                    {regra.due_day ? ` · dia ${regra.due_day}` : ""}
-                    {regra.category ? ` · ${regra.category.name}` : ""}
-                  </p>
+                <div className="flex min-w-0 items-center gap-3">
+                  <CategoryIconBox
+                    nome={regra.category?.name}
+                    nomeSecundario={regra.description}
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-foreground">
+                      {comAcento(regra.description)}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {FREQUENCIAS.find((f) => f.valor === regra.frequency)?.rotulo ?? regra.frequency}
+                      {regra.due_day ? ` · dia ${regra.due_day}` : ""}
+                      {regra.category ? ` · ${comAcento(regra.category.name)}` : ""}
+                    </p>
+                  </div>
                 </div>
-                <p className="font-semibold text-foreground">{moeda(Number(regra.amount))}</p>
+                <p className="shrink-0 text-sm font-semibold text-foreground tabular-nums">
+                  {moeda(Number(regra.amount))}
+                </p>
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </Superficie>
       )}
         </>
       )}

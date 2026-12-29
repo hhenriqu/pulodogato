@@ -313,8 +313,8 @@ const MUTANTES = [
       "aba precisa saber que os R$ 300 nao foram esquecidos",
     // 14 espacos desde o redesenho de 12/2026: a legenda mora na `Dica` do
     // cartao «Quanto posso gastar livre», um nivel mais funda.
-    de: '              {LEGENDA_DO_LIQUIDO}{" "}',
-    para: '              {""}{" "}',
+    de: '                  {LEGENDA_DO_LIQUIDO}{" "}',
+    para: '                  {""}{" "}',
     caso: "os DOIS numeros que vao discordar levam a legenda de cada um",
   },
 
@@ -337,8 +337,8 @@ const MUTANTES = [
       "clique para 990,00 e nada diz que os 20,00 de diferenca sao a parte " +
       "que eu devo. E o numero MAIOR levando ao menor -- a direcao em que se " +
       "le 'o app perdeu uma despesa no caminho'",
-    de: '          {LEGENDA_DO_CUSTO_REALIZADO}{" "}',
-    para: '          {""}{" "}',
+    de: '                {LEGENDA_DO_CUSTO_REALIZADO}{" "}',
+    para: '                {""}{" "}',
     caso: "o par do REALIZADO tambem leva legenda dos dois lados",
   },
   {
@@ -392,11 +392,11 @@ const MUTANTES = [
     // classe com `shrink-0` e o que o separa do «Abrir Despesas» do cartao
     // «posso gastar», que tem a mesma cor de link.
     de:
-      "            href={rotaDaTelaDoLado(\"despesa\", periodo) as Route}\n" +
-      '            className="shrink-0 font-medium text-primary hover:underline"',
+      "              href={rotaDaTelaDoLado(\"despesa\", periodo) as Route}\n" +
+      '              className="shrink-0 font-medium text-primary hover:underline"',
     para:
-      '            href={"/dashboard/despesas" as Route}\n' +
-      '            className="shrink-0 font-medium text-primary hover:underline"',
+      '              href={"/dashboard/despesas" as Route}\n' +
+      '              className="shrink-0 font-medium text-primary hover:underline"',
     caso: "o par do REALIZADO tambem leva legenda dos dois lados",
   },
   {

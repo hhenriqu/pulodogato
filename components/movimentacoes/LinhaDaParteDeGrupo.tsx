@@ -182,7 +182,7 @@ export function LinhaDaParteDeGrupo({
   );
 
   const classe =
-    "flex items-center justify-between gap-3 p-3 border rounded-lg border-dashed transition-colors";
+    "flex items-center justify-between gap-3 border-b border-dashed border-divisoria px-4 py-3 transition-colors last:border-b-0 sm:px-6";
 
   // Sem grupo nao ha tela para onde levar: a linha e so leitura.
   if (!parte.groupId) {

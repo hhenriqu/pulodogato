@@ -1,22 +1,24 @@
 "use client";
 
+import Link from "next/link";
+import type { Route } from "next";
 import { User } from "@supabase/supabase-js";
 import { NotificationBell } from "@/components/ui/notifications";
-import { MobileMenuToggle } from "@/components/MobileMenuChrome";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { IconeDoGato } from "@/components/Logo";
+import { BotaoDePrivacidade } from "@/components/ds/privacidade";
+import { AvatarDoUsuario } from "@/components/AvatarDoUsuario";
+import { VagaDoMesNoCelular } from "@/components/CabecalhoDaTela";
+import { usePerfilDoUsuario } from "@/lib/hooks/usePerfilDoUsuario";
 
 interface DashboardHeaderProps {
   user: User | null;
-  isMobileMenuOpen: boolean;
-  setIsMobileMenuOpen: (open: boolean) => void;
+  /** Mantidos por compatibilidade: o menu agora abre pelo "Mais" do dock. */
+  isMobileMenuOpen?: boolean;
+  setIsMobileMenuOpen?: (open: boolean) => void;
 }
 
-export function DashboardHeader({
-  user,
-  isMobileMenuOpen,
-  setIsMobileMenuOpen,
-}: DashboardHeaderProps) {
+export function DashboardHeader({ user }: DashboardHeaderProps) {
+  const perfil = usePerfilDoUsuario();
   return (
     <>
       {/*
@@ -34,23 +36,33 @@ export function DashboardHeader({
         maior mudaria de novo. O espacador do layout precisa saber essa altura
         de antemao, entao ela passa a ser declarada, nao consequencia.
       */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-card border-b pt-safe px-safe">
-        <div className="flex items-center justify-between px-4 h-16">
-          <MobileMenuToggle
-            aberto={isMobileMenuOpen}
-            onToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          />
-
-          <div className="flex items-center gap-2">
-            <IconeDoGato className="h-[28px] w-[28px]" />
-            <span className="text-base font-extrabold tracking-tight text-foreground">
-              pulo do gato<span className="text-primary">.</span>
-            </span>
+      {/* REFORMULACAO 12/2026: cabecalho LEVE, direto sobre o canvas -- sem
+          bloco solido cobrindo o topo. Gato + seletor de mes a esquerda; olho,
+          sino e avatar a direita. O menu completo abre pelo "Mais" do dock. */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-background/85 backdrop-blur-md pt-safe px-safe">
+        <div className="flex items-center justify-between gap-2 px-4 h-16">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Link href={"/dashboard" as Route} aria-label="Início" className="shrink-0">
+              <IconeDoGato className="size-9" />
+            </Link>
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-[15px] font-extrabold tracking-tight text-foreground">
+                pulo do gato<span className="text-primary">.</span>
+              </p>
+              <VagaDoMesNoCelular />
+            </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <ThemeToggle className="size-9" />
+          <div className="flex shrink-0 items-center gap-1.5">
+            <BotaoDePrivacidade />
             <NotificationBell user={user} />
+            <Link
+              href={"/dashboard/profile" as Route}
+              aria-label="Meu perfil"
+              className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <AvatarDoUsuario perfil={perfil} />
+            </Link>
           </div>
         </div>
       </div>

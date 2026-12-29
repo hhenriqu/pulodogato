@@ -233,6 +233,21 @@ test("nenhuma tela passa overflow proprio para o TabsList", () => {
 
 test("Financas Pessoais: cabecalho empilha no celular", () => {
   const fonte = ler(FINANCAS);
+  // DESDE O REDESENHO DE 12/2026 o cabecalho e o UNICO do app
+  // (components/CabecalhoDaTela.tsx): a tela so pede o titulo e manda as
+  // acoes por portal. O container que tem de empilhar passa a ser o dele.
+  if (/useTituloDaTela\("Finanças Pessoais"/.test(fonte)) {
+    const cab = ler("components/CabecalhoDaTela.tsx");
+    const casa = cab.match(/<header\s+className=\{cn\(\s*"([^"]*)"/);
+    assert.ok(casa, "nao achei o <header> de components/CabecalhoDaTela.tsx");
+    assert.match(
+      casa[1],
+      /\bflex-col\b/,
+      "o cabecalho unico tem de empilhar titulo e acoes no celular",
+    );
+    assert.match(casa[1], /\blg:flex-row\b/);
+    return;
+  }
   const container = containerDoCabecalho(fonte, "Finanças Pessoais");
 
   assert.ok(container, "nao achei o cabecalho de " + FINANCAS);

@@ -73,9 +73,23 @@ interface Props {
   /** Hoje em America/Sao_Paulo. Vem de cima para a tela inteira concordar. */
   hoje: string;
   aoMudar: (periodo: Periodo) => void;
+  /**
+   * Reformulacao 12/2026 -- o mesmo seletor em quatro recortes:
+   *  - `completo`  setas + rotulo + "Hoje" + menu de periodo (o de sempre);
+   *  - `titulo`    so "< Dezembro de 2026 >", grande, como titulo do Inicio;
+   *  - `controles` so "Hoje" + menu de periodo + datas;
+   *  - `pilula`    "< Dezembro 2026 >" pequeno, no cabecalho do celular.
+   * Os recortes leem o MESMO `periodo` e mudam pelo MESMO `aoMudar`.
+   */
+  variante?: "completo" | "titulo" | "controles" | "pilula" | "caixa";
 }
 
-export function SeletorDePeriodo({ periodo, hoje, aoMudar }: Props) {
+export function SeletorDePeriodo({
+  periodo,
+  hoje,
+  aoMudar,
+  variante = "completo",
+}: Props) {
   const preset = presetDoPeriodo(periodo, hoje);
   const noMesCorrente = ehPeriodoCorrente(periodo, hoje);
 
@@ -112,10 +126,67 @@ export function SeletorDePeriodo({ periodo, hoje, aoMudar }: Props) {
     });
   };
 
+  const rotuloCapital = primeiraMaiuscula(rotuloDoPeriodo(periodo));
+
+  if (variante === "titulo" || variante === "pilula" || variante === "caixa") {
+    const grande = variante === "titulo";
+    const caixa = variante === "caixa";
+    const curto =
+      grande || caixa ? rotuloCapital : rotuloCapital.replace(/^(\S+) de (\d{4})$/, "$1 $2");
+    const classeDaSeta = grande
+      ? "flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground"
+      : caixa
+        ? "flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+        : "flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground";
+    return (
+      <div
+        role="group"
+        aria-label="Período"
+        className={
+          grande
+            ? "-ml-2 flex items-center gap-1"
+            : caixa
+              ? "inline-flex h-9 items-center gap-0.5 rounded-xl border bg-card px-0.5 shadow-sm"
+              : "mt-0.5 inline-flex h-7 items-center rounded-full border bg-card shadow-sm"
+        }
+      >
+        <button
+          type="button"
+          aria-label="Mês anterior"
+          onClick={() => aplicar({ tipo: "passo", meses: -1 })}
+          className={classeDaSeta}
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+        <span
+          aria-live="polite"
+          className={
+            grande
+              ? "whitespace-nowrap text-2xl font-bold tracking-tight text-foreground lg:text-[28px]"
+              : caixa
+                ? "whitespace-nowrap px-1 text-sm font-semibold text-foreground"
+                : "whitespace-nowrap text-xs font-semibold text-foreground"
+          }
+        >
+          {curto}
+        </span>
+        <button
+          type="button"
+          aria-label="Próximo mês"
+          onClick={() => aplicar({ tipo: "passo", meses: 1 })}
+          className={classeDaSeta}
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       {/* Setas e rotulo numa pastilha so, como no cabecalho do redesenho de
           12/2026: "‹ Dezembro de 2026 ›". */}
+      {variante === "completo" && (
       <div className="flex h-9 items-center rounded-[10px] border bg-card">
         <Button
           variant="ghost"
@@ -147,6 +218,7 @@ export function SeletorDePeriodo({ periodo, hoje, aoMudar }: Props) {
           <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
+      )}
 
       {/* Aparece so fora do mes corrente. Um "Hoje" sempre visivel seria um
           botao que na maior parte do tempo nao faz nada -- e um botao que nao

@@ -259,8 +259,8 @@ const sobreviventesEsperados = [
   {
     nome: "o recuo do item dentro do grupo muda (a suite nao prende classe)",
     arquivo: SIDEBAR,
-    de: '          recuado ? "pl-10 pr-3 text-[13px]" : "px-3"',
-    para: '          recuado ? "pl-6 pr-3 text-[13px]" : "px-3"',
+    de: '          recuado ? "ml-[22px] border-l border-border pl-4 pr-3 text-[13px] rounded-l-none" : "px-3"',
+    para: '          recuado ? "ml-[22px] border-l border-border pl-2 pr-3 text-[13px] rounded-l-none" : "px-3"',
   },
 ];
 

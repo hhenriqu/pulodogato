@@ -58,6 +58,12 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { SeletorDePeriodo } from "@/components/dashboard/SeletorDePeriodo";
+import {
+  AcoesDoCabecalho,
+  JuntoAoTitulo,
+  SubtituloDoCabecalho,
+  useTituloDaTela,
+} from "@/components/CabecalhoDaTela";
 import { ListaDeMovimentacao } from "@/components/movimentacoes/ListaDeMovimentacao";
 import type { AparenciaDaTela } from "@/components/movimentacoes/SecaoDaTela";
 import {
@@ -179,48 +185,62 @@ export function TelaDeMovimentacao({ tipo }: { tipo: TipoDaTela }) {
     [router, tela.rota]
   );
 
+  // O TITULO, A TRILHA E O SELETOR DE MES moram no cabecalho unico
+  // (components/CabecalhoDaTela.tsx), como no redesenho de 12/2026.
+  useTituloDaTela(tela.titulo, undefined, { migalha: true });
+
   return (
-    <div className="container mx-auto py-6 space-y-6">
-      {/* No celular o titulo e o botao de lancar empilham: o par nao divide uma
-          linha de 320px com mais nada (HMO-168). */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2">
-            <aparencia.Icone className={`h-6 w-6 sm:h-8 sm:w-8 ${aparencia.cor}`} />
-            {tela.titulo}
-          </h1>
-          {/*
-            O PERIODO ENTRA NA FRASE, e a frase diz o que "Total" significa.
-            Sem ela, dois numeros certos por criterios diferentes -- este Total
-            (previsto + realizado) e o cartao de Financas Pessoais (so
-            realizado) -- se leem como um bug.
-          */}
-          <p className="flex flex-wrap items-center gap-x-1.5 text-muted-foreground">
-            <span>
-              O que {tela.titulo.toLowerCase()} somam em{" "}
-              <span className="font-medium text-foreground">
-                {rotuloDoPeriodo(periodo)}
-              </span>
-              .
-            </span>
-            <Dica rotulo="O que é o Total">
-              <strong>Total</strong> é previsto + realizado: o que o período
-              compromete, tenha o dinheiro andado ou não.
-            </Dica>
-          </p>
+    <div className="space-y-6">
+      <JuntoAoTitulo>
+        <SeletorDePeriodo
+          variante="caixa"
+          periodo={periodo}
+          hoje={hoje}
+          aoMudar={irPara}
+        />
+      </JuntoAoTitulo>
+      {/*
+        O PERIODO ENTRA NA FRASE, e a frase diz o que "Total" significa.
+        Sem ela, dois numeros certos por criterios diferentes -- este Total
+        (previsto + realizado) e o cartao de Financas Pessoais (so
+        realizado) -- se leem como um bug.
+      */}
+      <SubtituloDoCabecalho>
+        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+          <span>
+            O que {tela.titulo.toLowerCase()} somam em{" "}
+            {rotuloDoPeriodo(periodo)}.
+          </span>
+          <Dica rotulo="O que é o Total">
+            <strong>Total</strong> é previsto + realizado: o que o período
+            compromete, tenha o dinheiro andado ou não.
+          </Dica>
+        </p>
+      </SubtituloDoCabecalho>
+      {/* As abas Despesas | Receitas | Transferencias | Todos: no cabecalho
+          largo (1400px+), e no corpo abaixo disso: com a sidebar, o
+          cabecalho de 1280px nao tem lugar para elas e o titulo. O "+ Nova receita" do cabecalho ja leva ao formulario deste
+          tipo (components/NovoLancamento.tsx). */}
+      <AcoesDoCabecalho>
+        <div className="hidden min-[1400px]:block">
+          <AbasDaMovimentacao tipo={tipo} queryDoPeriodo={queryDoPeriodo} />
         </div>
+      </AcoesDoCabecalho>
 
-        {/* O botao "Nova Despesa" que morava aqui saiu (avaliacao de UX,
-            12/2026): era um segundo botao azul ao lado do "+ Novo
-            lançamento" do cabecalho. Nesta tela o do cabecalho -- e o "+" da
-            barra inferior no celular -- ja leva direto ao formulario deste
-            tipo, com a origem (components/NovoLancamento.tsx). */}
-      </div>
-
+      {/* Os atalhos do periodo (Hoje, este mes, ultimos 3 meses,
+          personalizado): o seletor do titulo so anda mes a mes. */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <SeletorDePeriodo periodo={periodo} hoje={hoje} aoMudar={irPara} />
-
-        <AbasDaMovimentacao tipo={tipo} queryDoPeriodo={queryDoPeriodo} />
+        <div className="min-[1400px]:hidden">
+          <AbasDaMovimentacao tipo={tipo} queryDoPeriodo={queryDoPeriodo} />
+        </div>
+        <div className="sm:ml-auto">
+          <SeletorDePeriodo
+            variante="controles"
+            periodo={periodo}
+            hoje={hoje}
+            aoMudar={irPara}
+          />
+        </div>
       </div>
 
       <ListaDeMovimentacao
@@ -432,7 +452,7 @@ function AbasDaMovimentacao({
   return (
     <nav
       aria-label="Movimentações"
-      className="inline-flex w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-lg border border-border bg-muted/40 p-1 sm:w-auto"
+      className="inline-flex w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-xl bg-muted p-1 sm:w-auto"
     >
       {ABAS.map((aba) => {
         const ativa = aba.chave === tipo;
@@ -441,9 +461,9 @@ function AbasDaMovimentacao({
             key={aba.chave}
             href={`${aba.rota}?${queryDoPeriodo}` as Route}
             aria-current={ativa ? "page" : undefined}
-            className={`flex-1 whitespace-nowrap rounded-md px-2 py-1.5 text-center text-[13px] font-medium transition-colors sm:flex-none sm:px-3 sm:text-sm ${
+            className={`flex-1 whitespace-nowrap rounded-lg px-2 py-1.5 text-center text-[13px] font-medium transition-colors sm:flex-none sm:px-3 ${
               ativa
-                ? "bg-background text-foreground shadow-sm"
+                ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >

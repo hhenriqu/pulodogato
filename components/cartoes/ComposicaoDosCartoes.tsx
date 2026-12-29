@@ -22,13 +22,7 @@ import type { Route } from "next";
 import { useEffect, useState } from "react";
 import { PieChart as IconeDaRosca } from "lucide-react";
 import { Cell, Pie, PieChart } from "recharts";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Superficie } from "@/components/ds/Superficie";
 import { Dica } from "@/components/ui/dica";
 import { NumeroIndisponivel } from "@/components/SemRede";
 import { formatarValor } from "@/lib/dinheiro";
@@ -57,7 +51,10 @@ export function ComposicaoDosCartoes({
   soMensal = false,
   rotuloDoMes,
   sinal,
+  formato = "rosca",
 }: {
+  /** "barra" e a barra empilhada horizontal da tela de Cartoes. */
+  formato?: "rosca" | "barra";
   /** 'AAAA-MM' da fatura do mensal. */
   mes: string;
   /** Um cartao so; sem ele, todos os ativos. */
@@ -101,12 +98,12 @@ export function ComposicaoDosCartoes({
   const composicao = dados ? (mostrandoTotal ? dados.total : dados.mensal) : null;
 
   return (
-    <Card className="h-full">
-      <CardHeader className="pb-2">
+    <Superficie className="h-full">
+      <div className="px-5 pb-2 pt-5 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <IconeDaRosca className="h-5 w-5" />
+            <h2 className="flex items-center gap-2 text-base font-semibold">
+              <IconeDaRosca className="h-4 w-4 text-muted-foreground" />
               {soMensal ? "Composição da fatura" : "Composição dos cartões"}
               <Dica rotulo="Como a composição é contada">
                 Fixo e assinaturas são o gasto recorrente; parcelado e
@@ -115,20 +112,20 @@ export function ComposicaoDosCartoes({
                 compras ainda não pagas, mais o fixo e as assinaturas só da
                 fatura atual (os dos meses seguintes ainda não são dívida).
               </Dica>
-            </CardTitle>
-            <CardDescription>
+            </h2>
+            <p className="text-xs text-muted-foreground">
               {mostrandoTotal
                 ? "Para quitar hoje"
                 : rotuloDoMes
                   ? `Fatura de ${rotuloDoMes}`
                   : "Fatura do mês"}
-            </CardDescription>
+            </p>
           </div>
           {!soMensal && (
             <div
               role="tablist"
               aria-label="Mensal ou total para quitar"
-              className="inline-flex rounded-md border border-input p-0.5 text-xs"
+              className="inline-flex rounded-xl bg-muted p-1 text-xs"
             >
               {(["mensal", "total"] as const).map((v) => (
                 <button
@@ -137,30 +134,34 @@ export function ComposicaoDosCartoes({
                   role="tab"
                   aria-selected={visao === v}
                   onClick={() => setVisao(v)}
-                  className={`rounded px-3 py-1 font-medium transition-colors ${
+                  className={`rounded-lg px-3 py-1 font-medium transition-colors ${
                     visao === v
-                      ? "bg-primary text-primary-foreground"
+                      ? "bg-card text-primary shadow-sm"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  {v === "mensal" ? "Mensal" : "TOTAL"}
+                  {v === "mensal" ? "Mensal" : "Total"}
                 </button>
               ))}
             </div>
           )}
         </div>
-      </CardHeader>
-      <CardContent>
+      </div>
+      <div className="px-5 pb-5 sm:px-6">
         {estado === "carregando" && !composicao ? (
           <p className="text-sm text-muted-foreground">Carregando…</p>
         ) : estado === "erro" || !composicao || !dados ? (
           <NumeroIndisponivel />
         ) : (
           <>
-            <RoscaDaComposicao
-              composicao={composicao}
-              rotuloDoCentro={mostrandoTotal ? "para quitar" : "na fatura"}
-            />
+            {formato === "barra" ? (
+              <BarraDaComposicao composicao={composicao} />
+            ) : (
+              <RoscaDaComposicao
+                composicao={composicao}
+                rotuloDoCentro={mostrandoTotal ? "para quitar" : "na fatura"}
+              />
+            )}
             {mostrandoTotal && !accountId && dados.cartoes.length > 1 && (
               <ul className="mt-4 space-y-1 border-t pt-3 text-xs text-muted-foreground">
                 {dados.cartoes.map((c) => (
@@ -188,8 +189,8 @@ export function ComposicaoDosCartoes({
             )}
           </>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </Superficie>
   );
 }
 
@@ -275,6 +276,91 @@ export function RoscaDaComposicao({
           </span>
         </li>
       </ul>
+    </div>
+  );
+}
+
+/**
+ * A BARRA EMPILHADA (tela de Cartoes, redesenho 12/2026): as mesmas quatro
+ * fatias da rosca numa barra horizontal, a legenda em linha embaixo e os dois
+ * chips Recorrente / Acaba. Mesmas funcoes de lib/composicao-da-fatura.ts --
+ * so muda o desenho.
+ */
+export function BarraDaComposicao({ composicao }: { composicao: Composicao }) {
+  const fatias = fatiasDaComposicao(composicao);
+  const recorrente = recorrenteDa(composicao);
+  const desenhado = fatias.reduce((s, f) => s + f.valor, 0);
+
+  if (fatias.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">Nada lançado nos cartões aqui.</p>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-baseline gap-2">
+        <span className="text-2xl font-bold tracking-tight tabular-nums">
+          {formatarValor(composicao.total)}
+        </span>
+      </div>
+      <div
+        className="flex h-3 w-full overflow-hidden rounded-full bg-muted"
+        role="img"
+        aria-label={fatias
+          .map((f) => `${f.nome} ${formatarValor(f.valor)}`)
+          .join(", ")}
+      >
+        {fatias.map((f) => (
+          <span
+            key={f.tipo}
+            className="h-full first:rounded-l-full last:rounded-r-full [&:not(:last-child)]:mr-0.5"
+            style={{
+              width: `${(f.valor / desenhado) * 100}%`,
+              backgroundColor: f.cor,
+            }}
+          />
+        ))}
+      </div>
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-x-4 gap-y-2 text-sm">
+        {TIPOS_DO_GASTO.map((t) => {
+          const valor = composicao[t];
+          const parte = desenhado > 0 && valor > 0 ? valor / desenhado : 0;
+          return (
+            <li key={t} className="min-w-0">
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: COR_DO_TIPO[t] }}
+                />
+                <span className="truncate">{NOME_DO_TIPO[t]}</span>
+                <Dica rotulo={`Sobre ${NOME_DO_TIPO[t]}`}>{DICA_DO_TIPO[t]}</Dica>
+              </span>
+              <span className="block font-semibold tabular-nums">
+                {formatarValor(valor)}{" "}
+                <span className="text-xs font-normal text-muted-foreground">
+                  {Math.round(parte * 100)}%
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="flex flex-wrap gap-2 border-t border-divisoria pt-3 text-xs">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-1 font-medium text-primary">
+          Recorrente (fixo + assinaturas)
+          <span className="font-semibold tabular-nums">
+            {formatarValor(recorrente)}
+          </span>
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 font-medium text-muted-foreground">
+          Acaba (parcelado + esporádico)
+          <span className="font-semibold tabular-nums text-foreground">
+            {formatarValor(composicao.total - recorrente)}
+          </span>
+        </span>
+      </div>
     </div>
   );
 }

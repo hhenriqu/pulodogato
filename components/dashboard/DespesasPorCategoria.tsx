@@ -12,6 +12,8 @@ import { useEffect, useState } from "react";
 import { Cell, Pie, PieChart } from "recharts";
 import { NumeroIndisponivel } from "@/components/SemRede";
 import { formatarValor } from "@/lib/dinheiro";
+import { SegmentedTabs } from "@/components/ds/SegmentedTabs";
+import { RoscaInterativa } from "@/components/ds/RoscaInterativa";
 import { primeiraMaiuscula } from "@/lib/utils";
 import {
   CartaoDoPainel,
@@ -37,9 +39,12 @@ export function DespesasPorCategoria({
   const [estado, setEstado] = useState<"carregando" | "pronto" | "erro">(
     "carregando"
   );
-  const [fatias, setFatias] = useState<FatiaDaRosca[]>([]);
-  const [total, setTotal] = useState(0);
+  const [categorias, setCategorias] = useState<
+    (CategoriaDoRelatorio & { income?: number })[]
+  >([]);
   const [moeda, setMoeda] = useState("BRL");
+  // Reformulacao 12/2026: o mesmo cartao mostra Despesas OU Receitas.
+  const [lado, setLado] = useState<"desp" | "rec">("desp");
 
   useEffect(() => {
     let vivo = true;
@@ -52,9 +57,7 @@ export function DespesasPorCategoria({
           setEstado("erro");
           return;
         }
-        const rosca = fatiasDaRosca(dados.categories as CategoriaDoRelatorio[]);
-        setFatias(rosca.fatias);
-        setTotal(rosca.total);
+        setCategorias(dados.categories);
         setMoeda(typeof dados.currency === "string" ? dados.currency : "BRL");
         setEstado("pronto");
       })
@@ -67,44 +70,64 @@ export function DespesasPorCategoria({
     };
   }, [de, ate]);
 
+  // A rosca de receitas reaproveita `fatiasDaRosca` lendo `income` no lugar
+  // de `expense` -- a mesma regra de "Outras" e de centavos.
+  const rosca = fatiasDaRosca(
+    lado === "desp"
+      ? categorias
+      : categorias.map((c) => ({ ...c, expense: Number(c.income ?? 0) }))
+  );
+  const fatias = comAPaletaDoPainel(rosca.fatias);
+
   return (
     <CartaoDoPainel
-      titulo="Despesas por Categoria"
+      titulo="Por categoria"
+      extra={
+        <SegmentedTabs
+          tamanho="sm"
+          rotulo="Lado da rosca"
+          opcoes={[
+            { valor: "desp", rotulo: "Desp." },
+            { valor: "rec", rotulo: "Rec." },
+          ]}
+          valor={lado}
+          aoMudar={setLado}
+        />
+      }
       rodape={
-        <LinkDoRodape href="/dashboard/reports">
-          Ver relatório completo
-        </LinkDoRodape>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs text-muted-foreground">
+            <span className="hidden lg:inline">Passe o mouse nas fatias</span>
+            <span className="lg:hidden">Toque na fatia para detalhes</span>
+          </span>
+          <LinkDoRodape href="/dashboard/reports">Relatório</LinkDoRodape>
+        </div>
       }
     >
-      <p className="-mt-2 mb-3 text-xs text-muted-foreground">
-        {primeiraMaiuscula(rotulo)}
-      </p>
+      <p className="sr-only">{primeiraMaiuscula(rotulo)}</p>
       {estado === "carregando" ? (
         <p className="text-sm text-muted-foreground">Carregando…</p>
       ) : estado === "erro" ? (
         <NumeroIndisponivel />
       ) : fatias.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Nenhuma despesa neste período.
+        <p className="py-10 text-center text-sm text-muted-foreground">
+          {lado === "desp"
+            ? "Nenhuma despesa neste período."
+            : "Nenhuma receita neste período."}
         </p>
       ) : (
-        <RoscaDeDespesas
-          fatias={comAPaletaDoPainel(fatias)}
-          total={total}
-          moeda={moeda}
-        />
+        <div className="py-2">
+          <RoscaInterativa
+            fatias={fatias}
+            centro={formatarValor(rosca.total, moeda)}
+            formatar={(v) => formatarValor(v, moeda)}
+          />
+        </div>
       )}
     </CartaoDoPainel>
   );
 }
 
-/**
- * A PALETA DO PAINEL na rosca (redesenho de 12/2026): cobalto, esmeralda,
- * coral, ambar e, para "Outras", ardosia -- pela ORDEM de tamanho, e nao pela
- * cor de cada categoria. Cores de categoria escolhidas uma a uma nao
- * conversam entre si, e cinco delas juntas viravam um arco-iris. A cor da
- * categoria continua valendo na tela de Relatorios.
- */
 function comAPaletaDoPainel(fatias: FatiaDaRosca[]): FatiaDaRosca[] {
   let i = 0;
   return fatias.map((f) =>

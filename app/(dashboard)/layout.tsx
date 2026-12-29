@@ -13,6 +13,7 @@ import {
   CabecalhoDaTela,
   ProvedorDoCabecalho,
 } from "@/components/CabecalhoDaTela";
+import { ProvedorDePrivacidade } from "@/components/ds/privacidade";
 
 export default function DashboardLayout({
   children,
@@ -46,6 +47,7 @@ export default function DashboardLayout({
     // tela COM a barra de endereco recolhida, uma altura que a pagina so tem
     // depois de rolar (ver app/globals.css).
     <ProvedorDoCabecalho>
+    <ProvedorDePrivacidade>
     <div className="min-h-app bg-background">
       {/*
         IMPRESSAO: o "Salvar em PDF" da tela de relatorios e um window.print(),
@@ -109,8 +111,8 @@ export default function DashboardLayout({
       </div>
 
       {/* Main content */}
-      {/* `lg:pl-[236px]` e a largura do menu lateral (components/Sidebar.tsx). */}
-      <div className="lg:pl-[236px] print:pl-0">
+      {/* `lg:pl-[216px]` e a largura do menu lateral (components/Sidebar.tsx). */}
+      <div className="lg:pl-[216px] print:pl-0">
         {/*
           Espaço para o header fixo -- no papel nao ha header fixo.
 
@@ -152,7 +154,8 @@ export default function DashboardLayout({
           botao fisico ha uma barra de gesto de 34px sobre o rodape da pagina,
           e o ultimo botao de cada tela ficava debaixo dela.
         */}
-        <main className="mx-auto w-full max-w-[1280px] pt-6 lg:pt-8 pb-[calc(5.5rem_+_var(--safe-bottom))] lg:pb-[calc(1.5rem_+_var(--safe-bottom))] px-4 sm:px-6 lg:px-8 print:p-0">
+        {/* `pb-28` + recorte: respiro seguro acima do dock flutuante do celular. */}
+        <main className="mx-auto w-full max-w-[1320px] pt-3 lg:pt-8 pb-[calc(7rem_+_var(--safe-bottom))] lg:pb-[calc(2rem_+_var(--safe-bottom))] px-4 sm:px-6 lg:px-8 print:p-0">
           {/* O cabecalho de linha unica (titulo, sino, tema, "+ Novo
               lançamento"). Le a query da URL, dai o `<Suspense>` -- o mesmo
               motivo do que envolve o Sidebar, mais acima. */}
@@ -163,6 +166,7 @@ export default function DashboardLayout({
         </main>
       </div>
     </div>
+    </ProvedorDePrivacidade>
     </ProvedorDoCabecalho>
   );
 }

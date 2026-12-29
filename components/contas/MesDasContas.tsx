@@ -16,13 +16,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Superficie } from "@/components/ds/Superficie";
+import { cn } from "@/lib/utils";
 import type { FinancialAccount } from "@/types/financial";
 import type { MesDaConta } from "@/lib/saldo-por-conta";
 import { formatarValor } from "@/lib/dinheiro";
@@ -131,62 +126,87 @@ export function MesDasContas({ contas }: { contas: FinancialAccount[] }) {
       ? "text-destructive"
       : "";
 
+  const celula = (chave: string, valor: number, moeda: string) => (
+    <span
+      className={cn(
+        "tabular-nums",
+        corDoValor(chave, valor) ||
+          (chave === "receitas" && valor > 0
+            ? "text-success"
+            : chave === "saldo" || chave === "previsto"
+              ? "font-semibold text-foreground"
+              : "text-muted-foreground")
+      )}
+    >
+      {formatarValor(valor, moeda)}
+    </span>
+  );
+
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <CardTitle className="text-base">Mês das contas</CardTitle>
-            <CardDescription className="text-xs">
-              Receitas e despesas incluem as previstas do mês. Saldo é o
-              realizado até hoje; Previsto é como o mês termina.
-            </CardDescription>
-          </div>
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Mês anterior"
-              onClick={() => setMes((m) => andarMes(m, -1))}
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <span className="min-w-[9rem] text-center text-sm font-medium">
-              {nomeDoMes(mes)}
-            </span>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Próximo mês"
-              onClick={() => setMes((m) => andarMes(m, 1))}
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
+    <Superficie className="overflow-hidden">
+      <header className="flex flex-wrap items-start justify-between gap-3 px-4 pb-4 pt-5 sm:px-6">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold text-foreground">
+            Mês das contas
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            Receitas e despesas incluem as previstas do mês. Saldo é o
+            realizado até hoje; Previsto é como o mês termina.
+          </p>
         </div>
-      </CardHeader>
-      <CardContent>
-        {falhou ? (
-          <p className="text-sm text-destructive">
-            Não foi possível calcular o mês das contas.
-          </p>
-        ) : linhas === null ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Calculando o mês…
-          </p>
-        ) : daTela.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Nenhuma conta nesta tela.
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
+        <div className="flex h-9 items-center rounded-xl border bg-card">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 rounded-lg"
+            aria-label="Mês anterior"
+            onClick={() => setMes((m) => andarMes(m, -1))}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="min-w-[9rem] text-center text-sm font-medium">
+            {nomeDoMes(mes)}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 rounded-lg"
+            aria-label="Próximo mês"
+            onClick={() => setMes((m) => andarMes(m, 1))}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+      </header>
+      {falhou ? (
+        <p className="px-4 pb-5 text-sm text-destructive sm:px-6">
+          Não foi possível calcular o mês das contas.
+        </p>
+      ) : linhas === null ? (
+        <p className="flex items-center gap-2 px-4 pb-5 text-sm text-muted-foreground sm:px-6">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          Calculando o mês…
+        </p>
+      ) : daTela.length === 0 ? (
+        <p className="px-4 pb-5 text-sm text-muted-foreground sm:px-6">
+          Nenhuma conta nesta tela.
+        </p>
+      ) : (
+        <>
+          {/* TABELA a partir de lg; abaixo, cada conta vira um cartao de
+              duas linhas -- sem rolagem lateral no celular. */}
+          <div className="hidden lg:block">
+            <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border text-xs text-muted-foreground">
-                  <th className="py-2 pr-3 text-left font-medium">Conta</th>
+                <tr className="border-y border-divisoria bg-faixa/60 text-[11px] uppercase tracking-wide text-muted-foreground">
+                  <th className="py-2.5 pl-6 pr-3 text-left font-semibold">
+                    Conta
+                  </th>
                   {COLUNAS.map((c) => (
-                    <th key={c.chave} className="py-2 pl-3 text-right font-medium">
+                    <th
+                      key={c.chave}
+                      className="py-2.5 pl-3 text-right font-semibold last:pr-6"
+                    >
                       {c.rotulo}
                     </th>
                   ))}
@@ -194,17 +214,23 @@ export function MesDasContas({ contas }: { contas: FinancialAccount[] }) {
               </thead>
               <tbody>
                 {daTela.map(({ conta, linha }) => (
-                  <tr key={conta.id} className="border-b border-border/60">
-                    <td className="py-2 pr-3">{conta.name}</td>
+                  <tr
+                    key={conta.id}
+                    className="border-b border-divisoria transition-colors hover:bg-faixa/70"
+                  >
+                    <td className="py-3 pl-6 pr-3 font-medium text-foreground">
+                      <span className="flex items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: conta.color_hex }}
+                        />
+                        {conta.name}
+                      </span>
+                    </td>
                     {COLUNAS.map((c) => (
-                      <td
-                        key={c.chave}
-                        className={`py-2 pl-3 text-right tabular-nums ${corDoValor(
-                          c.chave,
-                          linha[c.chave]
-                        )}`}
-                      >
-                        {formatarValor(linha[c.chave], conta.currency ?? "BRL")}
+                      <td key={c.chave} className="py-3 pl-3 text-right last:pr-6">
+                        {celula(c.chave, linha[c.chave], conta.currency ?? "BRL")}
                       </td>
                     ))}
                   </tr>
@@ -212,17 +238,11 @@ export function MesDasContas({ contas }: { contas: FinancialAccount[] }) {
               </tbody>
               {total && (
                 <tfoot>
-                  <tr className="font-medium">
-                    <td className="py-2 pr-3">Total</td>
+                  <tr className="bg-faixa/60 font-semibold">
+                    <td className="py-3 pl-6 pr-3">Total</td>
                     {COLUNAS.map((c) => (
-                      <td
-                        key={c.chave}
-                        className={`py-2 pl-3 text-right tabular-nums ${corDoValor(
-                          c.chave,
-                          total[c.chave]
-                        )}`}
-                      >
-                        {formatarValor(total[c.chave], "BRL")}
+                      <td key={c.chave} className="py-3 pl-3 text-right last:pr-6">
+                        {celula(c.chave, total[c.chave], "BRL")}
                       </td>
                     ))}
                   </tr>
@@ -230,8 +250,44 @@ export function MesDasContas({ contas }: { contas: FinancialAccount[] }) {
               )}
             </table>
           </div>
-        )}
-      </CardContent>
-    </Card>
+          <ul className="border-t border-divisoria lg:hidden">
+            {daTela.map(({ conta, linha }) => (
+              <li
+                key={conta.id}
+                className="border-b border-divisoria px-4 py-3 last:border-b-0 sm:px-6"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex min-w-0 items-center gap-2 font-medium text-foreground">
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: conta.color_hex }}
+                    />
+                    <span className="truncate">{conta.name}</span>
+                  </span>
+                  {celula("saldo", linha.saldo, conta.currency ?? "BRL")}
+                </div>
+                <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5 text-xs text-muted-foreground sm:grid-cols-3">
+                  {COLUNAS.filter((c) => c.chave !== "saldo").map((c) => (
+                    <div key={c.chave} className="flex justify-between gap-2">
+                      <dt>{c.rotulo}</dt>
+                      <dd>
+                        {celula(c.chave, linha[c.chave], conta.currency ?? "BRL")}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+            {total && (
+              <li className="flex items-center justify-between gap-3 bg-faixa/60 px-4 py-3 text-sm font-semibold sm:px-6">
+                <span>Total · saldo</span>
+                {celula("saldo", total.saldo, "BRL")}
+              </li>
+            )}
+          </ul>
+        </>
+      )}
+    </Superficie>
   );
 }

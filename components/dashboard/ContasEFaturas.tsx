@@ -1,6 +1,6 @@
 import { Banknote, Landmark, PiggyBank, TrendingUp } from "lucide-react";
 import { CartaoDoPainel, LinkDoRodape } from "@/components/dashboard/CartaoDoPainel";
-import { NumeroIndisponivel } from "@/components/SemRede";
+import { BancoBadge } from "@/components/ds/BancoBadge";
 import { cn } from "@/lib/utils";
 
 /** A conta como /api/financial-accounts devolve (so o que este cartao le). */
@@ -76,31 +76,28 @@ function IconeDaConta({ conta }: { conta: ContaDoCartao }) {
 }
 
 /** Quantas linhas cabem no cartao; o resto fica para "Ver todas as contas". */
-const MAXIMO = 5;
+const MAXIMO = 6;
 
 /**
- * "MINHAS CONTAS & FATURAS" na Visao Geral.
+ * "CONTAS & CARTÕES" DO INICIO (reformulacao 12/2026).
  *
- * O NUMERO GRANDE e o saldo em conta do periodo (lib/saldo-em-conta.ts) -- o
- * dinheiro fora do cartao --, com o rotulo que diz se ele e de hoje ou do fim
- * do periodo. A LISTA e o saldo de HOJE de cada conta, cartoes por ultimo e
- * separados: o saldo do cartao e divida, e misturar as duas listas fazia o
- * negativo do cartao parecer conta no vermelho.
+ * Contas de dinheiro em cima, divisoria com o micro-titulo CARTÕES e os
+ * cartoes embaixo, com o selo do banco. A pilula "Faturas" soma o que os
+ * cartoes devem hoje (`current_balance` de cada cartao, o mesmo numero da
+ * linha). O saldo em conta do periodo saiu daqui para o rodape do "Fluxo do
+ * mês" -- `saldoEmConta`/`tituloDoSaldo`/`notaDoSaldo` continuam aceitos para
+ * nao quebrar quem chama, e a nota vira a dica do titulo.
  */
 export function ContasEFaturas({
   contas,
-  saldoEmConta,
-  tituloDoSaldo,
   notaDoSaldo,
   notaDaLista,
   moeda,
 }: {
   contas: readonly ContaDoCartao[];
-  /** `null` = a rota nao respondeu: o numero vira "indisponivel", nao zero. */
-  saldoEmConta: number | null;
-  tituloDoSaldo: string;
-  notaDoSaldo: string;
-  /** "Saldo de hoje" ou "Saldo de hoje — não é do período escolhido". */
+  saldoEmConta?: number | null;
+  tituloDoSaldo?: string;
+  notaDoSaldo?: string;
   notaDaLista: string;
   moeda: (valor: number) => string;
 }) {
@@ -108,80 +105,76 @@ export function ContasEFaturas({
   const dinheiro = contas.filter((c) => !ehCartao(c));
   const cartoes = contas.filter(ehCartao);
   const visiveis = [...dinheiro, ...cartoes].slice(0, MAXIMO);
+  const contasVisiveis = visiveis.filter((c) => !ehCartao(c));
+  const cartoesVisiveis = visiveis.filter(ehCartao);
   const sobram = contas.length - visiveis.length;
+  const faturas = cartoes.reduce((s, c) => s + Number(c.current_balance ?? 0), 0);
+
+  const linha = (conta: ContaDoCartao) => {
+    const valor = Number(conta.current_balance ?? 0);
+    return (
+      <li key={conta.id} className="flex items-center gap-3 py-1.5">
+        {ehCartao(conta) ? (
+          <BancoBadge nome={conta.name} />
+        ) : (
+          <IconeDaConta conta={conta} />
+        )}
+        <span className="min-w-0 flex-1 break-words text-sm font-medium">
+          {conta.name}
+        </span>
+        <span
+          className={cn(
+            "shrink-0 text-sm font-semibold tabular-nums",
+            valor < 0 && !ehCartao(conta) && "text-destructive"
+          )}
+        >
+          {moeda(valor)}
+        </span>
+      </li>
+    );
+  };
 
   return (
     <CartaoDoPainel
-      titulo="Minhas Contas & Faturas"
+      titulo="Contas & Cartões"
+      extra={<LinkDoRodape href="/dashboard/contas">Gerenciar</LinkDoRodape>}
       rodape={
-        <LinkDoRodape href="/dashboard/contas">
-          {sobram > 0 ? `Ver todas as ${contas.length} contas` : "Ver todas as contas"}
-        </LinkDoRodape>
+        <p className="text-[11px] text-muted-foreground" title={notaDoSaldo}>
+          {notaDaLista}
+          {sobram > 0 && (
+            <>
+              {" · "}
+              <a href="/dashboard/contas" className="font-medium text-primary hover:underline">
+                +{sobram} {sobram === 1 ? "conta" : "contas"}
+              </a>
+            </>
+          )}
+        </p>
       }
     >
-      <p className="text-xs text-muted-foreground">{tituloDoSaldo}</p>
-      <p
-        className={cn(
-          "text-2xl font-bold tracking-tight",
-          saldoEmConta !== null && saldoEmConta < 0 && "text-destructive"
-        )}
-      >
-        {saldoEmConta !== null ? (
-          <>
-            {moeda(saldoEmConta)}{" "}
-            <span className="text-base font-semibold text-muted-foreground">em conta</span>
-          </>
-        ) : (
-          <NumeroIndisponivel />
-        )}
-      </p>
-      <p className="mt-0.5 text-xs text-muted-foreground">{notaDoSaldo}</p>
-
+      {cartoes.length > 0 && (
+        <span className="mb-2 inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground tabular-nums">
+          Faturas:&nbsp;
+          <span className="font-semibold text-foreground">{moeda(faturas)}</span>
+        </span>
+      )}
       {visiveis.length > 0 ? (
-        <ul className="mt-4 space-y-3">
-          {visiveis.map((conta, i) => {
-            const valor = Number(conta.current_balance ?? 0);
-            const primeiroCartao = ehCartao(conta) && (i === 0 || !ehCartao(visiveis[i - 1]));
-            return (
-              <li key={conta.id}>
-                {primeiroCartao && i > 0 && (
-                  <p className="mb-2 border-t pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    Cartões de crédito
-                  </p>
-                )}
-                <div className="flex items-center gap-3">
-                  <IconeDaConta conta={conta} />
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                    {conta.name}
-                  </span>
-                  <span className="text-right">
-                    <span
-                      className={cn(
-                        "block text-sm font-semibold",
-                        valor < 0 && "text-destructive"
-                      )}
-                    >
-                      {moeda(valor)}
-                    </span>
-                    <span className="block text-[11px] text-muted-foreground">
-                      {ehCartao(conta)
-                        ? "Usado no cartão"
-                        : valor < 0
-                          ? "Saldo negativo"
-                          : "Disponível"}
-                    </span>
-                  </span>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          {contasVisiveis.length > 0 && <ul>{contasVisiveis.map(linha)}</ul>}
+          {cartoesVisiveis.length > 0 && (
+            <>
+              <p className="mb-1 mt-2 border-t border-divisoria pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Cartões
+              </p>
+              <ul>{cartoesVisiveis.map(linha)}</ul>
+            </>
+          )}
+        </>
       ) : (
-        <p className="mt-4 text-sm text-muted-foreground">
+        <p className="mt-2 text-sm text-muted-foreground">
           Nenhuma conta cadastrada ainda.
         </p>
       )}
-      <p className="mt-3 text-[11px] text-muted-foreground">{notaDaLista}</p>
     </CartaoDoPainel>
   );
 }

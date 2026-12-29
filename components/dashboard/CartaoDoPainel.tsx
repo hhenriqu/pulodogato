@@ -37,7 +37,7 @@ export function CartaoDoPainel({
   return (
     <section
       className={cn(
-        "flex h-full min-w-0 flex-col rounded-2xl border bg-card p-5 text-card-foreground shadow-cartao sm:p-6",
+        "flex h-full min-w-0 flex-col rounded-3xl border bg-card p-5 text-card-foreground shadow-cartao sm:p-6",
         tom === "tracejado" && "border-dashed shadow-none",
         className
       )}

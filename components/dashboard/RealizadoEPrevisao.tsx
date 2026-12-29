@@ -33,6 +33,7 @@
 // explicado e informacao; linha ausente e ambiguidade.
 // -----------------------------------------------------------------------------
 
+import type { ReactNode } from "react";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import {
   Card,
@@ -69,6 +70,12 @@ interface Props {
    * esperado baixo demais e o pior lado do erro aqui.
    */
   previsaoIncompleta?: boolean;
+  /**
+   * Sem a moldura do Card: o tile vira uma celula da grade 2x2 de "Mais
+   * números do período" (redesenho 12/2026), separada das outras por
+   * divisorias -- caixa dentro de caixa e proibido no novo desenho.
+   */
+  plano?: boolean;
 }
 
 export function TileRealizadoEPrevisao({
@@ -78,6 +85,7 @@ export function TileRealizadoEPrevisao({
   periodoEncerrado,
   periodoFuturo,
   previsaoIncompleta = false,
+  plano = false,
 }: Props) {
   const ehReceita = lado === "receita";
   const Icone = ehReceita ? TrendingUp : TrendingDown;
@@ -85,6 +93,46 @@ export function TileRealizadoEPrevisao({
   // sempre a de saida. Colorir pelo sinal aqui pintaria de verde um mes em que
   // a despesa caiu, e "gastei menos" nao e "entrou dinheiro".
   const cor = ehReceita ? "text-success" : "text-destructive";
+
+  if (plano) {
+    return (
+      <div className="h-full p-5 sm:p-6">
+        <p className="flex items-center gap-2 text-[15px] font-medium text-foreground">
+          <Icone className={`h-4 w-4 ${cor}`} />
+          {ehReceita ? "Receitas" : "Despesas"}
+        </p>
+        <div className="mt-2 text-[28px] font-bold leading-tight tracking-tight text-foreground tabular-nums">
+          {moeda(numeros.total)}
+        </div>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          Total esperado · {rotulo}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
+          <div>
+            <p>Realizado</p>
+            <p className="text-sm font-semibold text-foreground tabular-nums">
+              {moeda(numeros.realizado)}
+            </p>
+            {periodoFuturo && (
+              <p className="mt-0.5">O período ainda não começou</p>
+            )}
+          </div>
+          <div>
+            <p>Previsão</p>
+            <p className="text-sm font-semibold text-foreground tabular-nums">
+              {moeda(numeros.previsao)}
+            </p>
+            {periodoEncerrado && <p className="mt-0.5">O período já terminou</p>}
+          </div>
+        </div>
+        {previsaoIncompleta && (
+          <p className="mt-2 text-xs text-destructive">
+            Sem as assinaturas detectadas: a previsão pode estar baixa.
+          </p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <Card>
@@ -148,6 +196,8 @@ interface PropsVariavel {
   ajustado: boolean;
   onMudar: (porDia: number) => void;
   onRestaurar: () => void;
+  /** Sem a moldura tracejada: celula da grade 2x2 (ver `plano` do tile). */
+  plano?: boolean;
 }
 
 /**
@@ -175,10 +225,11 @@ export function LinhaDeGastoVariavel({
   ajustado,
   onMudar,
   onRestaurar,
+  plano = false,
 }: PropsVariavel) {
+  const Moldura = plano ? CelulaPlana : CartaoTracejado;
   return (
-    <Card className="border-dashed">
-      <CardContent className="pt-4">
+    <Moldura>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             {/* A frase que impede a leitura errada mora na dica do rotulo. Sem
@@ -198,7 +249,7 @@ export function LinhaDeGastoVariavel({
                   : "Ainda não há meses fechados suficientes para uma média — o valor inicial é zero."}
               </Dica>
             </p>
-            <div className="text-xl font-bold">{moeda(total)}</div>
+            <div className="text-xl font-bold tabular-nums">{moeda(total)}</div>
             <p className="text-xs text-muted-foreground mt-1">
               {dias > 0
                 ? `${moeda(porDia)} por dia nos ${dias} ${
@@ -232,7 +283,18 @@ export function LinhaDeGastoVariavel({
             )}
           </div>
         </div>
-      </CardContent>
+    </Moldura>
+  );
+}
+
+function CartaoTracejado({ children }: { children: ReactNode }) {
+  return (
+    <Card className="border-dashed">
+      <CardContent className="pt-4">{children}</CardContent>
     </Card>
   );
+}
+
+function CelulaPlana({ children }: { children: ReactNode }) {
+  return <div className="h-full p-5 sm:p-6">{children}</div>;
 }

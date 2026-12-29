@@ -37,12 +37,14 @@
 // Receitas ele diria que o atraso de quem paga voce e divida sua.
 // -----------------------------------------------------------------------------
 
+import { CalendarClock, CircleCheck } from "lucide-react";
 import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  BarraDoHero,
+  HeroCobaltCard,
+  SeloDoHero,
+} from "@/components/ds/HeroCobaltCard";
+import { CategoryIconBox } from "@/components/ds/CategoryIconBox";
+import { Superficie } from "@/components/ds/Superficie";
 import { NumeroIndisponivel } from "@/components/SemRede";
 import { podeMostrarNumero, type EstadoDaLeitura } from "@/lib/offline-leitura";
 import { LEGENDA_DO_BRUTO } from "@/lib/legenda-do-bruto-e-do-liquido";
@@ -105,35 +107,73 @@ export function CartoesDaTela({
 
   return (
     /* grid-cols-1 explicito: sem ele o `grid` estoura a largura no celular e a
-       pagina ganha scroll horizontal. */
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <Card>
-        <CardHeader className="pb-2">
-          <CardDescription>Total</CardDescription>
-          <CardTitle className={`text-2xl ${cor}`}>
-            {numero(resumo?.total)}
-          </CardTitle>
-          <p className="text-xs text-muted-foreground">
-            previsto + realizado ·{" "}
+       pagina ganha scroll horizontal. O Hero e a faixa so ficam lado a lado a
+       partir de `xl`: com a sidebar, abaixo disso a faixa de dois numeros
+       quebraria o valor no meio. */
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[5fr_7fr]">
+      {/* O TOTAL E O HERO DA TELA: previsto + realizado, com a barra do quanto
+          ja andou. A contagem mora no selo do canto, desenhado DEPOIS do
+          numero (posicao absoluta): quem le em ordem ouve o rotulo e o valor
+          juntos. */}
+      <HeroCobaltCard
+        titulo={`Total em ${tela.titulo.toLowerCase()}`}
+        valor={numero(resumo?.total)}
+        subvalor="previsto + realizado no período"
+        meio={
+          podeMostrarNumero(estado) && resumo && resumo.total > 0 ? (
+            <BarraDoHero
+              fracao={resumo.realizado / resumo.total}
+              rotulo="Parte do total que já foi realizada"
+            />
+          ) : undefined
+        }
+        rodape={
+          resumo && podeMostrarNumero(estado) ? (
+            <span className="flex flex-wrap gap-x-4 gap-y-1">
+              <span>
+                Realizado:{" "}
+                <strong className="font-semibold text-hero-foreground">
+                  {moeda(resumo.realizado)}
+                </strong>
+                {resumo.total > 0
+                  ? ` (${Math.round((resumo.realizado / resumo.total) * 100)}%)`
+                  : ""}
+              </span>
+              <span>
+                Previsto:{" "}
+                <strong className="font-semibold text-hero-foreground">
+                  {moeda(resumo.previsto)}
+                </strong>
+              </span>
+            </span>
+          ) : undefined
+        }
+      >
+        <div className="absolute right-5 top-5 sm:right-6 sm:top-6">
+          <SeloDoHero>
             {podeMostrarNumero(estado) && resumo
-              ? `${resumo.quantidade} lançamento(s)`
+              ? `${resumo.quantidade} lançamento${resumo.quantidade === 1 ? "" : "s"}`
               : "—"}
-          </p>
-        </CardHeader>
-      </Card>
+          </SeloDoHero>
+        </div>
+      </HeroCobaltCard>
 
-      <Card>
-        <CardHeader className="pb-2">
-          <CardDescription className="flex items-center gap-1">
-            Previsto
-            {/* A pergunta que este numero responde (HMO-364, F5): ver o
-                comentario mais abaixo, onde a legenda morava. */}
-            {tela.tipo === "expense" && (
-              <Dica rotulo="O que este número responde">{LEGENDA_DO_BRUTO}</Dica>
-            )}
-          </CardDescription>
-          <CardTitle className="text-2xl">{numero(resumo?.previsto)}</CardTitle>
-          <p className="text-xs text-muted-foreground">{tela.oQueOPrevistoE}</p>
+      {/* PREVISTO E REALIZADO: um card branco, dois numeros, divisoria fina. */}
+      <Superficie className="grid grid-cols-1 gap-y-5 p-5 sm:grid-cols-2 sm:p-6">
+        <div className="flex min-w-0 flex-wrap content-start items-center gap-x-1 sm:pr-6">
+          <div className="mb-4 basis-full">
+            <CategoryIconBox icone={CalendarClock} tom="ambar" tamanho="lg" />
+          </div>
+          <p className="text-[15px] font-medium text-foreground">Previsto no período</p>
+          {/* A pergunta que este numero responde (HMO-364, F5): ver o
+              comentario mais abaixo, onde a legenda morava. */}
+          {tela.tipo === "expense" && (
+            <Dica rotulo="O que este número responde">{LEGENDA_DO_BRUTO}</Dica>
+          )}
+          <p className="mt-1 basis-full text-2xl font-bold tracking-tight text-foreground tabular-nums">
+            {numero(resumo?.previsto)}
+          </p>
+          <p className="basis-full text-xs text-muted-foreground">{tela.oQueOPrevistoE}</p>
           {/*
             O VENCIDO E NOTA, NAO CARTAO. A issue pede tres numeros, e o
             sentido desta linha muda com a tela: em Despesas e divida sua
@@ -145,7 +185,7 @@ export function CartoesDaTela({
             sido paga.
           */}
           {podeMostrarNumero(estado) && vencido.quantidade > 0 && (
-            <p className="text-xs text-warning">
+            <p className="basis-full text-xs text-warning">
               {moeda(vencido.total)} em {vencido.quantidade}{" "}
               {vencido.quantidade === 1 ? "linha" : "linhas"} que já
               {vencido.quantidade === 1 ? " venceu" : " venceram"}
@@ -172,7 +212,7 @@ export function CartoesDaTela({
             sido pago.
           */}
           {podeMostrarNumero(estado) && resumo?.reembolso_previsto && (
-            <p className="text-xs text-muted-foreground">
+            <p className="basis-full text-xs text-muted-foreground">
               inclui {moeda(resumo.reembolso_previsto.total)} de reembolso
               previsto de {resumo.reembolso_previsto.quantos}{" "}
               {resumo.reembolso_previsto.quantos === 1 ? "pessoa" : "pessoas"} em{" "}
@@ -217,7 +257,7 @@ export function CartoesDaTela({
             como a parcela inteira.
           */}
           {podeMostrarNumero(estado) && resumo?.a_receber_do_mybank && (
-            <p className="text-xs text-muted-foreground">
+            <p className="basis-full text-xs text-muted-foreground">
               inclui juros de {moeda(resumo.a_receber_do_mybank.total)} a receber de{" "}
               {resumo.a_receber_do_mybank.devedores}{" "}
               {resumo.a_receber_do_mybank.devedores === 1
@@ -249,18 +289,23 @@ export function CartoesDaTela({
             outro lado: editar um e esquecer o outro produz duas legendas que se
             contradizem, que e pior do que nenhuma.
           */}
-        </CardHeader>
-      </Card>
+        </div>
 
-      <Card>
-        <CardHeader className="pb-2">
-          <CardDescription>Realizado</CardDescription>
-          <CardTitle className="text-2xl">{numero(resumo?.realizado)}</CardTitle>
+        <div className="flex min-w-0 flex-col border-t border-divisoria pt-5 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+          <div className="mb-4">
+            <CategoryIconBox icone={CircleCheck} tom="verde" tamanho="lg" />
+          </div>
+          <p className="text-[15px] font-medium text-foreground">Realizado no período</p>
+          {/* A cor da tela (`cor`) mora aqui: e ela que distingue receita de
+              despesa num relance. O Hero e sempre cobalto. */}
+          <p className={`mt-1 text-2xl font-bold tracking-tight tabular-nums ${cor}`}>
+            {numero(resumo?.realizado)}
+          </p>
           <p className="text-xs text-muted-foreground">
             {tela.oQueORealizadoE}
           </p>
-        </CardHeader>
-      </Card>
+        </div>
+      </Superficie>
     </div>
   );
 }

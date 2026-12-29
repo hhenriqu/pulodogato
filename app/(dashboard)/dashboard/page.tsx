@@ -56,12 +56,6 @@ import { ReactNode, Suspense, useCallback, useEffect, useState } from "react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   Wallet,
@@ -94,22 +88,33 @@ import {
 import { SeletorDePeriodo } from "@/components/dashboard/SeletorDePeriodo";
 import {
   AcoesDoCabecalho,
+  JuntoAoTitulo,
+  MesNoCabecalho,
+  SubtituloDoCabecalho,
   useTituloDaTela,
 } from "@/components/CabecalhoDaTela";
 import {
+  BarraDoHero,
+  HeroCobaltCard,
+  MetricasDoHero,
+  SeloDoHero,
+} from "@/components/ds/HeroCobaltCard";
+import { FluxoDoMes } from "@/components/dashboard/FluxoDoMes";
+import { RodapeDoPainel } from "@/components/dashboard/RodapeDoPainel";
+import { VencidasCompacto } from "@/components/dashboard/VencidasCompacto";
+import { primeiraMaiuscula } from "@/lib/utils";
+import {
   BarraFina,
   CartaoDoPainel,
-  Chip,
-  LinkDoRodape,
 } from "@/components/dashboard/CartaoDoPainel";
-import { FaixaDeVencidas } from "@/components/dashboard/FaixaDeVencidas";
 import { ContasEFaturas } from "@/components/dashboard/ContasEFaturas";
-import { SerieDoResultado } from "@/components/dashboard/SerieDoResultado";
-import { diasInclusivos, rotuloDosDias } from "@/lib/dias-restantes";
+import { diasInclusivos, diasRestantes, rotuloDosDias } from "@/lib/dias-restantes";
 import { NumeroIndisponivel } from "@/components/SemRede";
 import { PrevistoXRealizado } from "@/components/dashboard/PrevistoXRealizado";
 import { MapaDeCalor } from "@/components/dashboard/MapaDeCalor";
 import { DespesasPorCategoria } from "@/components/dashboard/DespesasPorCategoria";
+import { Superficie } from "@/components/ds/Superficie";
+import { cn } from "@/lib/utils";
 import { ComposicaoDosCartoes } from "@/components/cartoes/ComposicaoDosCartoes";
 import { mesCorrenteDaFatura, rotuloDaFatura } from "@/lib/fatura-do-cartao";
 import { UltimasDespesas } from "@/components/dashboard/UltimasDespesas";
@@ -292,12 +297,12 @@ function PainelCompleto() {
   // Chamado antes de qualquer `return` antecipado, como todo hook. A frase
   // muda com o periodo: "onde o seu dinheiro esta HOJE" e falso num mes que ja
   // acabou.
-  useTituloDaTela(
-    "Visão Geral",
-    contemHoje(periodo, hoje)
-      ? "Onde seu dinheiro está hoje e o que vence nos próximos dias"
-      : "O que entrou, saiu e venceu no período escolhido"
-  );
+  // O titulo VISIVEL e o seletor "< Dezembro de 2026 >" (JuntoAoTitulo, mais
+  // abaixo); "Início" e o da aba e o do leitor de tela.
+  useTituloDaTela("Início", undefined, {
+    tituloProprio: true,
+    ocultarNoCelular: true,
+  });
 
   const irPara = useCallback(
     (novo: Periodo) => {
@@ -661,12 +666,6 @@ function PainelCompleto() {
           ? { texto: "No ritmo", tom: "positivo" }
           : { texto: "Acima do ritmo", tom: "alerta" };
 
-  // O mes do cartao "Resultado do mês", para a curva dos ultimos meses. So
-  // quando o periodo E um mes: num intervalo, "o mes" nao existe.
-  const mesDoResultado =
-    periodo.modo === "mes" && periodo.de.slice(0, 7) === periodo.ate.slice(0, 7)
-      ? periodo.de.slice(0, 7)
-      : null;
 
   // ------------------------------------------------------------------------
   // OS BLOCOS CONFIGURAVEIS
@@ -683,82 +682,63 @@ function PainelCompleto() {
   // dentro de "Mais números do período", onde moram os blocos de analise.
   const blocos: Record<string, ReactNode> = {
     // ----------------------------------------------------------------------
-    // O RESULTADO DO MES, NO TOPO (05/11/2026; bento em 12/2026)
+    // "FLUXO DO MÊS" (reformulacao 12/2026) -- o antigo cartao do Resultado.
     // ----------------------------------------------------------------------
-    // O numero e `fluxo.net`, que /api/reports/cash-flow tira de
-    // `lerResultadoDoPeriodo` (lib/services/resultado-do-mes.ts) -- o servico
-    // unico do Resultado do mes. As Receitas e Despesas da linha de baixo sao
-    // o MESMO realizado (`fluxo`), o mesmo que o Previsto x Realizado recebe:
-    // os dois cartoes nao podem discordar porque leem a mesma resposta.
+    // Os numeros do rodape sao `fluxo` (/api/reports/cash-flow, o servico
+    // unico do Resultado do mes) e o saldo em conta do periodo
+    // (lib/saldo-em-conta.ts). A curva e so a forma -- ver FluxoDoMes.
     resumo: (
-      <CartaoDoPainel
-        titulo={
-          <>
-            {tituloDoResultado}
-            <Dica rotulo="Como o realizado é contado">
-              Receitas menos Despesas já realizadas no período.{" "}
-              {LEGENDA_DO_CARTAO.fatura}{" "}
-              {LEGENDA_DO_CUSTO_REALIZADO}{" "}
-            </Dica>
-          </>
+      <FluxoDoMes
+        de={periodo.de}
+        ate={periodo.ate}
+        hoje={hoje}
+        moeda={moeda}
+        rodape={[
+          { rotulo: "Entradas", valor: fluxo ? fluxo.total_income : null, tom: "entrada" },
+          { rotulo: "Saídas", valor: fluxo ? fluxo.total_expense : null, tom: "saida" },
+          {
+            rotulo: rotuloSaldo.titulo.replace(/^Saldo em conta.*$/i, "Saldo em conta"),
+            valor: saldoEmConta ? saldoEmConta.saldo_final : null,
+            tom: "saldo",
+          },
+        ]}
+        acaoDoRodape={
+          <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <span className="inline-flex items-center gap-1">
+              {janelaPrevisao && previsaoDoPeriodo ? (
+                <>
+                  {tituloDoResultado} esperado:{" "}
+                  <span
+                    className={`font-semibold ${
+                      resultadoEsperado < 0 ? "text-destructive" : "text-foreground"
+                    }`}
+                  >
+                    {moeda(resultadoEsperado)}
+                  </span>
+                </>
+              ) : (
+                <>Realizado · {rotulo}</>
+              )}
+              <Dica rotulo="Como o realizado é contado">
+                Receitas menos Despesas já realizadas no período.{" "}
+                {LEGENDA_DO_CARTAO.fatura}{" "}
+                {LEGENDA_DO_CUSTO_REALIZADO}{" "}
+              </Dica>
+            </span>
+            <Link
+              href={rotaDaTelaDoLado("despesa", periodo) as Route}
+              className="shrink-0 font-medium text-primary hover:underline"
+            >
+              Comparar em Despesas
+            </Link>
+          </span>
         }
-      >
-        <p
-          className={`text-3xl font-bold tracking-tight ${
-            resultadoRealizado < 0 ? "text-destructive" : "text-success"
-          }`}
-        >
-          {fluxo ? (
-            `${resultadoRealizado > 0 ? "+" : ""}${moeda(resultadoRealizado)}`
-          ) : (
-            <NumeroIndisponivel />
-          )}
-        </p>
-        {fluxo && (
-          <p className="mt-1 text-sm text-muted-foreground">
-            Receitas: {moeda(fluxo.total_income)} · Despesas:{" "}
-            {moeda(fluxo.total_expense)}
-            <span className="text-xs"> (realizadas)</span>
-          </p>
-        )}
-        {mesDoResultado && fluxo && (
-          <SerieDoResultado
-            mes={mesDoResultado}
-            atual={resultadoRealizado}
-            moeda={moeda}
-          />
-        )}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t pt-3 text-xs text-muted-foreground">
-          {janelaPrevisao && previsaoDoPeriodo ? (
-            <p>
-              Esperado no fim do período:{" "}
-              <span
-                className={`font-semibold ${
-                  resultadoEsperado < 0 ? "text-destructive" : "text-foreground"
-                }`}
-              >
-                {moeda(resultadoEsperado)}
-              </span>
-            </p>
-          ) : (
-            <p>Realizado · {rotulo}</p>
-          )}
-          <Link
-            href={rotaDaTelaDoLado("despesa", periodo) as Route}
-            className="shrink-0 font-medium text-primary hover:underline"
-          >
-            Comparar em Despesas
-          </Link>
-        </div>
-      </CartaoDoPainel>
+      />
     ),
 
     // ------------------------------------------------------------------
-    // Previsto x Realizado (HMO-186)
+    // Previsto x Realizado (HMO-186) -- mora em "Mais números do período".
     // ------------------------------------------------------------------
-    // Os dois lados honram o periodo. Nada e recalculado aqui: `previsto` sai
-    // de somarMesesPrevistos sobre a resposta da rota e o realizado sai de
-    // `fluxo`, os MESMOS numeros do cartao Resultado do mes.
     "previsto-x-realizado": previsto && (
       <PrevistoXRealizado
         previsto={previsto}
@@ -772,125 +752,149 @@ function PainelCompleto() {
       />
     ),
 
-    /* O numero vem inteiro de `sobraDoMes` sobre os MESMOS totais dos tiles
-       Receitas e Despesas, e a reserva das metas de /api/safe-to-spend.
-       Nenhuma das parcelas e recalculada aqui. */
+    // ------------------------------------------------------------------
+    // O CARD-ANCORA "LIVRE PARA GASTAR" (reformulacao 12/2026)
+    // ------------------------------------------------------------------
+    // O numero vem inteiro de `sobraDoMes` sobre os MESMOS totais dos tiles
+    // Receitas e Despesas, e a reserva das metas de /api/safe-to-spend. Os
+    // dias saem de lib/dias-restantes.ts (a conta unica), contando hoje.
     "posso-gastar": !temHoje ? (
-      <CartaoDoPainel titulo="Quanto posso gastar livre" tom="tracejado">
-        <p className="text-sm text-muted-foreground">
-          Só existe para um período que inclui hoje: a conta é o que sobra das
-          Receitas depois das Despesas, dividido pelos dias que faltam. Não há
-          versão dela para {rotulo}.
+      <HeroCobaltCard
+        titulo={tituloDoResultado}
+        valor={
+          fluxo ? (
+            `${resultadoRealizado > 0 ? "+" : ""}${moeda(resultadoRealizado)}`
+          ) : (
+            <NumeroIndisponivel />
+          )
+        }
+        subvalor={`Receitas menos Despesas realizadas · ${rotulo}`}
+        rodape={
+          <MetricasDoHero
+            itens={[
+              { rotulo: "Receitas", valor: fluxo ? moeda(fluxo.total_income) : "—" },
+              { rotulo: "Despesas", valor: fluxo ? moeda(fluxo.total_expense) : "—" },
+            ]}
+          />
+        }
+      >
+        <p className="mt-4 text-xs text-hero-foreground/70">
+          &quot;Livre para gastar&quot; só existe para um período que inclui hoje.
         </p>
-      </CartaoDoPainel>
+      </HeroCobaltCard>
     ) : (
       sobra &&
       possoGastar && (
-        <CartaoDoPainel
-          titulo="Quanto posso gastar livre"
-          extra={
-            <Dica rotulo="O que este número responde">
-              O que sobra até {diaEMes(periodo.ate)}: Receitas menos Despesas
-              {ehPeriodoCorrente(periodo, hoje) ? " do mês" : " do período"}
-              {sobra.reservaDeMetas > 0 ? ", e o que falta nas metas" : ""}.{" "}
-              {LEGENDA_DO_LIQUIDO}{" "}
-              A barra é quanto das Receitas as Despesas já realizadas
-              consumiram; a marca é quanto do período já passou.
-            </Dica>
+        <HeroCobaltCard
+          titulo={
+            <span className="inline-flex items-center gap-1.5">
+              Livre para gastar
+              <span className="[&_button]:text-hero-foreground/70">
+                <Dica rotulo="O que este número responde">
+                  O que sobra até {diaEMes(periodo.ate)}: Receitas menos Despesas
+                  {ehPeriodoCorrente(periodo, hoje) ? " do mês" : " do período"}
+                  {sobra.reservaDeMetas > 0 ? ", e o que falta nas metas" : ""}.{" "}
+                  {LEGENDA_DO_LIQUIDO}{" "}
+                  A barra é quanto das Receitas as Despesas já realizadas
+                  consumiram.{" "}
+                  {possoGastar.metas.length > 0 &&
+                    `Metas: ${possoGastar.metas
+                      .map((m) => `${m.title} ${moeda(m.reserva)}`)
+                      .join(" · ")}.`}
+                </Dica>
+              </span>
+            </span>
           }
-        >
-          <div className="flex flex-wrap items-center gap-3">
-            <p
-              className={`text-3xl font-bold tracking-tight ${
-                sobra.livre < 0 ? "text-destructive" : "text-foreground"
-              }`}
-            >
+          selo={
+            <SeloDoHero>
+              <span className="hidden sm:inline">
+                {sobra.livre > 0 ? `${moeda(sobra.porDia)} / dia` : statusDoRitmo?.texto}
+              </span>
+              <span className="sm:hidden">
+                {rotuloDosDias(sobra.diasRestantes)} restantes
+              </span>
+            </SeloDoHero>
+          }
+          valor={
+            <span className={sobra.livre < 0 ? "text-coral" : undefined}>
               {moeda(sobra.livre)}
-            </p>
-            {statusDoRitmo && (
-              <Chip tom={statusDoRitmo.tom}>{statusDoRitmo.texto}</Chip>
-            )}
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {sobra.livre > 0
-              ? `${moeda(sobra.porDia)} por dia nos próximos ${rotuloDosDias(
-                  sobra.diasRestantes
-                )} até ${diaEMes(periodo.ate)} (contando hoje)`
-              : "As Despesas do mês já passam das Receitas — não há verba diária"}
-          </p>
-
-          <div className="mt-5">
-            <BarraFina
-              valor={fracaoGasta}
-              marcador={fracaoDoTempo}
-              cor={sobra.livre < 0 ? "bg-destructive" : "bg-progress"}
-              rotulo="Despesas realizadas sobre o que havia para gastar"
+            </span>
+          }
+          subvalor={
+            <span className="sm:hidden">
+              {sobra.livre > 0
+                ? `${moeda(sobra.porDia)} por dia até ${diaEMes(periodo.ate)}`
+                : "As Despesas já passam das Receitas"}
+            </span>
+          }
+          meio={
+            <>
+              <BarraDoHero
+                fracao={fracaoGasta}
+                rotulo="Despesas realizadas sobre o que havia para gastar"
+              />
+              <p className="mt-2 hidden items-center justify-between text-xs text-hero-foreground/70 sm:flex">
+                <span>
+                  {rotuloDosDias(sobra.diasRestantes)} até {diaEMes(periodo.ate)}
+                </span>
+                <span className="inline-flex items-center gap-3">
+                  Todas as contas
+                  <Link
+                    href={rotaDaTelaDoLado("despesa", periodo) as Route}
+                    className="font-medium text-hero-foreground underline-offset-2 hover:underline"
+                  >
+                    Abrir Despesas
+                  </Link>
+                </span>
+              </p>
+            </>
+          }
+          rodape={
+            <MetricasDoHero
+              itens={[
+                {
+                  rotulo: (
+                    <>
+                      <span className="hidden sm:inline">Previsto</span>
+                      <span className="sm:hidden">Em conta</span>
+                    </>
+                  ),
+                  valor: (
+                    <>
+                      <span className="hidden sm:inline">
+                        {moeda(numerosDoPainel.despesa.total)}
+                      </span>
+                      <span className="sm:hidden">
+                        {saldoEmConta ? moeda(saldoEmConta.saldo_final) : "—"}
+                      </span>
+                    </>
+                  ),
+                },
+                {
+                  rotulo: "Resultado",
+                  valor: fluxo
+                    ? `${resultadoRealizado > 0 ? "+" : ""}${moeda(resultadoRealizado)}`
+                    : "—",
+                  tom: resultadoRealizado >= 0 ? "positivo" : "neutro",
+                },
+              ]}
             />
-            <p className="mt-2 text-xs text-muted-foreground">
-              Gasto diário ideal: {moeda(sobra.porDia)}
-            </p>
-          </div>
-
-          {/* As tres parcelas -- os MESMOS numeros dos tiles Receitas e
-              Despesas (total = realizado + previsao) e da reserva das metas:
-              quem soma de cabeca chega no numero de cima. */}
-          <p className="mt-3 border-t pt-3 text-xs text-muted-foreground">
-            <span className="text-success">+ {moeda(sobra.receitas)}</span>{" "}
-            receitas (recebidas e a receber) ·{" "}
-            <span className="text-destructive">− {moeda(sobra.despesas)}</span>{" "}
-            despesas (pagas e a pagar, com a fatura do mês) ·{" "}
-            {reservaIndisponivel ? (
-              "metas: não foi possível ler"
-            ) : (
-              <>
-                <span className="text-destructive">
-                  − {moeda(sobra.reservaDeMetas)}
-                </span>{" "}
-                {sobra.reservaDeMetas > 0 ? "a separar nas metas" : "nas metas"}
-              </>
-            )}{" "}
-            ·{" "}
-            <Link
-              href={rotaDaTelaDoLado("despesa", periodo) as Route}
-              className="font-medium text-primary hover:underline"
-            >
-              Abrir Despesas
-            </Link>
-          </p>
-          {possoGastar.metas.length > 0 && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              Metas:{" "}
-              {possoGastar.metas
-                .map((m) =>
-                  m.aportado > 0
-                    ? `${m.title} ${moeda(m.reserva)} (de ${moeda(
-                        m.alvoMensal
-                      )}, ${moeda(m.aportado)} já aportado)`
-                    : `${m.title} ${moeda(m.reserva)}`
-                )
-                .join(" · ")}
-            </p>
-          )}
-        </CartaoDoPainel>
+          }
+        />
       )
     ),
 
-    // A faixa fina do topo. So existe com conta vencida -- o componente nao
-    // desenha nada com zero, e `previstas` nulo nao vira zero aqui.
+    // As contas vencidas NAO sao mais faixa larga (reformulacao 12/2026): no
+    // desktop viram uma pilula no subtitulo do cabecalho e no celular uma tira
+    // compacta entre o Hero e o Fluxo. So existem com conta vencida.
     vencidas: !!previstas?.count_overdue_expense && (
-      <FaixaDeVencidas
+      <VencidasCompacto
         quantas={previstas.count_overdue_expense}
         total={previstas.total_overdue_expense}
-        aReceber={
-          previstas.count_overdue_income > 0
-            ? previstas.total_overdue_income
-            : 0
-        }
         moeda={moeda}
-        noPeriodo={rotuloDoPeriodo(periodo)}
+        variante="tira"
       />
     ),
-
     // ------------------------------------------------------------------
     // METAS & COMPROMISSOS: "a-vencer" e "metas" num cartao so
     // ------------------------------------------------------------------
@@ -1005,6 +1009,7 @@ function PainelCompleto() {
       <ComposicaoDosCartoes
         mes={mesCorrenteDaFatura()}
         rotuloDoMes={rotuloDaFatura(mesCorrenteDaFatura())}
+        formato="barra"
       />
     ),
     "ultimas-despesas": (
@@ -1061,12 +1066,16 @@ function PainelCompleto() {
   // REALIZADO; o tile abaixo mostra o TOTAL ESPERADO (realizado + previsão,
   // com a fatura aberta); o mapa de calor conta a compra no cartao no dia da
   // compra. Cada um diz qual e na propria linha.
+  const comVariavel = Boolean(janelaPrevisao && baseDoVariavel);
   const numerosDoPeriodo = (
-    <div className="space-y-4">
-      {/* `grid-cols-1` explicito e obrigatorio: sem ele o grid nasce numa
-          coluna implicita dimensionada pelo conteudo, e no celular a pagina
-          ganha rolagem horizontal (HMO-181). */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+    // UMA superficie, quatro celulas separadas por divisorias (redesenho
+    // 12/2026): Receitas | Despesas / Custo fixo | Gasto variavel. Caixa
+    // dentro de caixa e proibido -- por isso os tiles vem `plano`.
+    // `grid-cols-1` explicito e obrigatorio: sem ele o grid nasce numa coluna
+    // implicita dimensionada pelo conteudo, e no celular a pagina ganha
+    // rolagem horizontal (HMO-181).
+    <Superficie className="h-full overflow-hidden">
+      <div className="grid h-full grid-cols-1 sm:grid-cols-2">
         {/* Os dois tiles sao a porta da tela cheia do lado deles, com a
             janela da tela junto (`rotaDaTelaDoLado`, a mesma `periodoParaQuery`
             do seletor). O `as Route` e o do `irPara` da tela de movimentacao:
@@ -1074,7 +1083,7 @@ function PainelCompleto() {
             de execucao. */}
         <Link
           href={rotaDaTelaDoLado("receita", periodo) as Route}
-          className="block rounded-2xl transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="block border-b border-divisoria transition-colors hover:bg-faixa/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:border-r"
         >
           <TileRealizadoEPrevisao
             lado="receita"
@@ -1083,12 +1092,13 @@ function PainelCompleto() {
             periodoEncerrado={janelaPrevisao === null}
             periodoFuturo={janelaRealizadoDaTela === null}
             previsaoIncompleta={previsaoIncompleta}
+            plano
           />
         </Link>
 
         <Link
           href={rotaDaTelaDoLado("despesa", periodo) as Route}
-          className="block rounded-2xl transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="block border-b border-divisoria transition-colors hover:bg-faixa/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           <TileRealizadoEPrevisao
             lado="despesa"
@@ -1097,49 +1107,54 @@ function PainelCompleto() {
             periodoEncerrado={janelaPrevisao === null}
             periodoFuturo={janelaRealizadoDaTela === null}
             previsaoIncompleta={previsaoIncompleta}
+            plano
           />
         </Link>
 
         {/* Sem eixo de tempo: o custo fixo sai das regras recorrentes ATIVAS,
             uma afirmacao sobre o presente. */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center gap-2">
-              <CalendarClock className="h-4 w-4" />
-              Custo fixo mensal
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {moeda(previstas?.fixed_monthly_cost ?? 0)}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {temHoje
-                ? "Soma dos gastos fixos cadastrados"
-                : "Gastos fixos de hoje — não é do período escolhido"}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+        <div
+          className={cn(
+            "p-5 sm:p-6",
+            comVariavel
+              ? "border-b border-divisoria sm:border-b-0 sm:border-r"
+              : "sm:col-span-2"
+          )}
+        >
+          <p className="flex items-center gap-2 text-[15px] font-medium text-foreground">
+            <CalendarClock className="h-4 w-4 text-muted-foreground" />
+            Custo fixo mensal
+          </p>
+          <div className="mt-2 text-[28px] font-bold leading-tight tracking-tight tabular-nums">
+            {moeda(previstas?.fixed_monthly_cost ?? 0)}
+          </div>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {temHoje
+              ? "Soma dos gastos fixos cadastrados"
+              : "Gastos fixos de hoje — não é do período escolhido"}
+          </p>
+        </div>
 
-      {/* A LINHA DO GASTO VARIAVEL, de fora dos seis numeros (HMO-145). So
-          com janela de previsao: em periodo encerrado nao ha dia pela frente.
-          Os dias dela comecam AMANHA (o gasto de hoje ja esta no Realizado),
-          e por isso podem ser um a menos que os do "quanto posso gastar" --
-          a frase da linha diz isso (lib/dias-restantes.ts). */}
-      {janelaPrevisao && baseDoVariavel && (
-        <LinhaDeGastoVariavel
-          total={variavel.total}
-          porDia={variavel.porDia}
-          dias={variavel.dias}
-          temBase={baseDoVariavel.temBase}
-          mesesBase={baseDoVariavel.mesesBase}
-          ajustado={gastoDiario !== null}
-          onMudar={setGastoDiario}
-          onRestaurar={() => setGastoDiario(null)}
-        />
-      )}
-    </div>
+        {/* A LINHA DO GASTO VARIAVEL, de fora dos seis numeros (HMO-145). So
+            com janela de previsao: em periodo encerrado nao ha dia pela frente.
+            Os dias dela comecam AMANHA (o gasto de hoje ja esta no Realizado),
+            e por isso podem ser um a menos que os do "quanto posso gastar" --
+            a frase da linha diz isso (lib/dias-restantes.ts). */}
+        {janelaPrevisao && baseDoVariavel && (
+          <LinhaDeGastoVariavel
+            total={variavel.total}
+            porDia={variavel.porDia}
+            dias={variavel.dias}
+            temBase={baseDoVariavel.temBase}
+            mesesBase={baseDoVariavel.mesesBase}
+            ajustado={gastoDiario !== null}
+            onMudar={setGastoDiario}
+            onRestaurar={() => setGastoDiario(null)}
+            plano
+          />
+        )}
+      </div>
+    </Superficie>
   );
 
   // ------------------------------------------------------------------------
@@ -1148,56 +1163,65 @@ function PainelCompleto() {
   const ve = (id: string) => ordem.includes(id) && Boolean(blocos[id]);
   const celulas = (ids: string[]) => ids.filter(ve);
 
+  // Linha 1: Hero (~40%) + Fluxo do mês (~60%). Linha 2: Por categoria (32%),
+  // Últimas despesas (40%), Contas & Cartões (28%). O resto (previsto x
+  // realizado, a vencer, saldo do mes, composicao, mapa de calor) mora em
+  // "Mais números do período".
   const linha1 = celulas(["posso-gastar", "resumo"]);
-  const linha2 = celulas(["contas", "despesas-por-categoria", "ultimas-despesas"]);
-  const metasOuAVencer = ve("metas") || ve("a-vencer");
-  const linha3 = [
-    ...celulas(["previsto-x-realizado"]),
-    ...(metasOuAVencer ? ["metas-e-compromissos"] : []),
-  ];
+  const linha2 = celulas(["despesas-por-categoria", "ultimas-despesas", "contas"]);
   const secundarios = ordem.filter(
     (id) =>
-      ["saldo-do-mes", "composicao-dos-cartoes", "mapa-de-calor"].includes(id) &&
-      Boolean(blocos[id])
+      [
+        "previsto-x-realizado",
+        "a-vencer",
+        "saldo-do-mes",
+        "composicao-dos-cartoes",
+        "mapa-de-calor",
+      ].includes(id) && Boolean(blocos[id])
   );
-
-  const cartaoDeMetas = (
-    <CartaoDoPainel
-      titulo="Metas & Compromissos"
-      rodape={
-        <div className="flex flex-wrap items-center gap-3">
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/dashboard/goals">
-              <Plus className="h-4 w-4 mr-1.5" />
-              Criar nova meta
-            </Link>
-          </Button>
-          {ve("metas") && metas.length > 0 && (
-            <LinkDoRodape href="/dashboard/goals">Ver todas</LinkDoRodape>
-          )}
-        </div>
-      }
-    >
-      <div className="space-y-4">
-        {ve("metas") && blocos.metas}
-        {ve("metas") && ve("a-vencer") && <div className="border-t" />}
-        {ve("a-vencer") && blocos["a-vencer"]}
-      </div>
-    </CartaoDoPainel>
-  );
-
-  const conteudoDaCelula = (id: string) =>
-    id === "metas-e-compromissos" ? cartaoDeMetas : blocos[id];
+  const vencidasNoCabecalho =
+    ve("vencidas") && previstas && previstas.count_overdue_expense > 0;
 
   return (
     <div className="space-y-5 lg:space-y-6">
-      {/* O periodo mora NO CABECALHO, a direita, como no desenho novo -- o
-          `AcoesDoCabecalho` o desenha na vaga do cabecalho do layout. Fica
-          fora do mapa `blocos` pelo motivo de sempre: e a moldura da tela, e
-          se pudesse ser desligado em /dashboard/settings o painel ficaria sem
-          como sair do mes corrente. */}
+      {/* O TITULO DO INICIO E O PROPRIO MES: "< Dezembro de 2026 >", grande,
+          com "Faltam N dias · ● X vencidas" embaixo. O menu de periodo
+          (Este mês / intervalo / personalizado) fica a direita. Tudo por
+          portal no cabecalho do layout; no celular, a pilula de mes vai para o
+          cabecalho fixo. O seletor fica fora do mapa `blocos` pelo motivo de
+          sempre: e a moldura da tela. */}
+      <JuntoAoTitulo>
+        <SeletorDePeriodo periodo={periodo} hoje={hoje} aoMudar={irPara} variante="titulo" />
+      </JuntoAoTitulo>
+      <MesNoCabecalho
+        render={(onde) =>
+          onde === "celular" ? (
+            <SeletorDePeriodo periodo={periodo} hoje={hoje} aoMudar={irPara} variante="pilula" />
+          ) : null
+        }
+      />
+      <SubtituloDoCabecalho>
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {temHoje ? (
+            <span>Faltam {rotuloDosDias(diasRestantes(hoje, periodo.ate))}</span>
+          ) : (
+            <span>{primeiraMaiuscula(rotulo)}</span>
+          )}
+          {vencidasNoCabecalho && (
+            <>
+              <span aria-hidden="true">·</span>
+              <VencidasCompacto
+                quantas={previstas!.count_overdue_expense}
+                total={previstas!.total_overdue_expense}
+                moeda={moeda}
+                variante="pilula"
+              />
+            </>
+          )}
+        </span>
+      </SubtituloDoCabecalho>
       <AcoesDoCabecalho>
-        <SeletorDePeriodo periodo={periodo} hoje={hoje} aoMudar={irPara} />
+        <SeletorDePeriodo periodo={periodo} hoje={hoje} aoMudar={irPara} variante="controles" />
       </AcoesDoCabecalho>
 
       {/* Pagamento de alguem da familia esperando a confirmacao (081). Some
@@ -1215,8 +1239,6 @@ function PainelCompleto() {
             : "space-y-5 lg:space-y-6 transition-opacity"
         }
       >
-        {ve("vencidas") && blocos.vencidas}
-
         {semNada && (
           <CartaoDoPainel titulo="Ainda não há nada para mostrar" tom="tracejado">
             <div className="flex flex-col items-center p-4 text-center">
@@ -1243,28 +1265,27 @@ function PainelCompleto() {
           </CartaoDoPainel>
         )}
 
-        {/* Linha 1: 55/45 no desktop. `grid-cols-1` explicito pelo motivo da
-            HMO-181 (sem ele, rolagem horizontal no celular). */}
-        {linha1.length > 0 && (
+        {/* Linha 1: ~40/60 no desktop. `grid-cols-1` explicito pelo motivo da
+            HMO-181 (sem ele, rolagem horizontal no celular). A tira de
+            vencidas do celular fica ENTRE o Hero e o Fluxo. */}
+        {(linha1.length > 0 || ve("vencidas")) && (
           <div
-            className={`grid grid-cols-1 gap-5 lg:gap-6 ${
-              linha1.length === 2 ? "lg:grid-cols-[11fr_9fr]" : ""
+            className={`grid grid-cols-1 gap-4 lg:gap-6 ${
+              linha1.length === 2 ? "lg:grid-cols-[2fr_3fr]" : ""
             }`}
           >
-            {linha1.map((id) => (
-              <div key={id} className="min-w-0">
-                {blocos[id]}
-              </div>
-            ))}
+            {ve("posso-gastar") && <div className="min-w-0">{blocos["posso-gastar"]}</div>}
+            {ve("vencidas") && <div className="min-w-0 lg:hidden">{blocos.vencidas}</div>}
+            {ve("resumo") && <div className="min-w-0">{blocos.resumo}</div>}
           </div>
         )}
 
-        {/* Linha 2: tres colunas iguais no desktop largo. */}
+        {/* Linha 2: 32% / 40% / 28% no desktop largo. */}
         {linha2.length > 0 && (
           <div
-            className={`grid grid-cols-1 gap-5 lg:gap-6 ${
+            className={`grid grid-cols-1 gap-4 lg:gap-6 ${
               linha2.length >= 2 ? "md:grid-cols-2" : ""
-            } ${linha2.length === 3 ? "xl:grid-cols-3" : ""}`}
+            } ${linha2.length === 3 ? "xl:grid-cols-[32fr_40fr_28fr]" : ""}`}
           >
             {linha2.map((id, i) => (
               <div
@@ -1279,30 +1300,24 @@ function PainelCompleto() {
           </div>
         )}
 
-        {/* Linha 3: Previsto x Realizado e Metas & Compromissos. */}
-        {linha3.length > 0 && (
-          <div
-            className={`grid grid-cols-1 gap-5 lg:gap-6 ${
-              linha3.length === 2 ? "lg:grid-cols-2" : ""
-            }`}
-          >
-            {linha3.map((id) => (
-              <div key={id} className="min-w-0">
-                {conteudoDaCelula(id)}
-              </div>
-            ))}
-          </div>
+        {/* Rodape discreto: Casa/Grupos e Metas, em duas pilulas. */}
+        {(ve("metas") || ve("a-vencer")) && (
+          <RodapeDoPainel metas={ve("metas") ? metas : []} moeda={moeda} />
         )}
 
-        {/* Abaixo da dobra, recolhido: os numeros de analise. O mapa de calor
-            mora aqui e nao na primeira tela (redesenho de 12/2026). */}
+        {/* "Mais números do período": a secao de analise, recolhida. O id
+            `mais-numeros` e o destino do "Relatório →" quando ele aponta para
+            ca. */}
         {(ve("resumo") || secundarios.length > 0) && (
-          <details className="group rounded-2xl border bg-card shadow-cartao">
+          <details
+            id="mais-numeros"
+            className="group rounded-3xl border bg-card shadow-cartao"
+          >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-[15px] font-semibold sm:px-6 [&::-webkit-details-marker]:hidden">
               <span>
                 Mais números do período
-                <span className="ml-2 text-xs font-normal text-muted-foreground">
-                  Receitas e despesas com previsão, custo fixo, saldo do mês,
+                <span className="ml-2 hidden text-xs font-normal text-muted-foreground sm:inline">
+                  Saldo das contas, receitas e despesas com previsão, custo fixo,
                   cartões e mapa de calor
                 </span>
               </span>
@@ -1311,11 +1326,62 @@ function PainelCompleto() {
                 aria-hidden="true"
               />
             </summary>
-            <div className="space-y-5 border-t p-4 sm:p-6 lg:space-y-6">
-              {ve("resumo") && numerosDoPeriodo}
-              {secundarios.map((id) => (
-                <div key={id}>{blocos[id]}</div>
-              ))}
+            <div className="space-y-5 border-t border-divisoria bg-background/60 p-4 sm:p-6 lg:space-y-6">
+              {/* LINHA 1: o saldo das contas (Hero) + os quatro numeros.
+                  LINHA 2: composicao dos cartoes + mapa de calor. Depois, o
+                  resto na ordem da configuracao. Cada linha so existe com
+                  ao menos um bloco ligado, e um bloco sozinho ocupa a linha. */}
+              {(ve("resumo") || secundarios.includes("saldo-do-mes")) && (
+                <div
+                  className={cn(
+                    "grid grid-cols-1 gap-4 lg:gap-5",
+                    ve("resumo") &&
+                      secundarios.includes("saldo-do-mes") &&
+                      "xl:grid-cols-[5fr_7fr]"
+                  )}
+                >
+                  {secundarios.includes("saldo-do-mes") && blocos["saldo-do-mes"]}
+                  {ve("resumo") && numerosDoPeriodo}
+                </div>
+              )}
+              {(secundarios.includes("composicao-dos-cartoes") ||
+                secundarios.includes("mapa-de-calor")) && (
+                <div
+                  className={cn(
+                    "grid grid-cols-1 gap-4 lg:gap-5",
+                    secundarios.includes("composicao-dos-cartoes") &&
+                      secundarios.includes("mapa-de-calor") &&
+                      "xl:grid-cols-2"
+                  )}
+                >
+                  {secundarios
+                    .filter(
+                      (id) =>
+                        id === "composicao-dos-cartoes" || id === "mapa-de-calor"
+                    )
+                    .map((id) => (
+                      <div key={id} className="min-w-0">
+                        {blocos[id]}
+                      </div>
+                    ))}
+                </div>
+              )}
+              {secundarios
+                .filter(
+                  (id) =>
+                    id !== "saldo-do-mes" &&
+                    id !== "composicao-dos-cartoes" &&
+                    id !== "mapa-de-calor"
+                )
+                .map((id) => (
+                  <div key={id}>
+                    {id === "a-vencer" ? (
+                      <CartaoDoPainel titulo="A vencer">{blocos[id]}</CartaoDoPainel>
+                    ) : (
+                      blocos[id]
+                    )}
+                  </div>
+                ))}
             </div>
           </details>
         )}
