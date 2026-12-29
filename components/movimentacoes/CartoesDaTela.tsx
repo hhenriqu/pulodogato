@@ -128,7 +128,7 @@ export function CartoesDaTela({
           ) : undefined
         }
         rodape={
-          podeMostrarNumero(estado) && resumo ? (
+          resumo && podeMostrarNumero(estado) ? (
             <span className="flex flex-wrap gap-x-4 gap-y-1">
               <span>
                 Realizado:{" "}
