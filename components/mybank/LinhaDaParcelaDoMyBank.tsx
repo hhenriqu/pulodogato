@@ -161,9 +161,9 @@ export function LinhaDaParcelaDoMyBank({
         <div className="flex items-center gap-3 sm:justify-end">
           <div className="text-right">
             <p className="font-semibold text-foreground">{valor}</p>
-            <Badge variant={vencida ? "destructive" : "secondary"} className="mt-1">
+            <Badge variant={vencida ? "destructive" : "secondary"} className="mt-1 whitespace-nowrap">
               {vencida
-                ? `${Math.abs(dias)} dia(s) em atraso`
+                ? `${Math.abs(dias)} ${Math.abs(dias) === 1 ? "dia" : "dias"} em atraso`
                 : dias === 0
                   ? "vence hoje"
                   : `em ${dias} dia(s)`}
