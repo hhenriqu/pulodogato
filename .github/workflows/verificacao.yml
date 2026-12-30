@@ -2502,10 +2502,10 @@ jobs:
           #     sai 0 e deixa o arquivo INTACTO: a suite passaria verde sobre
           #     codigo correto e o controle acusaria o codigo.
           test "$(grep -c '^      </Link>$' $LISTA)" = "1" || { echo "::error::ancora </Link> do mutante 10 mudou de forma"; exit 1; }
-          test "$(grep -c '^    </Card>$' $LISTA)" = "1" || { echo "::error::ancora </Card> do mutante 10 mudou de forma"; exit 1; }
+          test "$(grep -c '^    </Superficie>$' $LISTA)" = "1" || { echo "::error::ancora </Superficie> do mutante 10 mudou de forma"; exit 1; }
           sed -i '/^      <\/Link>$/d' $LISTA
           mutou $LISTA 10
-          sed -i 's#^    </Card>$#      </Link>\n    </Card>#' $LISTA
+          sed -i 's#^    </Superficie>$#      </Link>\n    </Superficie>#' $LISTA
           mutou $LISTA 10b
           if npm run test:tela-do-cartao > /dev/null 2>&1; then
             echo "::error::Verde com Editar e Arquivar dentro da area clicavel do cartao."
@@ -4371,7 +4371,7 @@ jobs:
           # 6) O PREVISTO IMPRESSO NO CARTAO "REALIZADO". As 34 assercoes puras
           #    e os 32 mutantes passam verdes nisto: a conta esta certa e a tela
           #    e que esta mostrando o numero do vizinho.
-          sed -i 's|<CardTitle className="text-2xl">{numero(resumo?.realizado)}</CardTitle>|<CardTitle className="text-2xl">{numero(resumo?.previsto)}</CardTitle>|' $CARTOES
+          sed -i 's|{numero(resumo?.realizado)}|{numero(resumo?.previsto)}|' $CARTOES
           mutou $CARTOES 6
           if npm run test:cartoes-da-tela > /dev/null 2>&1; then
             echo "::error::Verde com o PREVISTO impresso no cartao Realizado."

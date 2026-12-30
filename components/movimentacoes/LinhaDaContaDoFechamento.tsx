@@ -34,7 +34,7 @@ export function LinhaDaContaDoFechamento({
 
   return (
     <div
-      className="flex items-center justify-between gap-3 p-3 border rounded-lg border-dashed"
+      className="flex items-center justify-between gap-3 border-b border-dashed border-divisoria px-4 py-3 last:border-b-0 sm:px-6"
       data-conta-do-fechamento={conta.id}
     >
       {/* `min-w-0` nos dois niveis e `truncate`, como na linha comum (HMO-185). */}

@@ -58,6 +58,12 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { SeletorDePeriodo } from "@/components/dashboard/SeletorDePeriodo";
+import {
+  AcoesDoCabecalho,
+  JuntoAoTitulo,
+  SubtituloDoCabecalho,
+  useTituloDaTela,
+} from "@/components/CabecalhoDaTela";
 import { ListaDeMovimentacao } from "@/components/movimentacoes/ListaDeMovimentacao";
 import type { AparenciaDaTela } from "@/components/movimentacoes/SecaoDaTela";
 import {
@@ -72,7 +78,6 @@ import {
 import { LEGENDA_DO_CAIXA_REALIZADO } from "@/lib/legenda-do-bruto-e-do-liquido";
 import { today } from "@/lib/recurrence";
 import { ROTA_DA_TRANSFERENCIA } from "@/lib/transferencia";
-import { comOrigem } from "@/lib/retorno-do-lancamento";
 import { useOrigemDaTela } from "@/lib/hooks/useOrigemDaTela";
 import {
   telaDoTipo,
@@ -180,59 +185,62 @@ export function TelaDeMovimentacao({ tipo }: { tipo: TipoDaTela }) {
     [router, tela.rota]
   );
 
+  // O TITULO, A TRILHA E O SELETOR DE MES moram no cabecalho unico
+  // (components/CabecalhoDaTela.tsx), como no redesenho de 12/2026.
+  useTituloDaTela(tela.titulo, undefined, { migalha: true });
+
   return (
-    <div className="container mx-auto py-6 space-y-6">
-      {/* No celular o titulo e o botao de lancar empilham: o par nao divide uma
-          linha de 320px com mais nada (HMO-168). */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <aparencia.Icone className={`h-8 w-8 ${aparencia.cor}`} />
-            {tela.titulo}
-          </h1>
-          {/*
-            O PERIODO ENTRA NA FRASE, e a frase diz o que "Total" significa.
-            Sem ela, dois numeros certos por criterios diferentes -- este Total
-            (previsto + realizado) e o cartao de Financas Pessoais (so
-            realizado) -- se leem como um bug.
-          */}
-          <p className="flex flex-wrap items-center gap-x-1.5 text-muted-foreground">
-            <span>
-              O que {tela.titulo.toLowerCase()} somam em{" "}
-              <span className="font-medium text-foreground">
-                {rotuloDoPeriodo(periodo)}
-              </span>
-              .
-            </span>
-            <Dica rotulo="O que é o Total">
-              <strong>Total</strong> é previsto + realizado: o que o período
-              compromete, tenha o dinheiro andado ou não.
-            </Dica>
-          </p>
+    <div className="space-y-6">
+      <JuntoAoTitulo>
+        <SeletorDePeriodo
+          variante="caixa"
+          periodo={periodo}
+          hoje={hoje}
+          aoMudar={irPara}
+        />
+      </JuntoAoTitulo>
+      {/*
+        O PERIODO ENTRA NA FRASE, e a frase diz o que "Total" significa.
+        Sem ela, dois numeros certos por criterios diferentes -- este Total
+        (previsto + realizado) e o cartao de Financas Pessoais (so
+        realizado) -- se leem como um bug.
+      */}
+      <SubtituloDoCabecalho>
+        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+          <span>
+            O que {tela.titulo.toLowerCase()} somam em{" "}
+            {rotuloDoPeriodo(periodo)}.
+          </span>
+          <Dica rotulo="O que é o Total">
+            <strong>Total</strong> é previsto + realizado: o que o período
+            compromete, tenha o dinheiro andado ou não.
+          </Dica>
+        </p>
+      </SubtituloDoCabecalho>
+      {/* As abas Despesas | Receitas | Transferencias | Todos: no cabecalho
+          largo (1400px+), e no corpo abaixo disso: com a sidebar, o
+          cabecalho de 1280px nao tem lugar para elas e o titulo. O "+ Nova receita" do cabecalho ja leva ao formulario deste
+          tipo (components/NovoLancamento.tsx). */}
+      <AcoesDoCabecalho>
+        <div className="hidden min-[1400px]:block">
+          <AbasDaMovimentacao tipo={tipo} queryDoPeriodo={queryDoPeriodo} />
         </div>
+      </AcoesDoCabecalho>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* A porta de lançar DESTA tela -- e so dela. Finanças Pessoais
-              oferece as tres de uma vez porque e a lista de tudo; aqui um
-              segundo botao levaria a pessoa a lançar o tipo que ela nao veio
-              lançar. O `as Route` e o do `irPara` acima, pela mesma razao.
-
-              `comOrigem` leva o endereco DESTA tela, com o `?de=&ate=` dentro
-              (HMO-249): sem ele, salvar uma despesa de janeiro devolveria a
-              pessoa ao mes corrente, onde ela nao esta. */}
-          <Button asChild className="gap-2">
-            <Link href={comOrigem(aparencia.rotaDeLancar, origem) as Route}>
-              <aparencia.Icone className="h-4 w-4" />
-              {aparencia.textoDeLancar}
-            </Link>
-          </Button>
-        </div>
-      </div>
-
+      {/* Os atalhos do periodo (Hoje, este mes, ultimos 3 meses,
+          personalizado): o seletor do titulo so anda mes a mes. */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <SeletorDePeriodo periodo={periodo} hoje={hoje} aoMudar={irPara} />
-
-        <AbasDaMovimentacao tipo={tipo} queryDoPeriodo={queryDoPeriodo} />
+        <div className="min-[1400px]:hidden">
+          <AbasDaMovimentacao tipo={tipo} queryDoPeriodo={queryDoPeriodo} />
+        </div>
+        <div className="sm:ml-auto">
+          <SeletorDePeriodo
+            variante="controles"
+            periodo={periodo}
+            hoje={hoje}
+            aoMudar={irPara}
+          />
+        </div>
       </div>
 
       <ListaDeMovimentacao
@@ -444,7 +452,7 @@ function AbasDaMovimentacao({
   return (
     <nav
       aria-label="Movimentações"
-      className="inline-flex w-full overflow-x-auto rounded-lg border border-border bg-muted/40 p-1 sm:w-auto"
+      className="inline-flex w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-xl bg-muted p-1 sm:w-auto"
     >
       {ABAS.map((aba) => {
         const ativa = aba.chave === tipo;
@@ -453,9 +461,9 @@ function AbasDaMovimentacao({
             key={aba.chave}
             href={`${aba.rota}?${queryDoPeriodo}` as Route}
             aria-current={ativa ? "page" : undefined}
-            className={`flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-center text-sm font-medium transition-colors sm:flex-none ${
+            className={`flex-1 whitespace-nowrap rounded-lg px-2 py-1.5 text-center text-[13px] font-medium transition-colors sm:flex-none sm:px-3 ${
               ativa
-                ? "bg-background text-foreground shadow-sm"
+                ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >

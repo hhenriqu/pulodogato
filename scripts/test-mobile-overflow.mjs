@@ -233,6 +233,21 @@ test("nenhuma tela passa overflow proprio para o TabsList", () => {
 
 test("Financas Pessoais: cabecalho empilha no celular", () => {
   const fonte = ler(FINANCAS);
+  // DESDE O REDESENHO DE 12/2026 o cabecalho e o UNICO do app
+  // (components/CabecalhoDaTela.tsx): a tela so pede o titulo e manda as
+  // acoes por portal. O container que tem de empilhar passa a ser o dele.
+  if (/useTituloDaTela\("Finanças Pessoais"/.test(fonte)) {
+    const cab = ler("components/CabecalhoDaTela.tsx");
+    const casa = cab.match(/<header\s+className=\{cn\(\s*"([^"]*)"/);
+    assert.ok(casa, "nao achei o <header> de components/CabecalhoDaTela.tsx");
+    assert.match(
+      casa[1],
+      /\bflex-col\b/,
+      "o cabecalho unico tem de empilhar titulo e acoes no celular",
+    );
+    assert.match(casa[1], /\blg:flex-row\b/);
+    return;
+  }
   const container = containerDoCabecalho(fonte, "Finanças Pessoais");
 
   assert.ok(container, "nao achei o cabecalho de " + FINANCAS);
@@ -252,9 +267,10 @@ test("Financas Pessoais: cabecalho empilha no celular", () => {
 
 test("Financas Pessoais: a linha de acao quebra, e com gap", () => {
   const fonte = ler(FINANCAS);
-  // `<PlanBadge` com o sinal de menor: o nome sozinho casa primeiro no import,
-  // que fica antes de qualquer <div> do arquivo.
-  const linha = linhaDeAcao(fonte, "<PlanBadge");
+  // Ancorada em "Importar extrato" desde o redesenho de 12/2026: o selo do
+  // plano (`<PlanBadge`, a ancora antiga) saiu do cabecalho das telas e mora
+  // so no menu lateral; a linha de acao agora tem Importar e Exportar.
+  const linha = linhaDeAcao(fonte, "Importar extrato");
 
   assert.ok(linha, "nao achei a linha de acao de " + FINANCAS);
   assert.match(linha, /\bflex-wrap\b/);
@@ -416,8 +432,12 @@ test("lancamentos: a linha nao empurra a pagina (min-w-0 + truncate)", () => {
       "recusar a encolher, o `truncate` la dentro nunca chega a ser " +
       `acionado. Cadeia encontrada: ${juntas}`,
   );
+  // O embrulho do texto pode ter `flex-1` tambem (avaliacao de UX, 12/2026:
+  // sem ele o embrulho encolhia ate o tamanho do conteudo e cada pedaco dos
+  // metadados caia numa linha). O que se exige e um SEGUNDO `min-w-0`, alem
+  // do do bloco da esquerda.
   assert.ok(
-    cadeia.some((c) => c.trim() === "min-w-0"),
+    cadeia.filter((c) => /\bmin-w-0\b/.test(c)).length >= 2,
     "falta o `min-w-0` no embrulho do texto (descricao + metadados), que e " +
       "quem repassa a permissao de encolher para o `truncate`",
   );
@@ -494,8 +514,12 @@ test("parte de grupo: a linha nova da lista tambem nao empurra a pagina", () => 
     "o bloco da esquerda (`flex-1`) precisa do proprio `min-w-0` -- a mesma " +
       `razao do caso da linha comum. Cadeia encontrada: ${juntas}`,
   );
+  // O embrulho do texto pode ter `flex-1` tambem (avaliacao de UX, 12/2026:
+  // sem ele o embrulho encolhia ate o tamanho do conteudo e cada pedaco dos
+  // metadados caia numa linha). O que se exige e um SEGUNDO `min-w-0`, alem
+  // do do bloco da esquerda.
   assert.ok(
-    cadeia.some((c) => c.trim() === "min-w-0"),
+    cadeia.filter((c) => /\bmin-w-0\b/.test(c)).length >= 2,
     "falta o `min-w-0` no embrulho do texto, que e quem repassa a permissao " +
       "de encolher para o `truncate`",
   );
@@ -668,10 +692,14 @@ test("o header fixo desconta o recorte do topo", () => {
     (m) => m[1],
   );
 
+  // UM header fixo desde o redesenho de 12/2026: o do celular. O desktop
+  // perdeu a barra fixa (o sino e o tema foram para o cabecalho dentro da area
+  // principal, components/CabecalhoDaTela.tsx), e o espacador do layout passou
+  // a ser `lg:hidden`.
   assert.equal(
     fixos.length,
-    2,
-    `esperava os dois headers fixos (celular e desktop) e achei ${fixos.length}` +
+    1,
+    `esperava o header fixo do celular e achei ${fixos.length}` +
       " -- se o componente foi reescrito, este caso precisa ser reescrito com ele",
   );
 
@@ -728,10 +756,11 @@ test("o espacador e o header medem a mesma coisa, da mesma fonte", () => {
   const barras = [...header.matchAll(/className="([^"]*\bh-\d+\b[^"]*)"/g)].map(
     (x) => x[1],
   );
+  // Uma barra so desde o redesenho de 12/2026 -- ver o caso acima.
   assert.equal(
     barras.length,
-    2,
-    `esperava as duas barras internas com altura declarada e achei ${barras.length}`,
+    1,
+    `esperava a barra interna do celular com altura declarada e achei ${barras.length}`,
   );
   for (const classes of barras) {
     assert.match(

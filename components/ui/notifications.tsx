@@ -156,21 +156,20 @@ export function NotificationBell({ user }: NotificationsProps) {
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="ghost"
-          size="sm"
-          className="relative"
+          variant="outline"
+          size="icon"
+          className="relative h-9 w-9 rounded-full bg-card shadow-sm"
           aria-label={
             unreadCount > 0
               ? `Notificações: ${unreadCount} não lida${unreadCount === 1 ? "" : "s"}`
               : "Notificações"
           }
         >
-          <Bell className="h-5 w-5" />
+          <Bell className="h-[18px] w-[18px]" />
           {unreadCount > 0 && (
-            <Badge
-              variant="destructive"
-              className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs"
-            >
+            // Coral suave (redesenho de 12/2026): chama atencao sem o peso do
+            // vermelho de erro -- notificacao nao e falha.
+            <Badge className="absolute -top-1.5 -right-1.5 h-[18px] min-w-[18px] rounded-full border-0 bg-coral px-1 text-[10px] font-bold text-coral-foreground flex items-center justify-center hover:bg-coral">
               {unreadCount > 99 ? "99+" : unreadCount}
             </Badge>
           )}

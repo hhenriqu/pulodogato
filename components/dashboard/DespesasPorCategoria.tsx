@@ -8,22 +8,21 @@
 // como o mapa de calor: o painel so passa o periodo.
 // ---------------------------------------------------------------------------
 
-import Link from "next/link";
-import type { Route } from "next";
 import { useEffect, useState } from "react";
-import { PieChart as IconeDaRosca } from "lucide-react";
 import { Cell, Pie, PieChart } from "recharts";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { NumeroIndisponivel } from "@/components/SemRede";
 import { formatarValor } from "@/lib/dinheiro";
+import { SegmentedTabs } from "@/components/ds/SegmentedTabs";
+import { RoscaInterativa } from "@/components/ds/RoscaInterativa";
+import { primeiraMaiuscula } from "@/lib/utils";
+import {
+  CartaoDoPainel,
+  LinkDoRodape,
+} from "@/components/dashboard/CartaoDoPainel";
 import {
   fatiasDaRosca,
+  ID_DE_OUTRAS,
+  PALETA_DO_PAINEL,
   type CategoriaDoRelatorio,
   type FatiaDaRosca,
 } from "@/lib/widgets-do-painel";
@@ -40,9 +39,12 @@ export function DespesasPorCategoria({
   const [estado, setEstado] = useState<"carregando" | "pronto" | "erro">(
     "carregando"
   );
-  const [fatias, setFatias] = useState<FatiaDaRosca[]>([]);
-  const [total, setTotal] = useState(0);
+  const [categorias, setCategorias] = useState<
+    (CategoriaDoRelatorio & { income?: number })[]
+  >([]);
   const [moeda, setMoeda] = useState("BRL");
+  // Reformulacao 12/2026: o mesmo cartao mostra Despesas OU Receitas.
+  const [lado, setLado] = useState<"desp" | "rec">("desp");
 
   useEffect(() => {
     let vivo = true;
@@ -55,9 +57,7 @@ export function DespesasPorCategoria({
           setEstado("erro");
           return;
         }
-        const rosca = fatiasDaRosca(dados.categories as CategoriaDoRelatorio[]);
-        setFatias(rosca.fatias);
-        setTotal(rosca.total);
+        setCategorias(dados.categories);
         setMoeda(typeof dados.currency === "string" ? dados.currency : "BRL");
         setEstado("pronto");
       })
@@ -70,39 +70,73 @@ export function DespesasPorCategoria({
     };
   }, [de, ate]);
 
+  // A rosca de receitas reaproveita `fatiasDaRosca` lendo `income` no lugar
+  // de `expense` -- a mesma regra de "Outras" e de centavos.
+  const rosca = fatiasDaRosca(
+    lado === "desp"
+      ? categorias
+      : categorias.map((c) => ({ ...c, expense: Number(c.income ?? 0) }))
+  );
+  const fatias = comAPaletaDoPainel(rosca.fatias);
+
   return (
-    <Card className="h-full">
-      <CardHeader className="pb-2">
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <IconeDaRosca className="h-5 w-5" />
-          Despesas por categoria
-        </CardTitle>
-        <CardDescription>{rotulo}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        {estado === "carregando" ? (
-          <p className="text-sm text-muted-foreground">Carregando…</p>
-        ) : estado === "erro" ? (
-          <NumeroIndisponivel />
-        ) : fatias.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Nenhuma despesa neste período.
-          </p>
-        ) : (
-          <RoscaDeDespesas fatias={fatias} total={total} moeda={moeda} />
-        )}
-        <Link
-          href={"/dashboard/reports" as Route}
-          className="mt-3 inline-block text-xs text-muted-foreground underline hover:text-foreground"
-        >
-          Ver relatórios
-        </Link>
-      </CardContent>
-    </Card>
+    <CartaoDoPainel
+      titulo="Por categoria"
+      extra={
+        <SegmentedTabs
+          tamanho="sm"
+          rotulo="Lado da rosca"
+          opcoes={[
+            { valor: "desp", rotulo: "Desp." },
+            { valor: "rec", rotulo: "Rec." },
+          ]}
+          valor={lado}
+          aoMudar={setLado}
+        />
+      }
+      rodape={
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs text-muted-foreground">
+            <span className="hidden lg:inline">Passe o mouse nas fatias</span>
+            <span className="lg:hidden">Toque na fatia para detalhes</span>
+          </span>
+          <LinkDoRodape href="/dashboard/reports">Relatório</LinkDoRodape>
+        </div>
+      }
+    >
+      <p className="sr-only">{primeiraMaiuscula(rotulo)}</p>
+      {estado === "carregando" ? (
+        <p className="text-sm text-muted-foreground">Carregando…</p>
+      ) : estado === "erro" ? (
+        <NumeroIndisponivel />
+      ) : fatias.length === 0 ? (
+        <p className="py-10 text-center text-sm text-muted-foreground">
+          {lado === "desp"
+            ? "Nenhuma despesa neste período."
+            : "Nenhuma receita neste período."}
+        </p>
+      ) : (
+        <div className="py-2">
+          <RoscaInterativa
+            fatias={fatias}
+            centro={formatarValor(rosca.total, moeda)}
+            formatar={(v) => formatarValor(v, moeda)}
+          />
+        </div>
+      )}
+    </CartaoDoPainel>
   );
 }
 
-/** A rosca e a legenda, sem busca: props entram, marcacao sai. */
+function comAPaletaDoPainel(fatias: FatiaDaRosca[]): FatiaDaRosca[] {
+  let i = 0;
+  return fatias.map((f) =>
+    f.id === ID_DE_OUTRAS
+      ? { ...f, cor: PALETA_DO_PAINEL[PALETA_DO_PAINEL.length - 1] }
+      : { ...f, cor: PALETA_DO_PAINEL[i++ % PALETA_DO_PAINEL.length] }
+  );
+}
+
 export function RoscaDeDespesas({
   fatias,
   total,
@@ -113,17 +147,20 @@ export function RoscaDeDespesas({
   moeda: string;
 }) {
   return (
-    <div className="flex flex-col items-center gap-4 sm:flex-row">
-      <div className="relative h-40 w-40 shrink-0">
+    <div className="flex flex-col items-center gap-5 sm:flex-row md:flex-col 2xl:flex-row">
+      <div className="relative h-36 w-36 shrink-0">
         {/* Tamanho FIXO, sem ResponsiveContainer: a caixa e sempre de
-            160px, e medir o pai so custaria um quadro em branco. */}
-        <PieChart width={160} height={160}>
+            144px, e medir o pai so custaria um quadro em branco. Anel FINO
+            (redesenho de 12/2026): 76% de raio interno. */}
+        <PieChart width={144} height={144}>
           <Pie
             data={fatias.map((f) => ({ ...f }))}
             dataKey="valor"
             nameKey="nome"
-            innerRadius="68%"
+            innerRadius="76%"
             outerRadius="100%"
+            paddingAngle={fatias.length > 1 ? 2 : 0}
+            cornerRadius={3}
             stroke="none"
             isAnimationActive={false}
           >
@@ -133,10 +170,10 @@ export function RoscaDeDespesas({
           </Pie>
         </PieChart>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-sm font-semibold tabular-nums">
+          <span className="text-sm font-bold">
             {formatarValor(total, moeda)}
           </span>
-          <span className="text-xs text-muted-foreground">Total</span>
+          <span className="text-[11px] text-muted-foreground">total</span>
         </div>
       </div>
       <ul className="w-full min-w-0 space-y-2 text-sm">
@@ -148,11 +185,11 @@ export function RoscaDeDespesas({
               style={{ backgroundColor: f.cor }}
             />
             <span className="min-w-0 flex-1 truncate">{f.nome}</span>
-            <span className="shrink-0 tabular-nums">
-              {formatarValor(f.valor, moeda)}
-            </span>
-            <span className="w-10 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
-              {Math.round(f.parte * 100)}%
+            <span className="shrink-0 text-xs text-muted-foreground">
+              {Math.round(f.parte * 100)}% ·{" "}
+              <span className="text-foreground">
+                {formatarValor(f.valor, moeda)}
+              </span>
             </span>
           </li>
         ))}

@@ -35,16 +35,12 @@
 // acima do previsto", quando o que houve foi ausencia de previsao.
 // -----------------------------------------------------------------------------
 
-import Link from "next/link";
-import { Scale } from "lucide-react";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+  BarraFina,
+  CartaoDoPainel,
+  Chip,
+  LinkDoRodape,
+} from "@/components/dashboard/CartaoDoPainel";
 import {
   compararPrevistoRealizado,
   type PrevistoDoPeriodo,
@@ -83,9 +79,12 @@ function Diferenca({
   // acima do previsto nao e. A decisao vem da lib, nao de um ternario aqui.
   const bom = maiorEMelhor ? valor > 0 : valor < 0;
 
+  // Em PALAVRAS, e nao "+"/"−" (avaliacao de UX, 12/2026): a linha de
+  // despesas dizia "Diferença: −R$ 270,62" em verde ao lado do chip
+  // "+R$ 270,62 economizados" -- o mesmo dinheiro com dois sinais.
   return (
     <span className={bom ? "text-success" : "text-destructive"}>
-      {valor > 0 ? "+" : "−"} {moeda(Math.abs(valor))}
+      {moeda(Math.abs(valor))} {valor > 0 ? "acima" : "abaixo"} do previsto
     </span>
   );
 }
@@ -125,158 +124,147 @@ export function PrevistoXRealizado({
   // orcamento, e o que ela mede na maioria dos meses e apenas o gasto que
   // ninguem agenda.
   const comComparacao = !indisponivel && !semPrevisao;
-  const cabecalho = (
-    <CardHeader className="pb-3">
-      <CardTitle className="flex items-center gap-2 text-lg">
-        <Scale className="h-5 w-5" />
-        Previsto x Realizado
-        {comComparacao && (
-          <Dica rotulo="De onde vem o previsto">
-            O previsto vem da agenda —{" "}
-            {previsto.quantidade === 1
-              ? "1 conta ou receita"
-              : `${previsto.quantidade} contas e receitas`}{" "}
-            com vencimento em {rotulo}. Gasto que não está na agenda (mercado,
-            combustível, compras do dia) aparece só no realizado, então despesa
-            realizada acima da prevista é o normal.
-          </Dica>
-        )}
-      </CardTitle>
-      <CardDescription className="capitalize">{rotulo}</CardDescription>
-    </CardHeader>
+  // O cabecalho do cartao, no padrao da Visao Geral (redesenho de 12/2026):
+  // titulo pequeno, a `Dica` ao lado, o periodo como subtitulo.
+  const dica = comComparacao && (
+    <Dica rotulo="De onde vem o previsto">
+      O previsto vem da agenda —{" "}
+      {previsto.quantidade === 1
+        ? "1 conta ou receita"
+        : `${previsto.quantidade} contas e receitas`}{" "}
+      com vencimento em {rotulo}. Gasto que não está na agenda (mercado,
+      combustível, compras do dia) aparece só no realizado, então despesa
+      realizada acima da prevista é o normal.
+    </Dica>
   );
 
   if (indisponivel) {
     return (
-      <Card className="border-dashed">
-        {cabecalho}
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Não foi possível ler se cada conta prevista é entrada ou saída, e sem
-            isso o resultado previsto sairia errado. Os números do realizado
-            continuam nos outros blocos.
-          </p>
-        </CardContent>
-      </Card>
+      <CartaoDoPainel titulo="Previsto x Realizado" tom="tracejado">
+        <p className="-mt-2 mb-3 text-xs text-muted-foreground first-letter:uppercase">
+          {rotulo}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          Não foi possível ler se cada conta prevista é entrada ou saída, e sem
+          isso o resultado previsto sairia errado. Os números do realizado
+          continuam nos outros blocos.
+        </p>
+      </CartaoDoPainel>
     );
   }
 
-  // Sem agenda no periodo nao ha comparacao a fazer -- e o caminho de volta tem
-  // que estar aqui: "cadastre uma conta prevista" e a unica acao que transforma
-  // este bloco em algo util, e quem esta olhando o bloco vazio nao tem como
-  // adivinhar isso.
   if (semPrevisao) {
     return (
-      <Card className="border-dashed">
-        {cabecalho}
-        <CardContent className="space-y-3">
-          <p className="text-sm text-muted-foreground">
-            Não havia nada previsto em {rotulo} — nenhuma conta ou receita na
-            agenda. No período entraram{" "}
-            <span className="font-medium">{moeda(realizado.entradas)}</span> e
-            saíram{" "}
-            <span className="font-medium">{moeda(realizado.despesas)}</span>,
-            mas não há previsão para comparar com eles.
-          </p>
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/dashboard/recurrences">Cadastrar o que é fixo</Link>
-          </Button>
-        </CardContent>
-      </Card>
+      <CartaoDoPainel
+        titulo="Previsto x Realizado"
+        tom="tracejado"
+        rodape={
+          <LinkDoRodape href="/dashboard/recurrences">
+            Cadastrar o que é fixo
+          </LinkDoRodape>
+        }
+      >
+        {/* So a PRIMEIRA letra em maiuscula, pelo CSS: `capitalize` punha
+            maiuscula em toda palavra ("Setembro De 2026"). */}
+        <p className="-mt-2 mb-3 text-xs text-muted-foreground first-letter:uppercase">
+          {rotulo}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          Não havia nada previsto em {rotulo} — nenhuma conta ou receita na
+          agenda. No período entraram{" "}
+          <span className="font-medium text-foreground">{moeda(realizado.entradas)}</span> e
+          saíram{" "}
+          <span className="font-medium text-foreground">{moeda(realizado.despesas)}</span>,
+          mas não há previsão para comparar com eles.
+        </p>
+      </CartaoDoPainel>
     );
   }
 
-  return (
-    <Card>
-      {cabecalho}
-      <CardContent className="space-y-4">
-        {/* Cabecalho da grade. `sr-only` no rotulo da primeira coluna: a
-            coluna existe visualmente (ela tem o nome da linha), mas sem texto
-            proprio um leitor de tela anunciaria "vazio, Previsto, Realizado,
-            Diferença" e a pessoa perderia a referencia da primeira celula. */}
-        <div className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_repeat(3,minmax(0,7rem))] gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <span className="sr-only sm:not-sr-only">Linha</span>
-          <span className="hidden sm:block text-right">Previsto</span>
-          <span className="hidden sm:block text-right">Realizado</span>
-          <span className="hidden sm:block text-right">Diferença</span>
-        </div>
+  // As despesas dizem se SOBROU: previsto menos realizado. Positivo e
+  // economia; negativo e o quanto passou do previsto -- o chip diz qual.
+  const despesas = linhas.find((l) => l.chave === "despesas");
+  const economia = despesas ? -despesas.diferenca : 0;
 
-        {linhas.map((linha) => (
-          <div
-            key={linha.chave}
-            className={
-              linha.chave === "resultado"
-                ? "space-y-1 pt-3 border-t"
-                : "space-y-1"
-            }
-          >
-            <div className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_repeat(3,minmax(0,7rem))] gap-x-3 items-baseline">
-              <span
-                className={
-                  linha.chave === "resultado"
-                    ? "text-sm font-semibold"
-                    : "text-sm"
+  return (
+    <CartaoDoPainel
+      titulo="Previsto x Realizado"
+      extra={dica}
+      rodape={
+        <LinkDoRodape href="/dashboard/bills">
+          Ver a agenda do período
+        </LinkDoRodape>
+      }
+    >
+      <p className="-mt-2 mb-4 text-xs text-muted-foreground first-letter:uppercase">
+        {rotulo}
+      </p>
+      {/* O cabecalho da grade, so para leitor de tela: visualmente cada fila
+          diz "R$ realizado de R$ previsto", e quem ouve precisa saber qual
+          numero e qual coluna. A ordem e a das colunas de cada fila. */}
+      <div className="sr-only">
+        <span>Linha</span> <span>Previsto</span> <span>Realizado</span>{" "}
+        <span>Diferença</span>
+      </div>
+      <div className="space-y-4">
+        {linhas.map((linha) => {
+          const ehEntrada = linha.chave === "entradas";
+          // A barra e o realizado SOBRE o previsto (cheia = bateu o previsto).
+          // Sem previsto, cheia se houve realizado: nao ha meta para dividir.
+          const fracao =
+            linha.previsto > 0
+              ? linha.realizado / linha.previsto
+              : linha.realizado > 0
+                ? 1
+                : 0;
+          return (
+            <div key={linha.chave} className="space-y-1.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm">
+                <span className="text-foreground/90">
+                  {ehEntrada ? "Entradas (Receitas)" : "Saídas (Despesas)"}
+                </span>
+                {/* Os rotulos `sr-only` ficam colados no valor: "Realizado
+                    R$ X de Previsto R$ Y" para quem ouve. */}
+                <span className="text-muted-foreground">
+                  <span className="sr-only">Realizado </span>
+                  <span className="font-semibold text-foreground">
+                    {moeda(linha.realizado)}
+                  </span>{" "}
+                  de <span className="sr-only">Previsto </span>
+                  {moeda(linha.previsto)}
+                </span>
+              </div>
+              {/* Cores DIFERENTES por linha: esmeralda para o que entra,
+                  cobalto para o que sai. Duas barras iguais nao diziam qual
+                  era qual sem ler o rotulo. */}
+              <BarraFina
+                valor={fracao}
+                cor={ehEntrada ? "bg-progress" : "bg-primary"}
+                rotulo={
+                  ehEntrada
+                    ? "O que entrou, sobre o previsto"
+                    : "O que saiu, sobre o previsto"
                 }
-              >
-                {linha.rotulo}
-              </span>
-              {/* No celular as tres colunas nao cabem lado a lado com o rotulo:
-                  elas viram uma pilha a direita, com o nome de cada uma antes do
-                  valor. Sem os nomes, tres numeros empilhados sem legenda nao
-                  dizem qual e qual -- e `grid-cols-4` numa tela de 360px
-                  estouraria a largura da pagina (ver HMO-185). */}
-              <span className="text-sm text-right sm:tabular-nums">
-                <span className="sm:hidden text-xs text-muted-foreground mr-1">
-                  Previsto
-                </span>
-                {moeda(linha.previsto)}
-              </span>
-              <span className="text-sm text-right font-medium sm:tabular-nums">
-                <span className="sm:hidden text-xs text-muted-foreground mr-1">
-                  Realizado
-                </span>
-                {moeda(linha.realizado)}
-              </span>
-              <span className="text-sm text-right sm:tabular-nums">
-                <span className="sm:hidden text-xs text-muted-foreground mr-1">
-                  Diferença
-                </span>
+              />
+              <p className="text-right text-xs text-muted-foreground">
                 <Diferenca
                   valor={linha.diferenca}
                   maiorEMelhor={linha.maiorEMelhor}
                 />
-              </span>
+              </p>
             </div>
-
-            {/* As duas barras. `aria-hidden` porque elas nao acrescentam
-                informacao nenhuma aos numeros que acabaram de ser lidos --
-                anunciar duas barras por linha triplicaria o que um leitor de
-                tela fala sem dizer nada novo. */}
-            <div
-              aria-hidden="true"
-              className="space-y-0.5 sm:col-span-4 pt-0.5"
-            >
-              <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-muted-foreground/60"
-                  style={{ width: `${linha.proporcaoPrevisto * 100}%` }}
-                />
-              </div>
-              <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-primary"
-                  style={{ width: `${linha.proporcaoRealizado * 100}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        ))}
-
-
-        <Button variant="outline" size="sm" asChild>
-          <Link href="/dashboard/bills">Ver a agenda do período</Link>
-        </Button>
-      </CardContent>
-    </Card>
+          );
+        })}
+      </div>
+      {despesas && economia !== 0 && (
+        <div className="mt-4">
+          <Chip tom={economia > 0 ? "positivo" : "alerta"}>
+            {economia > 0
+              ? `+${moeda(economia)} economizados`
+              : `${moeda(-economia)} acima do previsto`}
+          </Chip>
+        </div>
+      )}
+    </CartaoDoPainel>
   );
 }

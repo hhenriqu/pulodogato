@@ -30,7 +30,6 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -94,6 +93,7 @@ import {
 import { NumeroIndisponivel } from "@/components/SemRede";
 
 import { Dica } from "@/components/ui/dica";
+import { SeletorDeMes } from "@/components/ui/seletor-de-mes";
 interface FaturaDoCartaoProps {
   conta: FinancialAccount;
   /** `null` = a rota nao trouxe fatura para este cartao neste mes. */
@@ -415,12 +415,10 @@ export function FaturaDoCartao({
               <Label htmlFor="mes-da-fatura" className="text-xs">
                 Mês da fatura
               </Label>
-              <Input
+              <SeletorDeMes
                 id="mes-da-fatura"
-                type="month"
                 value={mes}
-                onChange={(evento) => aoMudarMes(evento.target.value)}
-                className="w-44"
+                onChange={aoMudarMes}
               />
             </div>
             {/* So no cartao ATIVO. `disabled` num `asChild` viraria atributo de

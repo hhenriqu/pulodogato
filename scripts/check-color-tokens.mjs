@@ -231,6 +231,13 @@ const TEXT_PAIRS = [
   ["info", "card"],
   ["premium", "card"],
   ["primary", "card"],
+  // Os pares dos tokens suaves do redesenho de 12/2026: o texto colorido mora
+  // DENTRO do fundo suave (item ativo do menu, chip "No ritmo", faixa de
+  // vencidas, contagem do menu), entao e esse o par que tem de ser legivel.
+  ["primary", "primary-soft"],
+  ["success", "success-soft"],
+  ["alerta-foreground", "alerta"],
+  ["contagem-foreground", "contagem"],
 ];
 
 // O anel de foco e o unico elemento nao-textual com exigencia real de 3:1

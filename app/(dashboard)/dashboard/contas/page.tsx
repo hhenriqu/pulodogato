@@ -26,13 +26,6 @@ import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -42,6 +35,7 @@ import {
   Archive,
   CreditCard,
   Loader2,
+  MoreHorizontal,
   Pencil,
   Plus,
   Scale,
@@ -82,6 +76,21 @@ import { useEstaOnline } from "@/lib/hooks/useEstaOnline";
 import { usePreferenciaDeMoeda } from "@/lib/hooks/usePreferenciaDeMoeda";
 
 import { Dica } from "@/components/ui/dica";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  CtaDoCabecalho,
+  JuntoAoTitulo,
+  SubtituloDoCabecalho,
+  useTituloDaTela,
+} from "@/components/CabecalhoDaTela";
+import { HeroCobaltCard } from "@/components/ds/HeroCobaltCard";
+import { Superficie } from "@/components/ds/Superficie";
+import { AbasContasECartoes } from "@/components/contas/AbasContasECartoes";
 /**
  * A tela le `?tipo=` com `useSearchParams` (HMO-423), e o `<Suspense>` e a
  * fronteira que o Next pede para o hook em rota estatica.
@@ -387,6 +396,12 @@ function TelaDeContas() {
     }
   }
 
+  useTituloDaTela(
+    recorte ? `Contas de ${porTipo(recorte).rotulo}` : "Contas",
+    undefined,
+    { migalha: true }
+  );
+
   if (carregando) {
     return (
       <div className="flex items-center justify-center py-16">
@@ -397,48 +412,37 @@ function TelaDeContas() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          {/* O TITULO DIZ O RECORTE (HMO-423). Sem isto a tela de
-              "Contas de Investimento" se chamaria "Contas" e mostraria seis de
-              oito contas sem nada na tela explicando o que sumiu -- a lista
-              recortada e indistinguivel de uma lista incompleta. */}
-          <h1 className="text-2xl font-bold text-foreground">
-            {recorte ? `Contas de ${porTipo(recorte).rotulo}` : "Contas"}
-          </h1>
-          {recorte ? (
-            <p className="text-sm text-muted-foreground">
-              Só as contas de {porTipo(recorte).rotulo.toLowerCase()}.{" "}
-              <Link
-                href="/dashboard/contas"
-                className="underline underline-offset-2 hover:text-foreground"
-              >
-                Ver todas as contas
-              </Link>
-              .
-            </p>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Onde seu dinheiro fica.{" "}
-              <Link
-                href="/dashboard/cartoes"
-                className="underline underline-offset-2 hover:text-foreground"
-              >
-                Cartões de crédito ficam em outra tela
-              </Link>
-              .
-            </p>
-          )}
-        </div>
-        {/*
-          Sem rede o envio falharia no fim. Deixar a pessoa preencher nome e
-          banco para perder tudo no botao Salvar e pior que dizer antes.
-        */}
-        <Button onClick={abrirNovo} disabled={!online}>
+      {/* O TITULO DIZ O RECORTE (HMO-423): "Contas de Investimento" quando a
+          lista e recortada -- a lista recortada e indistinguivel de uma lista
+          incompleta. O titulo, a trilha e o "+ Nova conta" moram no cabecalho
+          unico (components/CabecalhoDaTela.tsx). */}
+      <JuntoAoTitulo>
+        <AbasContasECartoes ativa="contas" />
+      </JuntoAoTitulo>
+      {recorte && (
+        <SubtituloDoCabecalho>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Só as contas de {porTipo(recorte).rotulo.toLowerCase()}.{" "}
+            <Link
+              href="/dashboard/contas"
+              className="underline underline-offset-2 hover:text-foreground"
+            >
+              Ver todas as contas
+            </Link>
+            .
+          </p>
+        </SubtituloDoCabecalho>
+      )}
+      {/*
+        Sem rede o envio falharia no fim. Deixar a pessoa preencher nome e
+        banco para perder tudo no botao Salvar e pior que dizer antes.
+      */}
+      <CtaDoCabecalho>
+        <Button onClick={abrirNovo} disabled={!online} className="rounded-full">
           <Plus className="mr-2 h-4 w-4" />
           {online ? "Nova conta" : "Nova conta (precisa de rede)"}
         </Button>
-      </div>
+      </CtaDoCabecalho>
 
       {estado === "do-aparelho" && (
         <FaixaDadoDoAparelho
@@ -482,231 +486,214 @@ function TelaDeContas() {
         />
       ) : (
         <>
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription className="flex items-center gap-1.5">
+          {/* LINHA 1: o Hero com o saldo somado e, ao lado, um card por
+              conta -- a mesma grade de tres colunas. */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <HeroCobaltCard
+            titulo={
+              <span className="flex items-center gap-1.5">
                 {recorte
                   ? `Saldo somado das contas de ${porTipo(
                       recorte
                     ).rotulo.toLowerCase()}`
                   : "Saldo somado das contas"}
-                <Dica rotulo="Por que o cartão fica de fora">
-                  Cartão de crédito fica de fora: ele guarda o que foi gasto, não
-                  o que você tem.
-                </Dica>
-              </CardDescription>
-              <CardTitle
-                className={`text-2xl ${
-                  podeMostrarNumero(estado) && saldo < 0
-                    ? "text-destructive"
-                    : ""
-                }`}
-              >
-                {podeMostrarNumero(estado) ? (
-                  formatarValor(saldo)
-                ) : (
-                  <NumeroIndisponivel />
-                )}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-1">
-              {/* Ver o comentario de `contasComCarteira`, acima. */}
-              {podeMostrarNumero(estado) && contasComCarteira > 0 && (
-                <p
-                  data-aviso="total-pelo-saldo-informado"
-                  className="text-xs text-muted-foreground"
+                <span className="[&_button]:text-hero-foreground/70">
+                  <Dica rotulo="Por que o cartão fica de fora">
+                    Cartão de crédito fica de fora: ele guarda o que foi gasto,
+                    não o que você tem.
+                  </Dica>
+                </span>
+              </span>
+            }
+            valor={
+              podeMostrarNumero(estado) ? (
+                formatarValor(saldo)
+              ) : (
+                <NumeroIndisponivel />
+              )
+            }
+            rodape={
+              <span className="flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  {contasDaTela.length}{" "}
+                  {contasDaTela.length === 1 ? "conta ativa" : "contas ativas"} ·
+                  Cartões ficam na aba Cartões
+                </span>
+                <Link
+                  href="/dashboard/cartoes"
+                  className="font-semibold text-hero-foreground hover:underline"
                 >
-                  Este total soma o <strong>saldo informado</strong> de cada
-                  conta.{" "}
-                  {contasComCarteira === 1
-                    ? "Uma conta de investimento tem carteira atrelada e vale o que está no cartão dela"
-                    : `${contasComCarteira} contas de investimento têm carteira atrelada e valem o que está no cartão delas`}{" "}
-                  —{" "}
-                  <Link
-                    href="/dashboard/net-worth"
-                    className="underline underline-offset-2 hover:text-foreground"
-                  >
-                    é esse valor que entra no patrimônio
-                  </Link>
-                  .
-                </p>
-              )}
-            </CardContent>
-          </Card>
+                  Ver cartões ›
+                </Link>
+              </span>
+            }
+          >
+            {/* Ver o comentario de `contasComCarteira`, acima. */}
+            {podeMostrarNumero(estado) && contasComCarteira > 0 && (
+              <p
+                data-aviso="total-pelo-saldo-informado"
+                className="mt-2 text-xs text-hero-foreground/80"
+              >
+                Este total soma o <strong>saldo informado</strong> de cada
+                conta.{" "}
+                {contasComCarteira === 1
+                  ? "Uma conta de investimento tem carteira atrelada e vale o que está no cartão dela"
+                  : `${contasComCarteira} contas de investimento têm carteira atrelada e valem o que está no cartão delas`}{" "}
+                —{" "}
+                <Link
+                  href="/dashboard/net-worth"
+                  className="underline underline-offset-2"
+                >
+                  é esse valor que entra no patrimônio
+                </Link>
+                .
+              </p>
+            )}
+          </HeroCobaltCard>
 
           {contasDaTela.length === 0 && podeAfirmarVazio(estado) ? (
-            <Card>
-              <CardContent className="py-10 text-center">
-                <Wallet className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
-                <p className="font-medium text-foreground">
-                  {recorte
-                    ? `Você ainda não tem conta de ${porTipo(
-                        recorte
-                      ).rotulo.toLowerCase()}`
-                    : "Você ainda não tem contas"}
-                </p>
-                <p className="mb-4 text-sm text-muted-foreground">
-                  {recorte
-                    ? "Cadastre uma para acompanhar o que você tem aplicado."
-                    : "Cadastre sua conta corrente para começar a lançar."}
-                </p>
-                <Button onClick={abrirNovo} disabled={!online}>
-                  <Plus className="mr-2 h-4 w-4" />
-                  Cadastrar a primeira
-                </Button>
-              </CardContent>
-            </Card>
+            <Superficie className="flex flex-col items-center justify-center p-8 text-center xl:col-span-2">
+              <Wallet className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
+              <p className="font-medium text-foreground">
+                {recorte
+                  ? `Você ainda não tem conta de ${porTipo(
+                      recorte
+                    ).rotulo.toLowerCase()}`
+                  : "Você ainda não tem contas"}
+              </p>
+              <p className="mb-4 text-sm text-muted-foreground">
+                {recorte
+                  ? "Cadastre uma para acompanhar o que você tem aplicado."
+                  : "Cadastre sua conta corrente para começar a lançar."}
+              </p>
+              <Button onClick={abrirNovo} disabled={!online}>
+                <Plus className="mr-2 h-4 w-4" />
+                Cadastrar a primeira
+              </Button>
+            </Superficie>
           ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {contasDaTela.map((conta) => {
-                const Icone = iconeDoTipo(conta.account_type);
-                const saldoInformado = Number(conta.current_balance ?? 0);
-
-                // A CARTEIRA DESTA CONTA, OU `null` (HMO-438).
-                //
-                // `null` nas duas situacoes que tem de ficar IDENTICAS ao
-                // cartao de antes desta fase: conta que nao e de investimento,
-                // e Conta Investimento sem nenhum ativo atrelado. Ver
-                // `carteiraDaConta`.
-                const daCarteira = carteiraPorConta
-                  ? carteiraDaConta(carteiraPorConta, conta.id)
-                  : null;
-
-                // O NUMERO GRANDE: a carteira quando ela substitui o saldo
-                // (Decisao 1A da Fase 3), o saldo informado quando nao.
-                //
-                // Trocar o headline NAO e enfeite -- e o que impede o cartao de
-                // anunciar como "Saldo" um numero que nao conta mais em lugar
-                // nenhum. O rotulo muda junto, senao os dois estados ficam
-                // indistinguiveis (`sumido-da-tela-pode-ser-so-indistinguivel`).
-                const valor = daCarteira ? daCarteira.valor : saldoInformado;
-
-                return (
-                  <Card key={conta.id}>
-                    <CardHeader className="pb-3">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="flex h-9 w-9 items-center justify-center rounded-md"
-                          style={{ backgroundColor: `${conta.color_hex}20` }}
-                        >
-                          <Icone
-                            className="h-4 w-4"
-                            style={{ color: conta.color_hex }}
-                          />
-                        </span>
-                        <div>
-                          <CardTitle className="text-base">
-                            {conta.name}
-                          </CardTitle>
-                          <CardDescription className="text-xs">
-                            {porTipo(conta.account_type).rotulo}
-                            {conta.bank_name ? ` · ${conta.bank_name}` : ""}
-                            {conta.last_four_digits
-                              ? ` · ••${conta.last_four_digits}`
-                              : ""}
-                          </CardDescription>
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <div>
-                        {/* "FORA DOS TOTAIS" AO LADO DO ROTULO (HMO-431).
-                            Sem este aviso, a conta desligada aparece na lista
-                            com o saldo dela e NAO aparece no "Saldo total" do
-                            topo -- quem somasse as contas a mao acharia outro
-                            numero e concluiria que o total esta errado. O
-                            marcador e o que torna a diferenca legivel em vez de
-                            parecer defeito.
-
-                            `=== false` E NAO `!...`: conta vinda do cache
-                            offline de antes da 058 nao tem o campo, e um
-                            `!conta.include_in_total` marcaria TODAS elas como
-                            fora dos totais -- justamente quando a tela nao tem
-                            rede para conferir. */}
-                        <p className="text-xs text-muted-foreground">
-                          {/* O ROTULO DIZ DE ONDE O NUMERO VEIO (HMO-438).
-                              "Saldo" para o saldo informado, "Saldo · pela
-                              carteira" quando a carteira atrelada substituiu
-                              ele. Sem a distincao, duas contas de investimento
-                              com o mesmo numero na tela -- uma pela carteira e
-                              outra pelo digitado -- ficam identicas, e o
-                              `data-origem` abaixo e o que a sonda le para
-                              provar que nao ficaram. */}
-                          Saldo
-                          {daCarteira ? (
-                            <span className="ml-1">· pela carteira</span>
-                          ) : null}
-                          {conta.include_in_total === false ? (
-                            <span className="ml-1 text-warning">
-                              · fora dos totais
-                            </span>
-                          ) : null}
-                        </p>
-                        <p
-                          data-origem={
-                            daCarteira ? "carteira" : "saldo_informado"
-                          }
-                          className={`text-lg font-semibold ${
-                            valor < 0 ? "text-destructive" : ""
-                          }`}
-                        >
-                          {formatarValor(valor)}
-                        </p>
-                      </div>
-
-                      {/* AS TRES LINHAS (HMO-438). Devolve `null` para toda
-                          conta sem carteira atrelada -- ver o componente. */}
-                      <CarteiraDaContaDeInvestimento
-                        carteira={daCarteira}
-                        saldoInformado={saldoInformado}
-                        atualizadaEm={conta.updated_at}
-                        moeda={conta.currency ?? undefined}
-                        rendimentoIndisponivel={
-                          carteiraPorConta?.rendimentoIndisponivel
-                        }
-                      />
-
-                      <div className="flex gap-2 pt-1">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => abrirEdicao(conta)}
-                        >
-                          <Pencil className="mr-1 h-3 w-3" />
-                          Editar
-                        </Button>
-                        {/* O AJUSTE E ACAO DE LINHA, e nao campo do dialogo de
-                            edicao: a lista de Contas nao tem pagina de detalhe,
-                            e o formulario de edicao grava cadastro (nome, tipo,
-                            banco) -- um campo de saldo no meio dele pareceria
-                            cadastro tambem, e "corrigir o saldo" nao e editar a
-                            conta: e lancar um movimento datado. Precisa de rede
-                            na abertura (o GET do ajuste do dia), entao fica
-                            apagado sem ela, como o botao de nova conta. */}
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => abrirAjuste(conta)}
-                          disabled={!online}
-                        >
-                          <Scale className="mr-1 h-3 w-3" />
-                          Ajustar saldo
-                        </Button>
+            contasDaTela.map((conta) => {
+              const Icone = iconeDoTipo(conta.account_type);
+              const saldoInformado = Number(conta.current_balance ?? 0);
+              const daCarteira = carteiraPorConta
+                ? carteiraDaConta(carteiraPorConta, conta.id)
+                : null;
+              const valor = daCarteira ? daCarteira.valor : saldoInformado;
+              return (
+                <Superficie key={conta.id} className="flex flex-col p-5 sm:p-6">
+                  <div className="flex items-start gap-3">
+                    {/* O quadrado na cor da conta, com o icone do tipo. */}
+                    <span
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-primary-foreground"
+                      style={{ backgroundColor: conta.color_hex }}
+                    >
+                      <Icone className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h2 className="truncate text-base font-semibold text-foreground">
+                        {conta.name}
+                      </h2>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {porTipo(conta.account_type).rotulo}
+                        {conta.bank_name ? ` · ${conta.bank_name}` : ""}
+                        {conta.last_four_digits
+                          ? ` · ••${conta.last_four_digits}`
+                          : ""}
+                      </p>
+                    </div>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
                         <Button
                           size="sm"
                           variant="ghost"
-                          onClick={() => arquivar(conta)}
+                          className="h-8 w-8 rounded-full p-0 text-muted-foreground"
+                          aria-label={`Mais ações para ${conta.name}`}
                         >
-                          <Archive className="mr-1 h-3 w-3" />
-                          Arquivar
+                          <MoreHorizontal className="h-4 w-4" />
                         </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-44">
+                        <DropdownMenuItem onSelect={() => abrirEdicao(conta)}>
+                          <Pencil className="mr-2 h-4 w-4" />
+                          Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => arquivar(conta)}>
+                          <Archive className="mr-2 h-4 w-4" />
+                          Arquivar
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+
+                  <div className="mt-6">
+                    {/* "FORA DOS TOTAIS" AO LADO DO ROTULO (HMO-431): sem o
+                        aviso a conta desligada aparece com o saldo dela e NAO
+                        no total do Hero. `=== false` E NAO `!...`: conta do
+                        cache de antes da 058 nao tem o campo.
+                        O ROTULO DIZ DE ONDE O NUMERO VEIO (HMO-438): "Saldo
+                        · pela carteira" quando a carteira atrelada substituiu
+                        o saldo informado; `data-origem` e o que a sonda le. */}
+                    <p className="text-xs text-muted-foreground">
+                      Saldo
+                      {daCarteira ? (
+                        <span className="ml-1">· pela carteira</span>
+                      ) : null}
+                      {conta.include_in_total === false ? (
+                        <span className="ml-1 text-warning">
+                          · fora dos totais
+                        </span>
+                      ) : null}
+                    </p>
+                    <p
+                      data-origem={daCarteira ? "carteira" : "saldo_informado"}
+                      className={`text-[28px] font-bold leading-tight tracking-tight tabular-nums ${
+                        valor < 0 ? "text-destructive" : "text-foreground"
+                      }`}
+                    >
+                      {formatarValor(valor)}
+                    </p>
+                  </div>
+                  {/* AS TRES LINHAS (HMO-438). Devolve `null` para toda conta
+                      sem carteira atrelada -- ver o componente. */}
+                  <CarteiraDaContaDeInvestimento
+                    carteira={daCarteira}
+                    saldoInformado={saldoInformado}
+                    atualizadaEm={conta.updated_at}
+                    moeda={conta.currency ?? undefined}
+                    rendimentoIndisponivel={
+                      carteiraPorConta?.rendimentoIndisponivel
+                    }
+                  />
+                  <div aria-hidden="true" className="min-h-4 flex-1" />
+                  {/* O AJUSTE E ACAO DE LINHA, e nao campo do dialogo de
+                      edicao: "corrigir o saldo" nao e editar a conta, e
+                      lancar um movimento datado. Precisa de rede na abertura
+                      (o GET do ajuste do dia). */}
+                  <div className="flex items-center gap-2 border-t border-divisoria pt-4">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="rounded-lg"
+                      onClick={() => abrirAjuste(conta)}
+                      disabled={!online}
+                    >
+                      <Scale className="mr-1.5 h-3.5 w-3.5" />
+                      Ajustar saldo
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="text-muted-foreground"
+                      onClick={() => abrirEdicao(conta)}
+                    >
+                      Editar
+                    </Button>
+                  </div>
+                </Superficie>
+              );
+            })
           )}
+          </div>
 
           {/* O mes de cada conta, como no Minhas Financas. So com rede: a
               rota le lancamentos e agenda, que o aparelho nao guarda. */}
@@ -721,20 +708,18 @@ function TelaDeContas() {
             procura onde cadastrar o cartao so tem o menu -- e a tela que ele
             acabou de usar chamava-se "Contas e Cartões".
           */}
-          <Card>
-            <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4">
-              <div className="flex items-center gap-2">
-                <CreditCard className="h-4 w-4 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">
-                  Cartão de crédito tem fatura, limite e vencimento: ele se
-                  cadastra na tela de Cartões.
-                </p>
-              </div>
-              <Button variant="outline" size="sm" asChild>
-                <Link href="/dashboard/cartoes">Ir para Cartões</Link>
-              </Button>
-            </CardContent>
-          </Card>
+          <Superficie className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
+            <div className="flex items-center gap-2">
+              <CreditCard className="h-4 w-4 text-muted-foreground" />
+              <p className="text-sm text-muted-foreground">
+                Cartão de crédito tem fatura, limite e vencimento: ele se
+                cadastra na tela de Cartões.
+              </p>
+            </div>
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/dashboard/cartoes">Ir para Cartões</Link>
+            </Button>
+          </Superficie>
         </>
       )}
 

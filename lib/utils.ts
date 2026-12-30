@@ -62,3 +62,15 @@ export function calculateAveragePrice(
 
   return totalQuantity > 0 ? totalValue / totalQuantity : 0;
 }
+
+/**
+ * So a PRIMEIRA letra em maiuscula: "dezembro de 2026" -> "Dezembro de 2026".
+ *
+ * Existe para substituir a classe `capitalize` do CSS, que poe maiuscula em
+ * TODA palavra e escrevia "Dezembro De 2026" -- o "De" maiusculo nao e
+ * portugues. Em texto que a tela ja recebe pronto, quem decide a caixa e esta
+ * funcao, nao o CSS.
+ */
+export function primeiraMaiuscula(texto: string): string {
+  return texto ? texto.charAt(0).toLocaleUpperCase("pt-BR") + texto.slice(1) : texto;
+}

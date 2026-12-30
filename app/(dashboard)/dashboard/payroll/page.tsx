@@ -11,6 +11,7 @@
 // 012 para por que o bruto como receita e cada desconto como despesa seria
 // errado de um jeito que nao falha em lugar nenhum.
 
+import { primeiraMaiuscula } from "@/lib/utils";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,6 +50,7 @@ import type { FinancialAccount, TransactionCategory } from "@/types/financial";
 import { today } from "@/lib/recurrence";
 
 import { Dica } from "@/components/ui/dica";
+import { SeletorDeMes } from "@/components/ui/seletor-de-mes";
 const TIPOS_DESCONTO = [
   { valor: "INSS", rotulo: "INSS" },
   { valor: "IRRF", rotulo: "Imposto de Renda (IRRF)" },
@@ -385,8 +387,8 @@ export default function PayrollPage() {
               <CardHeader className="pb-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <CardTitle className="text-base capitalize">
-                      {mesPorExtenso(c.reference_month)}
+                    <CardTitle className="text-base">
+                      {primeiraMaiuscula(mesPorExtenso(c.reference_month))}
                     </CardTitle>
                     <CardDescription>{c.employer}</CardDescription>
                   </div>
@@ -464,12 +466,7 @@ export default function PayrollPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="mes">Mês de referência *</Label>
-                <Input
-                  id="mes"
-                  type="month"
-                  value={mes}
-                  onChange={(e) => setMes(e.target.value)}
-                />
+                <SeletorDeMes id="mes" value={mes} onChange={setMes} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="empregador">Empregador</Label>

@@ -72,8 +72,9 @@ export function AdicionarSemConta({
           Adicionar participante sem conta no app
         </Label>
         <Dica rotulo="Sobre participante sem conta">
-          Para o amigo que não vai instalar o app. Ele divide as despesas e
-          aparece no saldo; você registra por ele o que ele pagou.
+          Para quem não vai instalar o app. Ele divide as despesas e aparece
+          no saldo; você responde por ele. No grupo que fecha, a parte dele
+          entra no seu fechamento e vai para Pessoas, como o que ele te deve.
         </Dica>
       </div>
       <div className="flex gap-2">

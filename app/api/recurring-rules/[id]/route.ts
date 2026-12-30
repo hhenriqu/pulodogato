@@ -9,6 +9,7 @@ import { createClient } from "@/utils/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
 import { materializarAgenda, encerrarRegra } from "@/lib/services/scheduled";
 import { isIsoDate, today } from "@/lib/recurrence";
+import { apelidosLimpos } from "@/lib/vinculo-da-prevista";
 
 const CAMPOS_EDITAVEIS = [
   "description",
@@ -28,6 +29,9 @@ const CAMPOS_EDITAVEIS = [
   // Conta fixa marcada como assinatura (migration 084). Nao toca a agenda: so
   // decide se a regra aparece na tela de Assinaturas.
   "is_subscription",
+  // Os apelidos da conta fixa (090): os nomes com que ela chega do banco. Nao
+  // tocam a agenda: so o reconhecimento na importacao e no lancamento.
+  "aliases",
 ] as const;
 
 export async function PATCH(
@@ -65,6 +69,16 @@ export async function PATCH(
         { error: "is_subscription deve ser verdadeiro ou falso" },
         { status: 400 }
       );
+    }
+
+    if ("aliases" in patch) {
+      if (!Array.isArray(patch.aliases)) {
+        return NextResponse.json(
+          { error: "aliases deve ser uma lista de nomes" },
+          { status: 400 }
+        );
+      }
+      patch.aliases = apelidosLimpos(patch.aliases);
     }
 
     if (patch.amount != null && Number(patch.amount) <= 0) {

@@ -98,7 +98,15 @@ export function ModalDeLancamento({
                         no telefone. Com `max-h` + rolagem o modal rola por
                         dentro.
       */}
-      <DialogContent className="max-w-3xl w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto">
+      {/*
+        TELA CHEIA NO CELULAR (avaliacao de UX, 12/2026). Abaixo do `sm` o
+        modal centralizado deixava a lista escurecida em volta, uma barra de
+        rolagem interna e Categoria/Conta abaixo da dobra. Agora ele ocupa a
+        tela, como um formulario nativo: as classes `max-sm:` desfazem o
+        centro (`translate`) e a margem, e `100dvh` acompanha a barra de
+        endereco do Safari. Do `sm` para cima, o modal de sempre.
+      */}
+      <DialogContent className="max-w-3xl w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto max-sm:left-0 max-sm:top-0 max-sm:translate-x-0 max-sm:translate-y-0 max-sm:w-full max-sm:max-w-none max-sm:h-[100dvh] max-sm:max-h-[100dvh] max-sm:content-start max-sm:rounded-none max-sm:border-0 max-sm:p-4 max-sm:pt-[calc(1rem_+_var(--safe-top))] max-sm:pb-[calc(1.5rem_+_var(--safe-bottom))] max-sm:data-[state=open]:slide-in-from-left-0 max-sm:data-[state=open]:slide-in-from-top-0">
         <DialogHeader>
           <DialogTitle>{titulo}</DialogTitle>
           <DialogDescription>{descricao}</DialogDescription>

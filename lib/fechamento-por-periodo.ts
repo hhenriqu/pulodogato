@@ -341,3 +341,75 @@ export function fecharPeriodo(entrada: {
     fecha: somaResponsabilidades === totalCents,
   };
 }
+
+// ---------------------------------------------------------------------------
+// O PARTICIPANTE SEM CONTA NA CASA QUE FECHA (092, RN026.7)
+// ---------------------------------------------------------------------------
+// Quem nao tem conta nao recebe conta do fechamento. Quem o adicionou responde
+// por ele: o peso do participante entra no do responsavel, e a parte dele vira
+// um "eu_paguei" no razao do responsavel com a pessoa (091). Ver o cabecalho da
+// database/migrations/092_pessoa_sem_conta_no_grupo.sql.
+
+/** O participante sem conta que divide, com quem responde por ele. */
+export interface SemContaComPeso {
+  /** A chave dele no rateio: `sem-conta:<group_members.id>`. */
+  chave: string;
+  responsavel_user_id: string;
+  pessoa_id: string | null;
+  peso: number;
+}
+
+/**
+ * Os membros que o fechamento ve: o peso de cada participante sem conta somado
+ * ao do responsavel. Um responsavel que nao esta entre os membros (saiu do
+ * grupo) nao recebe o peso: o participante fica fora do rateio, como quem nao
+ * divide.
+ */
+export function dobrarResponsaveis(
+  membros: readonly MembroDoPeriodo[],
+  semConta: readonly SemContaComPeso[]
+): MembroDoPeriodo[] {
+  const extra = new Map<string, number>();
+  for (const s of semConta) {
+    if (!(Number.isFinite(s.peso) && s.peso > 0)) continue;
+    extra.set(s.responsavel_user_id, (extra.get(s.responsavel_user_id) ?? 0) + s.peso);
+  }
+  return membros.map((m) => ({ ...m, peso: m.peso + (extra.get(m.user_id) ?? 0) }));
+}
+
+/** A parte de um participante sem conta no periodo, para o razao do responsavel. */
+export interface ParteDoSemConta {
+  pessoa_id: string;
+  responsavel_user_id: string;
+  /** BRL, positivo. */
+  valor: number;
+}
+
+/**
+ * Quanto do total do periodo e de cada participante sem conta: o mesmo rateio
+ * por peso do fechamento, feito com todo mundo (com e sem conta) antes de
+ * dobrar. So entram os que tem pessoa e responsavel entre os membros.
+ */
+export function partesDosSemConta(
+  total: number,
+  membros: readonly MembroDoPeriodo[],
+  semConta: readonly SemContaComPeso[]
+): ParteDoSemConta[] {
+  const totalCents = toCents(total);
+  if (totalCents <= 0 || semConta.length === 0) return [];
+  const comResponsavel = semConta.filter(
+    (s) => s.pessoa_id && membros.some((m) => m.user_id === s.responsavel_user_id)
+  );
+  if (comResponsavel.length === 0) return [];
+  const partes = ratearPorPeso(totalCents, [
+    ...membros.map((m) => ({ user_id: m.user_id, peso: m.peso })),
+    ...comResponsavel.map((s) => ({ user_id: s.chave, peso: s.peso })),
+  ]);
+  return comResponsavel
+    .map((s) => ({
+      pessoa_id: s.pessoa_id as string,
+      responsavel_user_id: s.responsavel_user_id,
+      valor: toReais(partes.get(s.chave) ?? 0),
+    }))
+    .filter((p) => p.valor > 0);
+}

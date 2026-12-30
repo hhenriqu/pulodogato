@@ -71,6 +71,10 @@ import {
   ehContaDoFechamento,
   MENSAGEM_DA_CONTA_DO_FECHAMENTO,
 } from "@/lib/conta-do-fechamento";
+import {
+  ehContaDoMesDaPessoa,
+  registrarAcertoComPessoa,
+} from "@/lib/services/acerto-com-pessoa";
 
 export async function POST(
   request: NextRequest,
@@ -119,6 +123,32 @@ export async function POST(
         { error: "Conta prevista não encontrada" },
         { status: 404 }
       );
+    }
+
+    // A CONTA DO MES DE UMA PESSOA (091, RN026.4) nao leva a baixa comum: a
+    // linha paga ficaria para tras e a proxima despesa do mes criaria outra.
+    // O "Receber" ou "Pagar" dela e o acerto com a pessoa, no mes da conta: o
+    // dinheiro entra (ou sai) na conta da linha, e o banco refaz a conta do mes
+    // -- ela some, ou diminui quando o valor pago e menor.
+    if (ehContaDoMesDaPessoa(conta)) {
+      const recebi = conta.transaction_type === "income";
+      const acerto = await registrarAcertoComPessoa(supabase, user.id, {
+        pessoaId: conta.pessoa_id,
+        sentido: recebi ? "recebi" : "paguei",
+        valor: valorPago ?? Number(conta.amount),
+        data: paid_date,
+        mes: String(conta.competencia_da_pessoa).slice(0, 7),
+        contaId: body.payment_account_id ?? conta.account_id ?? null,
+      });
+      if (!acerto.ok) {
+        return NextResponse.json({ error: acerto.erro }, { status: acerto.status });
+      }
+      return NextResponse.json({
+        message: recebi ? "Recebimento confirmado" : "Pagamento confirmado",
+        scheduled: null,
+        transaction: acerto.transacao,
+        direction: recebi ? "income" : "expense",
+      });
     }
 
     // A conta do fechamento do grupo se quita pelo acerto (068, RN019).

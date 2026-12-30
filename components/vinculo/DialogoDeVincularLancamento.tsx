@@ -28,6 +28,12 @@ import {
 } from "@/components/ui/dialog";
 import { dataCurtaNaTela } from "@/lib/data-na-tela";
 import { formatCurrency } from "@/lib/utils";
+import {
+  FUSAO_PADRAO,
+  OpcoesDaFusao,
+  corpoDaFusao,
+  type EscolhasDaFusao,
+} from "@/components/vinculo/OpcoesDaFusao";
 
 interface LancamentoParaEscolher {
   id: string;
@@ -52,11 +58,13 @@ export function DialogoDeVincularLancamento({
 }: DialogoDeVincularLancamentoProps) {
   const [lancamentos, setLancamentos] = useState<LancamentoParaEscolher[] | null>(null);
   const [vinculando, setVinculando] = useState<string | null>(null);
+  const [escolhas, setEscolhas] = useState<EscolhasDaFusao>(FUSAO_PADRAO);
 
   useEffect(() => {
     if (!prevista) return;
     let ativo = true;
     setLancamentos(null);
+    setEscolhas(FUSAO_PADRAO);
     fetch(`/api/scheduled-transactions/${prevista.id}/vincular`)
       .then((r) => r.json().then((dados) => ({ ok: r.ok, dados })))
       .then(({ ok, dados }) => {
@@ -85,7 +93,7 @@ export function DialogoDeVincularLancamento({
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ transaction_id: lancamento.id }),
+          body: JSON.stringify(corpoDaFusao(lancamento.id, escolhas)),
         }
       );
       const dados = await resposta.json().catch(() => ({}));
@@ -112,13 +120,19 @@ export function DialogoDeVincularLancamento({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Já lancei: vincular a um lançamento</DialogTitle>
+          <DialogTitle>Já lancei: fundir com um lançamento</DialogTitle>
           <DialogDescription>
             Escolha o lançamento que pagou {prevista?.description ?? "esta conta"}.
-            A conta prevista fica paga e o lançamento não muda. Para desfazer,
-            exclua o lançamento.
+            A conta prevista fica paga por ele e a despesa conta uma vez só.
+            Para desfazer, exclua o lançamento.
           </DialogDescription>
         </DialogHeader>
+
+        <OpcoesDaFusao
+          escolhas={escolhas}
+          aoMudar={setEscolhas}
+          desabilitado={Boolean(vinculando)}
+        />
 
         {lancamentos === null ? (
           <div className="flex justify-center py-6">

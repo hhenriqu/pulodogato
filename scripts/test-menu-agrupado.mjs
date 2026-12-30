@@ -66,34 +66,36 @@ const TODOS_OS_HREFS = navigation.map((item) => item.href);
 // O primeiro nivel
 // ---------------------------------------------------------------------------
 
-test("o primeiro nivel tem EXATAMENTE 9 entradas, nesta ordem", () => {
+test("o primeiro nivel tem EXATAMENTE 8 entradas, nesta ordem", () => {
   // O "exatamente" (e nao "no maximo") e o ponto desta issue inteira: o menu
   // tinha 28 itens porque nada cobrava o tamanho dele. Uma entrada nova REPROVA
   // aqui, e quem a acrescentar tem de decidir de proposito se ela merece
   // primeiro nivel ou se mora dentro de um grupo que ja existe.
   assert.deepEqual(menuAgrupado.map(rotulo), [
-    "Dashboard",
+    // "Dashboard" virou "Início" no redesenho de 12/2026.
+    "Início",
     "Movimentações",
-    "Contas e Cartões",
+    "Contas & Cartões",
     "Planejamento",
     "Investimentos",
-    // 8 -> 9 na 078: "Casa", a visao da familia, solta e logo antes de Grupos.
-    "Casa",
-    "Grupos",
+    // 8 -> 9 na 078 ("Casa", solta), e 9 -> 8 no redesenho de 12/2026: Casa e
+    // Grupos passaram a morar num submenu so, "Casa & Grupos".
+    "Casa & Grupos",
     "Ferramentas",
-    "Conta e Ajustes",
+    // Era "Conta e Ajustes".
+    "Configurações",
   ]);
 });
 
-test("Dashboard, Casa e Grupos sao telas SOLTAS; as outras seis sao grupos", () => {
+test("Início e a unica tela SOLTA; as outras sete sao grupos", () => {
   // A forma de cada entrada, item por item. Sem este caso, transformar
   // "Dashboard" num grupo de um item so (ou dissolver "Planejamento" em seis
   // entradas de primeiro nivel, que e desfazer a issue) passaria pela contagem
   // acima desde que o numero fechasse.
   const soltas = menuAgrupado.filter((e) => !ehGrupo(e)).map(rotulo);
-  assert.deepEqual(soltas, ["Dashboard", "Casa", "Grupos"]);
+  assert.deepEqual(soltas, ["Início"]);
 
-  assert.equal(menuAgrupado.filter(ehGrupo).length, 6);
+  assert.equal(menuAgrupado.filter(ehGrupo).length, 7);
 });
 
 test("nenhum grupo tem menos de DOIS itens", () => {
@@ -129,7 +131,7 @@ test("nenhum grupo declara acesso -- quem esconde tela e o ITEM", () => {
 // As 29 telas: nenhuma perdida, nenhuma repetida
 // ---------------------------------------------------------------------------
 
-test("as 31 telas moram em um lugar so, e a lista plana e a soma delas", () => {
+test("as 32 telas moram em um lugar so, e a lista plana e a soma delas", () => {
   const dasEntradas = menuAgrupado.flatMap(telasDa).map((item) => item.href);
 
   // (a) A lista plana E a arvore achatada -- mesmo conteudo, mesma ordem. E o
@@ -138,7 +140,7 @@ test("as 31 telas moram em um lugar so, e a lista plana e a soma delas", () => {
   //     nova, que e exatamente o modo de falha que esta assercao existe para
   //     impedir.
   assert.deepEqual(TODOS_OS_HREFS, dasEntradas);
-  assert.equal(navigation.length, 31);
+  assert.equal(navigation.length, 32);
 
   // (b) Nenhum `href` repetido. Um item em dois grupos pinta a mesma tela duas
   //     vezes no menu (e o React reclamaria de chave repetida no console, que e
@@ -201,11 +203,13 @@ test("nenhuma tela de antes da HMO-423 ficou fora do menu", () => {
   const novas = TODOS_OS_HREFS.filter((href) => !ANTES_DA_423.includes(href));
   // A segunda e a "Casa" da 078, que entrou depois e de proposito (ver o
   // primeiro caso desta suite). A terceira e o "Custo de vida", que saiu de
-  // dentro da Carteira para tela propria.
+  // dentro da Carteira para tela propria. A quarta e "Pessoas" (091), dividir
+  // contas com quem nao usa o app.
   assert.deepEqual(novas, [
     "/dashboard/contas?tipo=investment",
     "/dashboard/investments/custo-de-vida",
     "/dashboard/casa",
+    "/dashboard/pessoas",
   ]);
 });
 
@@ -236,8 +240,8 @@ test("MyBank e a conta de investimento moram DENTRO de Investimentos", () => {
   // dizendo que sao a mesma coisa.
   const contasECartoes = menuAgrupado
     .filter(ehGrupo)
-    .find((g) => g.nome === "Contas e Cartões");
-  assert.ok(contasECartoes, "o grupo Contas e Cartões deveria existir");
+    .find((g) => g.nome === "Contas & Cartões");
+  assert.ok(contasECartoes, "o grupo Contas & Cartões deveria existir");
   assert.deepEqual(
     contasECartoes.itens.map((item) => item.href),
     ["/dashboard/contas", "/dashboard/cartoes"]
@@ -298,9 +302,9 @@ test("o plano filtra ITEM dentro do grupo, e nao a entrada", () => {
   // As contagens sao as mesmas de `test:menu-papel` -- de proposito: e o MESMO
   // `podeVerItem` nos dois caminhos, e se as duas suites discordassem uma delas
   // estaria medindo um filtro proprio.
-  assert.equal(telasDe("admin").length, 31);
-  assert.equal(telasDe("trader").length, 30);
-  assert.equal(telasDe("free").length, 29);
+  assert.equal(telasDe("admin").length, 32);
+  assert.equal(telasDe("trader").length, 31);
+  assert.equal(telasDe("free").length, 30);
 
   assert.ok(telasDe("trader").includes("/dashboard/trading"));
   assert.ok(!telasDe("trader").includes("/dashboard/admin"));

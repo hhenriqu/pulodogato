@@ -25,7 +25,7 @@
 // «Desfazer», que existe porque o estado e reversivel ate o dono confirmar
 // (a policy de DELETE da 055 nasceu para este botao).
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -40,6 +40,14 @@ import {
   ROTULO_PARA_AVISAR,
   type LinhaComDono,
 } from "@/lib/conta-de-grupo-na-agenda";
+
+/**
+ * A linha da tabela de Contas Previstas (components/ds/DataTableShell): duas
+ * linhas no celular, a grade de `--colunas` a partir de `xl`. Literal aqui, e
+ * nao importada, porque a sonda deste componente roda sem os modulos do DS.
+ */
+export const LINHA_DA_TABELA =
+  "group relative flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-divisoria px-4 py-3 transition-colors last:border-b-0 hover:bg-faixa/70 sm:px-6 xl:grid xl:min-h-[56px] xl:items-center xl:gap-x-4 xl:py-2 xl:[grid-template-columns:var(--colunas)]";
 
 /** O que esta linha precisa da conta prevista para se desenhar. */
 export interface ContaDeGrupoNaAgenda extends LinhaComDono {
@@ -57,6 +65,10 @@ export function LinhaDaContaDoGrupo({
   valor,
   aoAvisar,
   online = true,
+  icone,
+  iconeDaOrigem,
+  selecao,
+  dataNaTabela,
 }: {
   conta: ContaDeGrupoNaAgenda;
   /** O valor JA FORMATADO pela tela -- a mesma `moeda()` das outras linhas. */
@@ -64,6 +76,14 @@ export function LinhaDaContaDoGrupo({
   /** Recarregar a agenda: o aviso muda `my_status` e com ele esta linha. */
   aoAvisar: () => void | Promise<void>;
   online?: boolean;
+  /** O quadrado da categoria, desenhado pela tela (components/ds). */
+  icone?: ReactNode;
+  /** O icone da pilula de origem. */
+  iconeDaOrigem?: ReactNode;
+  /** A caixa de selecao da coluna ☐. */
+  selecao?: ReactNode;
+  /** A data ja formatada pela tela ("01 nov 2026"). */
+  dataNaTabela?: string;
 }) {
   const [agindo, setAgindo] = useState(false);
 
@@ -101,53 +121,101 @@ export function LinhaDaContaDoGrupo({
     }
   }
 
+  const nDias = Math.abs(dias);
+  // A TARJA DO PRAZO, com o tom do atraso (rosa acima de 7 dias, ambar ate 7).
+  // O "em atraso" fica no texto lido pelo leitor de tela e pela sonda; na
+  // coluna ATRASO da tabela o numero sozinho ja diz.
+  const tomDoPrazo = vencida
+    ? nDias > 7
+      ? "bg-atraso text-atraso-foreground"
+      : "bg-aviso text-aviso-foreground"
+    : dias === 0
+      ? "bg-aviso text-aviso-foreground"
+      : "bg-muted text-muted-foreground";
+  const pontoDoPrazo = vencida
+    ? nDias > 7
+      ? "bg-atraso-foreground"
+      : "bg-aviso-foreground"
+    : dias === 0
+      ? "bg-aviso-foreground"
+      : "bg-muted-foreground";
+
   return (
     <div
-      className="border-b border-border py-3 last:border-0"
+      role="row"
+      className={LINHA_DA_TABELA}
       // O ID NO DOM, e nao so na memoria do React: e por ele que a sonda de
       // navegador afirma que ESTA linha tem o botao unico e NAO tem os quatro
       // da agenda. Sem um marcador a assercao sairia do texto, e "o botao de
       // pagar sumiu" passa verde numa conta vazia.
       data-conta-de-grupo={conta.id}
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          {/* A mesma tarja neutra da fatura sintetizada e da parcela do
-              MyBank: o que esta linha tem de proprio e o selo, nao a cor. */}
-          <div className="mt-1 h-8 w-1 rounded" style={{ backgroundColor: "#94a3b8" }} />
-          <div className="min-w-0">
-            <p className="truncate font-medium text-foreground">{conta.description}</p>
-            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <span>{dataOuMomentoNaTela(conta.due_date)}</span>
-              {/* O SELO. Sem ele esta linha e INDISTINGUIVEL de uma conta de
-                  luz: mesmo formato, mesmo vencimento, mesmo valor -- e as
-                  duas se pagam de formas diferentes. */}
-              <Badge variant="outline" data-selo-do-grupo>
-                {conta.group?.name ? `Grupo · ${conta.group.name}` : "Conta do grupo"}
-              </Badge>
-            </div>
-          </div>
+      <div className="hidden xl:flex">{selecao}</div>
+
+      <div className="order-1 flex min-w-0 flex-1 items-center gap-3 xl:order-none">
+        {icone}
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium text-foreground">{conta.description}</p>
+          <p className="truncate text-xs text-muted-foreground xl:hidden">
+            {dataNaTabela ?? dataOuMomentoNaTela(conta.due_date)}
+          </p>
         </div>
+      </div>
 
-        <div className="flex items-center gap-3 sm:justify-end">
-          <div className="text-right">
-            <p className="font-semibold text-foreground">{valor}</p>
-            <Badge variant={vencida ? "destructive" : "secondary"} className="mt-1">
-              {vencida
-                ? `${Math.abs(dias)} dia(s) em atraso`
-                : dias === 0
-                  ? "vence hoje"
-                  : `em ${dias} dia(s)`}
-            </Badge>
-          </div>
+      <div className="hidden text-sm text-foreground/80 tabular-nums xl:block">
+        {dataNaTabela ?? dataOuMomentoNaTela(conta.due_date)}
+      </div>
 
+      {/* O SELO, agora a coluna ORIGEM. Sem ele esta linha e INDISTINGUIVEL
+          de uma conta de luz: mesmo formato, mesmo vencimento, mesmo valor --
+          e as duas se pagam de formas diferentes. */}
+      <div className="order-5 min-w-0 xl:order-none">
+        <Badge
+          variant="outline"
+          data-selo-do-grupo
+          className="max-w-full gap-1 truncate rounded-full font-medium text-muted-foreground"
+        >
+          {iconeDaOrigem}
+          {conta.group?.name ?? "Conta do grupo"}
+        </Badge>
+      </div>
+
+      <div className="order-4 max-xl:ml-11 xl:order-none">
+        <span
+          className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium tabular-nums ${tomDoPrazo}`}
+        >
+          <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${pontoDoPrazo}`} />
+          {vencida ? (
+            <>
+              {nDias} {nDias === 1 ? "dia" : "dias"}
+              <span className="sr-only"> em atraso</span>
+            </>
+          ) : dias === 0 ? (
+            "vence hoje"
+          ) : (
+            `em ${dias} dia(s)`
+          )}
+        </span>
+      </div>
+
+      <p className="order-2 shrink-0 text-right text-sm font-semibold text-foreground tabular-nums xl:order-none">
+        {valor}
+      </p>
+
+      <div aria-hidden="true" className="order-3 h-0 basis-full xl:hidden" />
+
+      <div className="order-6 ml-auto flex min-w-0 items-center justify-end gap-2 xl:order-none xl:ml-0">
           {doGrupoQueFecha ? (
-            <span
+            // A parte entra no acerto do grupo: o gesto e LA, e nao aqui. O
+            // link leva a tela do grupo; a frase inteira fica para o leitor
+            // de tela.
+            <a
+              href={conta.group_id ? `/dashboard/expense-groups/${conta.group_id}` : "/dashboard/expense-groups"}
               data-parte-no-fechamento={conta.id}
-              className="text-xs text-muted-foreground"
+              className="whitespace-nowrap text-sm font-medium text-primary hover:underline"
             >
-              {ROTULO_NO_FECHAMENTO}
-            </span>
+              Via grupo ›<span className="sr-only">: {ROTULO_NO_FECHAMENTO}</span>
+            </a>
           ) : estado === "pendente" ? (
             <Button
               size="sm"
@@ -187,7 +255,6 @@ export function LinhaDaContaDoGrupo({
               Sua parte foi confirmada
             </span>
           )}
-        </div>
       </div>
     </div>
   );

@@ -510,6 +510,8 @@ const CheckCircle2 = icone("CheckCircle2");
 const Clock = icone("Clock");
 const CreditCard = icone("CreditCard");
 const Loader2 = icone("Loader2");
+/** O de "Fundir com conta prevista" (090). */
+const Merge = icone("Merge");
 const Pencil = icone("Pencil");
 const Repeat = icone("Repeat");
 /**
@@ -696,6 +698,14 @@ const LinhaDoGrupo = () =>
  * \`ABERTO\` e sobrescrito a cada render, e nao empilhado: um array mediria
  * quantas vezes o React renderizou, que nao e assercao de nada.
  */
+/**
+ * O DIALOGO DE FUNDIR COM CONTA PREVISTA (090): fica de fora desta suite, como
+ * os outros dialogos sem build UMD. A decisao de quem ganha o botao e
+ * \`podeFundirComPrevista\` (test:acoes-da-linha), e a regra da fusao e
+ * \`test:vinculo-da-prevista\`.
+ */
+const DialogoDeFundirComPrevista = () => null;
+
 let ABERTO = null;
 const DialogoDePagamentoDaFatura = (props) => {
   ABERTO = props.linha
@@ -2094,9 +2104,11 @@ test("A3: a releitura ACONTECEU -- duas leituras do resumo, nao uma", () => {
 test("A4: a linha confirmada perde o Confirmar e mantem os outros tres", () => {
   // O estado DEPOIS, pelos botoes: a linha realizada nao tem o que confirmar.
   const rotulos = resultado.a_depois.realizado.acoes.map((a) => a.rotulo);
+  // "Fundir com conta prevista" (090): a linha realizada de despesa comum
+  // ganha a fusao, entre o Sigma e o Excluir.
   assert.deepEqual(
     rotulos,
-    ["Editar", "Não somar nos totais", "Excluir"],
+    ["Editar", "Não somar nos totais", "Fundir com conta prevista", "Excluir"],
     JSON.stringify(rotulos)
   );
 });
@@ -2104,7 +2116,12 @@ test("A4: a linha confirmada perde o Confirmar e mantem os outros tres", () => {
 test("B: a linha realizada nao tem Confirmar -- e tem os outros tres", () => {
   const rotulos = resultado.b.realizado.acoes.map((a) => a.rotulo);
 
-  assert.deepEqual(rotulos, ["Editar", "Não somar nos totais", "Excluir"]);
+  assert.deepEqual(rotulos, [
+    "Editar",
+    "Não somar nos totais",
+    "Fundir com conta prevista",
+    "Excluir",
+  ]);
   // O Editar dela e um `<a href>` com o `?id=` e a origem de volta.
   const editar = resultado.b.realizado.acoes.find((a) => a.rotulo === "Editar");
   assert.equal(editar.tag, "A");

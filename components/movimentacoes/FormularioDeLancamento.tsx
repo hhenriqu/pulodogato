@@ -85,6 +85,15 @@ import {
 } from "@/lib/fatura-do-cartao";
 import { useOfflineQueue } from "@/lib/hooks/useOfflineQueue";
 import {
+  mudancasDasPartes,
+  problemaDasPartes,
+  type ParteDaPessoa,
+} from "@/lib/pessoas";
+import {
+  DivisaoComPessoas,
+  type PessoaDoFormulario,
+} from "@/components/movimentacoes/DivisaoComPessoas";
+import {
   camposDoTipo,
   contaPrevista,
   datasDaTransacao,
@@ -212,6 +221,15 @@ export function FormularioDeLancamento({ tipo }: { tipo: TipoLancamento }) {
   // segunda verdade sobre a rota para divergir dela depois.
   const [grupos, setGrupos] = useState<{ id: string; name: string }[]>([]);
   const [conexoes, setConexoes] = useState<Conexao[]>([]);
+  // DIVIDIR COM PESSOAS (091, RN026): a minha lista, as partes digitadas e,
+  // na edicao, as que estao gravadas. `null` nas gravadas = "nao sei o que esta
+  // gravado" (a leitura falhou ou a 091 ainda nao foi colada): o Salvar nao
+  // mexe nelas.
+  const [pessoas, setPessoas] = useState<PessoaDoFormulario[]>([]);
+  const [partesDePessoas, setPartesDePessoas] = useState<ParteDaPessoa[]>([]);
+  const [partesDePessoasGravadas, setPartesDePessoasGravadas] = useState<
+    { id: string; pessoa_id: string; percentual: number | string | null }[] | null
+  >(null);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   /** De quando sao os dados na tela, quando eles vieram do aparelho. */
@@ -591,6 +609,18 @@ export function FormularioDeLancamento({ tipo }: { tipo: TipoLancamento }) {
         const dadosDeGrupos = await respostaDeGrupos.json();
         if (respostaDeGrupos.ok) setGrupos(dadosDeGrupos.groups || []);
 
+        // As pessoas da minha lista (091). Sem a migration a rota responde
+        // 503, e o bloco "Dividir com pessoas" so mostra o convite a cadastrar.
+        const respostaDePessoas = await fetch("/api/pessoas").catch(() => null);
+        if (respostaDePessoas?.ok) {
+          const dadosDePessoas = await respostaDePessoas.json();
+          setPessoas(
+            ((dadosDePessoas.pessoas || []) as { id: string; nome: string; ativa: boolean }[])
+              .filter((p) => p.ativa)
+              .map((p) => ({ id: p.id, nome: p.nome }))
+          );
+        }
+
         const respostaDeConexoes = await fetch(
           "/api/personal-finance/connections"
         );
@@ -777,6 +807,24 @@ export function FormularioDeLancamento({ tipo }: { tipo: TipoLancamento }) {
       ? null
       : partes ?? [];
     setDivisaoGravada(partesGravadas);
+
+    // As partes das pessoas (091) voltam para o formulario, pelo mesmo motivo:
+    // sem elas, salvar a edicao apagaria a divisao.
+    const { data: partesDePessoasLidas, error: erroDasPessoas } = await supabase
+      .from("pessoa_lancamentos")
+      .select("id, pessoa_id, percentual")
+      .eq("transaction_id", id)
+      .eq("tipo", "eu_paguei");
+    if (erroDasPessoas) {
+      setPartesDePessoasGravadas(null);
+      setPartesDePessoas([]);
+    } else {
+      const lidas = (partesDePessoasLidas ?? []).filter((p) => p.percentual != null);
+      setPartesDePessoasGravadas(lidas);
+      setPartesDePessoas(
+        lidas.map((p) => ({ pessoaId: p.pessoa_id, percentual: Number(p.percentual) }))
+      );
+    }
     setValores({
       ...valoresIniciais(),
       descricao: linha.description ?? "",
@@ -1227,6 +1275,7 @@ export function FormularioDeLancamento({ tipo }: { tipo: TipoLancamento }) {
 
     if (destino === null) {
       setValores((atual) => proximoLancamento(atual, valoresIniciais()));
+      setPartesDePessoas([]);
       return;
     }
 
@@ -1450,6 +1499,26 @@ export function FormularioDeLancamento({ tipo }: { tipo: TipoLancamento }) {
     if (!validacao.ok) {
       toast.error(validacao.mensagem);
       return;
+    }
+
+    // DIVIDIR COM PESSOAS (091): so na despesa avulsa sem grupo, e as partes
+    // das pessoas mais as das conexoes nao passam de 100%.
+    if (partesDePessoas.length > 0 && divisaoComPessoasDisponivel) {
+      const problema = problemaDasPartes(partesDePessoas);
+      if (problema) {
+        toast.error(problema);
+        return;
+      }
+      const somaDasPessoas = partesDePessoas.reduce((s, p) => s + p.percentual, 0);
+      const somaDasConexoes = valores.compartilhado ? percentualUsado : 0;
+      if (somaDasPessoas + somaDasConexoes > 100.0001) {
+        toast.error("As partes das pessoas e das conexões passam de 100% da despesa.");
+        return;
+      }
+      if (!online) {
+        toast.error("Dividir com pessoas precisa de internet. Tente de novo quando a rede voltar.");
+        return;
+      }
     }
 
     setSalvando(true);
@@ -1829,10 +1898,66 @@ export function FormularioDeLancamento({ tipo }: { tipo: TipoLancamento }) {
       if (error) throw error;
     }
 
+    // DIVIDIR COM PESSOAS (091, RN026). A parte de cada pessoa e uma linha
+    // `eu_paguei` do razao apontando para esta despesa; o banco tira dela o
+    // valor, a data e o mes, e refaz a conta "A receber de <pessoa>" do mes.
+    // Com grupo, a divisao com pessoas sai inteira -- quem divide e o grupo.
+    if (tipo === "expense") {
+      const desejadas = temGrupo ? [] : partesDePessoas;
+      const gravadas = editando ? partesDePessoasGravadas : [];
+      if (gravadas) {
+        const { inserir, atualizar, apagar } = mudancasDasPartes(gravadas, desejadas);
+        if (apagar.length > 0) {
+          const { error: erro } = await supabase
+            .from("pessoa_lancamentos")
+            .delete()
+            .in("id", apagar);
+          if (erro) throw erro;
+        }
+        for (const parte of atualizar) {
+          const { error: erro } = await supabase
+            .from("pessoa_lancamentos")
+            .update({ percentual: parte.percentual })
+            .eq("id", parte.id);
+          if (erro) throw erro;
+        }
+        if (inserir.length > 0) {
+          const { error: erro } = await supabase.from("pessoa_lancamentos").insert(
+            inserir.map((parte) => ({
+              owner_id: user!.id,
+              pessoa_id: parte.pessoaId,
+              tipo: "eu_paguei",
+              transaction_id: transacao.id,
+              percentual: parte.percentual,
+              // O banco refaz os tres pela despesa (091, SECAO 5); vao aqui
+              // so porque as colunas sao NOT NULL.
+              valor: Math.max(0.01, Math.round(Math.abs(valor) * parte.percentual) / 100),
+              competencia: `${valores.data.slice(0, 7)}-01`,
+              data: valores.data,
+            }))
+          );
+          if (erro) {
+            // A despesa ja esta gravada: o dinheiro saiu. Avisa e segue.
+            console.error("Erro ao dividir com pessoas:", erro);
+            toast.error(
+              "A despesa foi lançada, mas não consegui dividir com as pessoas. Edite a despesa para tentar de novo."
+            );
+          }
+        }
+      }
+    }
+
     // PAGAMENTO PARA ALGUEM DA FAMILIA (081). So no lancamento novo e sem
     // divisao: com grupo ou rateio a despesa ja e de varias pessoas. A falha
     // aqui nao desfaz a despesa -- o dinheiro saiu --, so avisa.
-    if (!editando && pagoPara && !temGrupo && !temRateio && valor < 0) {
+    if (
+      !editando &&
+      pagoPara &&
+      !temGrupo &&
+      !temRateio &&
+      partesDePessoas.length === 0 &&
+      valor < 0
+    ) {
       const aviso = await fetch("/api/pagamentos-entre-pessoas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1850,6 +1975,13 @@ export function FormularioDeLancamento({ tipo }: { tipo: TipoLancamento }) {
     toast.success(editando ? copia.atualizado : copia.salvo);
     return transacao;
   };
+
+  // Dividir com pessoas (091) vale na despesa que vira UM lancamento, sem
+  // grupo. A fixa, a prevista e a parcelada ficam para a proxima entrega.
+  const divisaoComPessoasDisponivel =
+    tipo === "expense" &&
+    !valores.grupoId &&
+    destinoDoLancamento(tipo, valores, editando) === "transacao";
 
   const percentualUsado = valores.rateios.reduce(
     (soma, r) => soma + r.percentual,
@@ -1957,6 +2089,7 @@ export function FormularioDeLancamento({ tipo }: { tipo: TipoLancamento }) {
                 <>
                 {!editando &&
                   !valores.grupoId &&
+                  partesDePessoas.length === 0 &&
                   !(valores.compartilhado && valores.rateios.length > 0) && (
                     <CampoPagoPara valor={pagoPara} aoMudar={setPagoPara} />
                   )}
@@ -2118,6 +2251,15 @@ export function FormularioDeLancamento({ tipo }: { tipo: TipoLancamento }) {
                     )}
                   </div>
                 </SoftFeatureGuard>
+                {tipo === "expense" && (
+                  <DivisaoComPessoas
+                    pessoas={pessoas}
+                    partes={partesDePessoas}
+                    aoMudar={setPartesDePessoas}
+                    valorDaDespesa={Math.abs(Number.parseFloat(valores.valor) || 0)}
+                    disponivel={divisaoComPessoasDisponivel}
+                  />
+                )}
                 </>
               }
             />

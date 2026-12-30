@@ -346,6 +346,9 @@ const PARTES = [
   // A pagina pede o mes corrente da fatura para o bloco da composicao dos
   // cartoes (22/11/2026). Vai real: so depende do periodo do painel.
   "lib/fatura-do-cartao.js",
+  // A conta unica dos dias que faltam (redesenho de 12/2026). ANTES de
+  // realizado-e-previsao, que a importa: a ordem desta lista e a de carga.
+  "lib/dias-restantes.js",
   "lib/realizado-e-previsao.js",
   "lib/previsto-x-realizado.js",
   "lib/dashboard-layout.js",
@@ -358,6 +361,19 @@ const PARTES = [
   // pagina: vai real, como as outras pecas de ui.
   "components/ui/dica.js",
   "components/dashboard/RealizadoEPrevisao.js",
+  // O bento do redesenho de 12/2026: a moldura dos cartoes, a faixa de
+  // vencidas e o cartao das contas vao REAIS -- nao buscam rede nenhuma, e o
+  // «Abrir Despesas» e o «Comparar em Despesas» agora moram dentro da moldura.
+  "components/dashboard/CartaoDoPainel.js",
+  "components/dashboard/VencidasCompacto.js",
+  // Reformulacao 12/2026: o card-ancora (Hero) e o selo do banco vao REAIS --
+  // o «Abrir Despesas» mora dentro do Hero, e o selo nao busca rede.
+  "components/ds/HeroCobaltCard.js",
+  "components/ds/BancoBadge.js",
+  // A superficie branca dos quatro numeros de "Mais números do período"
+  // (reformulacao 12/2026, fase 7): so marcacao, vai real.
+  "components/ds/Superficie.js",
+  "components/dashboard/ContasEFaturas.js",
   PAGINA_COMPILADA,
 ];
 
@@ -525,6 +541,7 @@ MODULOS["lucide-react"] = new Proxy({}, {
 
 MODULOS["@/lib/utils"] = {
   cn: (...partes) => partes.filter(Boolean).join(" "),
+  primeiraMaiuscula: (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t),
 };
 MODULOS["class-variance-authority"] = { cva: (base) => () => base };
 MODULOS["@radix-ui/react-slot"] = {
@@ -570,6 +587,33 @@ MODULOS["@/components/SemRede"] = {
 // O aviso de pagamento a lancar (081) busca a propria rota e nao desenha nada
 // quando nao ha pendencia -- e o caso aqui. Nulo, e nao esboco: um esboco
 // apareceria na tela e mudaria a lista que "nenhum esboco novo" confere.
+// O cabecalho do layout (redesenho de 12/2026): a pagina pede o titulo e
+// desenha o seletor de periodo NA VAGA do cabecalho, por portal. Na sonda nao
+// ha layout: o titulo e ignorado e o seletor fica no proprio lugar -- que e o
+// que o componente real tambem faz fora do layout.
+MODULOS["@/components/CabecalhoDaTela"] = {
+  useTituloDaTela: () => {},
+  AcoesDoCabecalho: (props) => props.children,
+  // Reformulacao 12/2026: as outras vagas do cabecalho. Fora do layout, o
+  // componente real desenha no proprio lugar -- aqui, o titulo e o subtitulo
+  // nao interessam a nenhuma assercao, e o MesNoCabecalho so desenha no
+  // celular, entao os tres ficam vazios (nao mudam a lista de esbocos).
+  JuntoAoTitulo: () => null,
+  SubtituloDoCabecalho: () => null,
+  MesNoCabecalho: () => null,
+  CtaDoCabecalho: (props) => props.children,
+};
+// O "Fluxo do mês" (reformulacao 12/2026) busca a propria curva em
+// /api/reports/lancamentos -- como os widgets acima, fica fora da rede da
+// sonda. O esboco desenha so acaoDoRodape, que e da PAGINA: e la que mora o
+// «Comparar em Despesas» que os casos abaixo medem.
+MODULOS["@/components/dashboard/FluxoDoMes"] = {
+  FluxoDoMes: (props) => React.createElement("div", null, props.acaoDoRodape),
+};
+// O rodape de Casa/Metas busca /api/expense-groups/my-balance. Nulo.
+MODULOS["@/components/dashboard/RodapeDoPainel"] = {
+  RodapeDoPainel: () => null,
+};
 MODULOS["@/components/pagamentos/PagamentosParaLancar"] = {
   PagamentosParaLancar: () => null,
 };

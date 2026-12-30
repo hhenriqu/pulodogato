@@ -241,7 +241,7 @@ export function LinhaDoGrupo({
 
   return (
     <div
-      className="border-b border-border py-2 last:border-0"
+      className="border-b border-divisoria px-4 py-3 last:border-0 sm:px-6"
       data-grupo-na-lista={grupo.chave}
       data-tipo-do-grupo={grupo.tipo}
     >

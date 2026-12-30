@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useSubscription } from "@/lib/hooks/useSubscription";
-import { PlanBadge } from "@/components/subscription/PlanGuards";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -83,6 +82,15 @@ import {
 import { today } from "@/lib/recurrence";
 import { dataNaTela } from "@/lib/data-na-tela";
 import { SeletorDePeriodo } from "@/components/dashboard/SeletorDePeriodo";
+import {
+  AcoesDoCabecalho,
+  JuntoAoTitulo,
+  SubtituloDoCabecalho,
+  useTituloDaTela,
+} from "@/components/CabecalhoDaTela";
+import { HeroCobaltCard } from "@/components/ds/HeroCobaltCard";
+import { Superficie } from "@/components/ds/Superficie";
+import { CategoryIconBox } from "@/components/ds/CategoryIconBox";
 import { rotaDoTipo, tipoDoLancamento } from "@/lib/lancamento";
 import { ROTA_DA_TRANSFERENCIA } from "@/lib/transferencia";
 import { PARAM_DE_ORIGEM, comOrigem } from "@/lib/retorno-do-lancamento";
@@ -106,18 +114,17 @@ import {
   lerSessaoLembrada,
 } from "@/lib/offline-session";
 import {
-  Wallet,
   Plus,
   TrendingDown,
   TrendingUp,
   Receipt,
-  DollarSign,
   Pencil,
   Trash2,
   Share2,
   ArrowRightLeft,
   Users,
   Download,
+  Upload,
   CalendarRange,
   HandCoins,
 } from "lucide-react";
@@ -418,7 +425,7 @@ function Lancamentos() {
     useState<FinancialTransaction | null>(null);
   const [apagandoParcela, setApagandoParcela] = useState(false);
 
-  const { canCreateMore, planConfig } = useSubscription(user);
+  const { canCreateMore } = useSubscription(user);
 
   // Função para deletar transação
   //
@@ -1300,6 +1307,8 @@ function Lancamentos() {
     };
   };
 
+  useTituloDaTela("Finanças Pessoais", undefined, { migalha: true });
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -1409,152 +1418,81 @@ function Lancamentos() {
   });
 
   return (
-    <div className="container mx-auto py-6 space-y-6">
-      {/* Header */}
+    <div className="space-y-6">
+      {/* O titulo, o mes e as acoes moram no cabecalho unico
+          (components/CabecalhoDaTela.tsx), como no redesenho de 12/2026. */}
+      <JuntoAoTitulo>
+        <SeletorDePeriodo
+          variante="caixa"
+          periodo={periodo}
+          hoje={hoje}
+          aoMudar={irPara}
+        />
+      </JuntoAoTitulo>
       {/*
-        No celular o titulo e a linha de acao empilham (HMO-168): o par
-        "selo do plano + Novo Lançamento" mede 257px e nao divide uma linha de
-        320px com mais nada. Enquanto ficavam lado a lado a la força, a tela
-        inteira ganhava 125px de scroll horizontal.
+        A FRASE DIZ O QUE ESTA TELA É, e desde a HMO-246 ela também diz o
+        que ela NÃO é. Esta é a lista inteira, "indiferente do que for"; o
+        recorte de um tipo -- com Previsto e Realizado -- tem tela própria.
+        O periodo entra na frase (lib/lista-de-lancamentos.ts).
       */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <Wallet className="h-8 w-8" />
-            Finanças Pessoais
-          </h1>
-          {/*
-            O periodo entra na frase, e nao e enfeite: ela dizia "o resumo do
-            mês" enquanto os cartoes somavam as 50 linhas mais recentes de toda
-            a historia do usuario, sem recorte de data nenhum. Para quem lança
-            vinte vezes por mês, "o resumo do mês" somava dois meses e meio.
-            Ver lib/lista-de-lancamentos.ts.
-          */}
-          {/*
-            A FRASE DIZ O QUE ESTA TELA É, e desde a HMO-246 ela também diz o
-            que ela NÃO é. Esta é a lista inteira, "indiferente do que for"; o
-            recorte de um tipo -- com Previsto e Realizado -- tem tela própria,
-            e os links estão aqui porque era nas abas que a pessoa procurava
-            aquilo. Um recorte que muda de lugar sem deixar rastro se lê como
-            feature removida.
-          */}
-          <p className="flex flex-wrap items-center gap-x-1.5 text-muted-foreground">
-            <span>
-              Seus lançamentos e o resumo de{" "}
-              <span className="font-medium text-foreground">
-                {rotuloDoPeriodo(periodo)}
-              </span>
-              .
-            </span>
-            <Dica rotulo="Sobre esta lista" interativa>
-              Todos os tipos, numa lista só — receita, despesa e transferência
-              se lançam em telas próprias. O total de um tipo só, com o previsto
-              dentro, está em{" "}
-              <Link
-                href="/dashboard/receitas"
-                className="underline hover:text-foreground"
-              >
-                Receitas
-              </Link>
-              ,{" "}
-              <Link
-                href="/dashboard/despesas"
-                className="underline hover:text-foreground"
-              >
-                Despesas
-              </Link>{" "}
-              e{" "}
-              <Link
-                href="/dashboard/transferencias"
-                className="underline hover:text-foreground"
-              >
-                Transferências
-              </Link>
-              .
-            </Dica>
-          </p>
-          {/*
-            Sem esta linha, a tela offline mostra as categorias do aparelho e
-            uma lista de lançamentos VAZIA, com a mesma cara de quem nunca
-            lançou nada. O aviso do topo do app diz que não há conexão; este
-            diz de quando é o que está na tela, que é a pergunta seguinte.
-          */}
-          {catalogoDe !== null && (
-            <p className="text-sm text-warning">
-              Lista de lançamentos indisponível sem conexão. As categorias são
-              as de {new Date(catalogoDe).toLocaleString("pt-BR")}.
-            </p>
-          )}
-        </div>
-        {/*
-          Duas portas em vez de uma, porque receita e despesa deixaram de ser
-          uma escolha DENTRO do formulario (HMO-165). A tela antiga abria um
-          bloco que era tres formularios sobrepostos: quem vinha lancar uma
-          receita via, piscando, a natureza da despesa, o parcelamento e o
-          rateio.
-
-          O limite do plano desabilita os dois botoes, e nao um so: o limite e
-          de transacoes, nao de receitas. Um botao habilitado que leva a uma
-          tela onde o Salvar vai ser recusado e pior que um botao apagado.
-        */}
-        <div className="flex flex-wrap items-center gap-2">
-          {planConfig && <PlanBadge plan={planConfig.id} size="sm" />}
-          {canCreateMore("maxTransactions") ? (
-            <>
-              <Button variant="outline" asChild className="gap-2">
-                <Link href={comOrigem("/dashboard/movimentacoes/receita", origem)}>
-                  <TrendingUp className="h-4 w-4 text-success" />
-                  Nova Receita
-                </Link>
-              </Button>
-              <Button asChild className="gap-2">
-                <Link href={comOrigem("/dashboard/movimentacoes/despesa", origem)}>
-                  <TrendingDown className="h-4 w-4" />
-                  Nova Despesa
-                </Link>
-              </Button>
-              {/* A terceira porta (HMO-164). Ate aqui transferencia era uma
-                  opcao DENTRO do formulario de lancamento, e por isso gravava
-                  uma linha so, com categoria de despesa. */}
-              <Button variant="outline" asChild className="gap-2">
-                <Link href={comOrigem(ROTA_DA_TRANSFERENCIA, origem)}>
-                  <ArrowRightLeft className="h-4 w-4 text-info" />
-                  Transferência
-                </Link>
-              </Button>
-            </>
-          ) : (
-            <Button disabled className="gap-2">
-              <Plus className="h-4 w-4" />
-              Limite de lançamentos atingido
-            </Button>
-          )}
-        </div>
-      </div>
-
+      <SubtituloDoCabecalho>
+        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+          <span>
+            Seus lançamentos e o resumo de {rotuloDoPeriodo(periodo)}.
+          </span>
+          <Dica rotulo="Sobre esta lista" interativa>
+            Todos os tipos, numa lista só — receita, despesa e transferência
+            se lançam em telas próprias. O total de um tipo só, com o previsto
+            dentro, está em{" "}
+            <Link
+              href="/dashboard/receitas"
+              className="underline hover:text-foreground"
+            >
+              Receitas
+            </Link>
+            ,{" "}
+            <Link
+              href="/dashboard/despesas"
+              className="underline hover:text-foreground"
+            >
+              Despesas
+            </Link>{" "}
+            e{" "}
+            <Link
+              href="/dashboard/transferencias"
+              className="underline hover:text-foreground"
+            >
+              Transferências
+            </Link>
+            .
+          </Dica>
+        </p>
+      </SubtituloDoCabecalho>
       {/*
-        O SELETOR DE PERIODO, E O EXPORT QUE SEGUE O PERIODO
-        ---------------------------------------------------
-        O mesmo componente da tela inicial, sobre a mesma lib -- e o `Periodo`
-        vive na URL, entao o link que a pessoa manda mostra o mes dela e o botao
-        voltar do navegador anda entre periodos.
-
+        UM "+ NOVO LANÇAMENTO" SO (redesenho de 12/2026): o do cabecalho do
+        app. Aqui ficam as acoes secundarias, discretas: importar e exportar.
         O "Exportar CSV" e um `<a>`, e nao um `onClick` com `fetch` e Blob: a
-        rota ja responde com `Content-Disposition: attachment`, e um link deixa o
-        download nas maos do navegador -- inclusive "salvar como", que um Blob
-        em memoria nao oferece.
-
-        O `de`/`ate` no link e o que mantem o arquivo e a tela falando do MESMO
-        periodo. E a rota e a de /api/personal-finance/, nao a de relatorios:
-        aquela exclui os lançamentos de grupo e nao filtra `service_id`, entao o
-        arquivo sairia com linhas que esta lista nao mostra e SEM linhas que ela
-        mostra. Ver o cabecalho de
-        app/api/personal-finance/transactions/export/route.ts.
+        rota ja responde com `Content-Disposition: attachment`. O `de`/`ate`
+        no link mantem o arquivo e a tela falando do MESMO periodo, e a rota e
+        a de /api/personal-finance/ (ver o cabecalho de
+        app/api/personal-finance/transactions/export/route.ts). O limite do
+        plano continua visivel aqui, porque o botao do cabecalho nao sabe dele.
       */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <SeletorDePeriodo periodo={periodo} hoje={hoje} aoMudar={irPara} />
-
-        <Button variant="outline" asChild className="gap-2">
+      <AcoesDoCabecalho>
+        <div className="flex flex-wrap items-center gap-2">
+        {!canCreateMore("maxTransactions") && (
+          <Button disabled variant="outline" size="sm" className="gap-2 rounded-full">
+            <Plus className="h-4 w-4" />
+            Limite de lançamentos atingido
+          </Button>
+        )}
+        <Button variant="ghost" size="sm" asChild className="gap-2 text-muted-foreground">
+          <Link href="/dashboard/statements">
+            <Upload className="h-4 w-4" />
+            Importar extrato
+          </Link>
+        </Button>
+        <Button variant="ghost" size="sm" asChild className="gap-2 text-muted-foreground">
           <a
             href={`/api/personal-finance/transactions/export?${periodoParaQuery(
               periodo
@@ -1564,41 +1502,74 @@ function Lancamentos() {
             Exportar CSV
           </a>
         </Button>
+        </div>
+      </AcoesDoCabecalho>
+
+      {/*
+        Sem esta linha, a tela offline mostra as categorias do aparelho e
+        uma lista de lançamentos VAZIA, com a mesma cara de quem nunca
+        lançou nada.
+      */}
+      {catalogoDe !== null && (
+        <p className="text-sm text-warning">
+          Lista de lançamentos indisponível sem conexão. As categorias são
+          as de {new Date(catalogoDe).toLocaleString("pt-BR")}.
+        </p>
+      )}
+
+      {/* Os atalhos do periodo (Hoje, este mes, ultimos meses,
+          personalizado): o seletor do titulo so anda mes a mes. */}
+      <div className="flex justify-end">
+        <SeletorDePeriodo
+          variante="controles"
+          periodo={periodo}
+          hoje={hoje}
+          aoMudar={irPara}
+        />
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Receitas</CardTitle>
-            <TrendingUp className="h-4 w-4 text-success" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-success">
+      {/* ------------------------------------------------------------------
+          LINHA 1: o Hero "Saldo do mês" e a faixa Entradas | Saídas | Grupos.
+          Os numeros sao os mesmos tres cartoes de antes (`calculateBalance`)
+          e as notas de cada um continuam embaixo do numero que elas abrem --
+          ver o historico de cada uma (HMO-245 F10, HMO-275, HMO-175) no git.
+          ------------------------------------------------------------------ */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[5fr_7fr]">
+        <HeroCobaltCard
+          titulo="Saldo do mês"
+          valor={`${balance > 0 ? "+" : ""}${formatCurrency(balance)}`}
+          subvalor={`Receitas - Despesas · ${notaDosTotais}`}
+          rodape={
+            /* Transferencia entre contas proprias nao e receita nem despesa,
+               e por isso saiu das duas somas. Sem esta linha ela
+               desapareceria da tela inteira, e o valor "que faltou" pareceria
+               dado perdido. */
+            transferencias > 0 ? (
+              <span>
+                + {formatCurrency(transferido)} em transferências entre contas,
+                fora do saldo
+              </span>
+            ) : undefined
+          }
+        />
+
+        <Superficie className="grid grid-cols-1 gap-y-5 p-5 sm:grid-cols-3 sm:p-6">
+          <div className="flex min-w-0 flex-col justify-center sm:pr-6">
+            <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+              <TrendingUp className="h-3.5 w-3.5 text-success" aria-hidden="true" />
+              Entradas
+            </p>
+            <p className="mt-1 whitespace-nowrap text-2xl font-bold tracking-tight text-success tabular-nums">
               {formatCurrency(income)}
-            </div>
-            <p className="text-xs text-muted-foreground">{notaDosTotais}</p>
+            </p>
             {/*
-              O QUE OS OUTROS ME DEVEM ESTÁ FORA DESTE NÚMERO (HMO-245 F10)
-              ------------------------------------------------------------
-              Esta frase é o OPOSTO da que a HMO-275 pôs no cartão de Despesas:
-              lá ela ABRE o total ("inclui X"); aqui ela diz que existe um
-              valor FORA dele, e que estar fora é a decisão, não um esquecimento.
-
-              O crédito sai de `fecharMes`, que soma PREVISTO JUNTO COM
-              REALIZADO por desenho -- é o pedido da HMO-245. Então os R$ 106,60
-              do exemplo são crédito sobre uma conta de internet que ninguém
-              pagou ainda. Somá-los aqui publicaria receita inexistente, e o
-              saldo continuaria fechando: é a família de defeito do "a vencer"
-              que este app já pagou uma vez. Mesma régua da HMO-265 -- conta
-              quando a fatura é paga, não na compra.
-
-              O "a receber" e o "previsto" são os dois rótulos que impedem a
-              leitura errada: sem eles, um valor em verde ao lado de "Receitas"
-              se lê como dinheiro que entrou.
+              O QUE OS OUTROS ME DEVEM ESTÁ FORA DESTE NÚMERO (HMO-245 F10). O
+              crédito sai de `fecharMes`, que soma PREVISTO JUNTO COM REALIZADO;
+              somá-lo aqui publicaria receita inexistente. "a receber" e
+              "previsto" são os rótulos que impedem a leitura errada.
             */}
             {notaDoCredito && (
-              <p className="text-xs text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground">
                 + {formatCurrency(notaDoCredito.total)} a receber de{" "}
                 {notaDoCredito.quantos === 1
                   ? "1 pessoa"
@@ -1610,67 +1581,34 @@ function Lancamentos() {
                 — previsto, fora deste total
               </p>
             )}
-            {/*
-              O erro e o vazio são o MESMO estado para quem olha: nenhum valor
-              a receber escrito na tela. As leituras são opostas -- "ninguém te
-              deve nada" e "não foi possível conferir" --, e sem esta linha a
-              tela escolheria sempre a primeira.
-            */}
+            {/* O erro e o vazio são o MESMO estado para quem olha; sem esta
+                linha a tela escolheria sempre "ninguém te deve nada". */}
             {creditoFalhou && (
-              <p className="text-xs text-warning">
+              <p className="mt-1 text-xs text-warning">
                 Não foi possível conferir o que os grupos têm a te pagar neste
                 período.
               </p>
             )}
-          </CardContent>
-        </Card>
+          </div>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="flex items-center gap-1.5 text-sm font-medium">
-              Despesas
+          <div className="flex min-w-0 flex-col justify-center border-t border-divisoria pt-5 sm:border-l sm:border-t-0 sm:px-6 sm:pt-0">
+            <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+              <TrendingDown className="h-3.5 w-3.5 text-coral" aria-hidden="true" />
+              Saídas
               {temCartaoNoPeriodo && (
                 <Dica rotulo="Como o cartão entra aqui">
                   Compras no cartão entram pela fatura paga, no mês do vencimento.
                 </Dica>
               )}
-            </CardTitle>
-            <TrendingDown className="h-4 w-4 text-destructive" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-destructive">
+            </p>
+            <p className="mt-1 whitespace-nowrap text-2xl font-bold tracking-tight text-destructive tabular-nums">
               {formatCurrency(expenses)}
-            </div>
-            <p className="text-xs text-muted-foreground">{notaDosTotais}</p>
-            {/*
-              A MINHA PARTE DO QUE OUTROS PAGARAM, DENTRO DESTE NÚMERO (HMO-275)
-              -----------------------------------------------------------------
-              Até a HMO-275 esta frase ficava embaixo do cartão de Saldo e
-              terminava ressalvando que a parte estava na lista e FORA do saldo:
-              ela aparecia na lista (pedido da HMO-215) e de propósito não
-              entrava em cartão nenhum. (A ressalva está parafraseada de
-              propósito -- a string exata não vive mais neste arquivo, e um grep
-              por ela tem que dar zero.)
-              A decisão do Igor em 04/10/2026 fechou o critério -- o cartão
-              significa O QUE ME CUSTOU, inteiro quando eu paguei e minha parte
-              quando outro pagou --, então a parte entrou aqui e a frase mudou de
-              lugar e de função: ela não avisa mais de um valor omitido, ela ABRE
-              este total.
-
-              Ela não é enfeite. Sem ela, quem somasse à mão as linhas que
-              reconhece como suas chegaria a um número MENOR que o do cartão, e
-              não teria como descobrir de onde vem a diferença -- é o mesmo
-              motivo da linha de transferências no cartão de Saldo.
-
-              O "(sua parte)" é o que impede a leitura errada mais provável
-              aqui: o valor escrito é a fração que me cabe, não o valor cheio da
-              despesa de quem pagou.
-            */}
-            {/* O cartao conta pela fatura (fase 6): a compra de ontem esta na
-                lista e nao neste total. Sem a frase, a soma da lista nao bate
-                e o numero se le como erro. So quando ha cartao no periodo. */}
+            </p>
+            {/* A MINHA PARTE DO QUE OUTROS PAGARAM, DENTRO DESTE NÚMERO
+                (HMO-275): sem a frase, a soma das linhas que a pessoa
+                reconhece dá menos que o cartão. */}
             {notaDasPartes && (
-              <p className="text-xs text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground">
                 inclui {formatCurrency(notaDasPartes.total)} de{" "}
                 {notaDasPartes.quantas === 1
                   ? "1 despesa de grupo que outra pessoa pagou"
@@ -1678,63 +1616,54 @@ function Lancamentos() {
                 (sua parte)
               </p>
             )}
-            {/*
-              O erro e o vazio são o MESMO array, e têm leituras opostas: um diz
-              "você não deve nada em grupo este mês" e o outro diz "este total
-              está incompleto". Sem esta linha a tela escolheria sempre a
-              primeira -- o "zero confiante" que esta tela já pagou duas vezes.
-
-              E desde a HMO-275 o aviso subiu de gravidade, e por isso mudou de
-              cartão: antes a falha deixava só a LISTA curta; agora ela deixa
-              este NÚMERO baixo, e um gasto subestimado é o que faz a pessoa
-              decidir gastar o que não tem.
-            */}
+            {/* O erro deixa este NÚMERO baixo, e um gasto subestimado é o que
+                faz a pessoa decidir gastar o que não tem. */}
             {partesFalharam && (
-              <p className="text-xs text-warning">
+              <p className="mt-1 text-xs text-warning">
                 Sua parte das despesas de grupo não carregou: este total e a
                 lista abaixo podem estar incompletos.
               </p>
             )}
-          </CardContent>
-        </Card>
+          </div>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Saldo</CardTitle>
-            <DollarSign className="h-4 w-4" />
-          </CardHeader>
-          <CardContent>
-            <div
-              className={`text-2xl font-bold ${
-                balance >= 0 ? "text-success" : "text-destructive"
-              }`}
-            >
-              {formatCurrency(balance)}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Receitas - Despesas · {notaDosTotais}
+          {/* GRUPOS: o mesmo `rotuloDoResumo` do bloco de acerto abaixo e do
+              rodape do Inicio -- uma fonte so (/api/expense-groups/my-balance),
+              para os dois numeros nao discordarem. */}
+          <div className="flex min-w-0 flex-col justify-center border-t border-divisoria pt-5 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+            <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+              <Users className="h-3.5 w-3.5" aria-hidden="true" />
+              Grupos
             </p>
-            {/*
-              Transferencia entre contas proprias nao e receita nem despesa, e
-              por isso saiu das duas somas acima. Sem esta linha ela desapareceria
-              da tela inteira, e o valor "que faltou" pareceria dado perdido.
-            */}
-            {transferencias > 0 && (
-              <p className="text-xs text-muted-foreground">
-                + {formatCurrency(transferido)} em transferências entre contas,
-                fora do saldo
+            {resumoDeGrupos && resumoDeGrupos.grupos.length > 0 ? (
+              <>
+                <p
+                  className={`mt-1 whitespace-nowrap text-lg font-bold tracking-tight tabular-nums 2xl:text-xl ${
+                    rotuloDoResumo(resumoDeGrupos).estado === "devo"
+                      ? "text-coral"
+                      : "text-success"
+                  }`}
+                >
+                  {rotuloDoResumo(resumoDeGrupos).estado === "devo"
+                    ? `Você deve ${formatCurrency(rotuloDoResumo(resumoDeGrupos).valor)}`
+                    : rotuloDoResumo(resumoDeGrupos).estado === "recebo"
+                      ? `A receber ${formatCurrency(rotuloDoResumo(resumoDeGrupos).valor)}`
+                      : "Tudo quitado"}
+                </p>
+                <Link
+                  href="/dashboard/expense-groups"
+                  className="mt-1 inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline"
+                >
+                  Ver acerto →
+                </Link>
+              </>
+            ) : (
+              <p className="mt-1 text-sm text-muted-foreground">
+                Nenhum grupo com saldo.
               </p>
             )}
-            {/*
-              A minha parte do que outros pagaram está DENTRO de "Despesas"
-              desde a HMO-275, e portanto dentro deste saldo. A frase que a
-              detalhava (e o aviso de falha de carregamento) mora no cartão de
-              Despesas, ao lado do número que ela abre.
-            */}
-          </CardContent>
-        </Card>
+          </div>
+        </Superficie>
       </div>
-
       {/*
         QUEM ME DEVE, POR GRUPO E POR PESSOA (HMO-245, fase 10)
         -------------------------------------------------------
@@ -1899,45 +1828,48 @@ function Lancamentos() {
         falha (`resumoDeGrupos` fica `null`). Ver a nota do estado.
       */}
       {resumoDeGrupos && resumoDeGrupos.grupos.length > 0 && (
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <div className="space-y-1">
-              <CardTitle className="text-sm font-medium">
-                {rotuloDoResumo(resumoDeGrupos).titulo}
-              </CardTitle>
-              <CardDescription>
-                O que cabe a você nas despesas dos grupos, menos o que você já
-                pagou por eles
-              </CardDescription>
-            </div>
-            <Users className="h-4 w-4 shrink-0" />
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <div
-                className={`text-2xl font-bold ${
-                  rotuloDoResumo(resumoDeGrupos).estado === "devo"
-                    ? "text-destructive"
-                    : "text-success"
-                }`}
-              >
-                {formatCurrency(rotuloDoResumo(resumoDeGrupos).valor)}
-              </div>
-              {/*
-                O líquido sozinho mente quando há grupos nos dois sentidos:
-                dever R$ 500 na viagem e ter R$ 500 a receber em casa dá zero,
-                e ninguém paga a viagem com um crédito que está com outras
-                pessoas. Nesse caso as duas pontas aparecem escritas.
-              */}
-              {precisaDetalhar(resumoDeGrupos) && (
-                <p className="text-xs text-muted-foreground">
-                  {formatCurrency(resumoDeGrupos.aPagar)} a pagar e{" "}
-                  {formatCurrency(resumoDeGrupos.aReceber)} a receber, em grupos
-                  diferentes
-                </p>
-              )}
-            </div>
-
+        /* FAIXA COMPACTA (redesenho de 12/2026): era um cartao alto com a
+           lista de grupos sempre aberta. Agora e uma linha so -- o titulo e o
+           liquido --, e a lista abre no clique. `<details>` e nao estado:
+           fechado ele nao tira nada do DOM nem da leitura de tela. */
+        <details className="group rounded-xl border bg-card shadow-cartao">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 [&::-webkit-details-marker]:hidden">
+            <Users className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <span className="text-sm font-medium">
+              {rotuloDoResumo(resumoDeGrupos).titulo}
+            </span>
+            <span
+              className={`text-sm font-bold ${
+                rotuloDoResumo(resumoDeGrupos).estado === "devo"
+                  ? "text-destructive"
+                  : "text-success"
+              }`}
+            >
+              {formatCurrency(rotuloDoResumo(resumoDeGrupos).valor)}
+            </span>
+            {/*
+              O líquido sozinho mente quando há grupos nos dois sentidos:
+              dever R$ 500 na viagem e ter R$ 500 a receber em casa dá zero,
+              e ninguém paga a viagem com um crédito que está com outras
+              pessoas. Nesse caso as duas pontas aparecem escritas.
+            */}
+            {precisaDetalhar(resumoDeGrupos) && (
+              <span className="text-xs text-muted-foreground">
+                {formatCurrency(resumoDeGrupos.aPagar)} a pagar e{" "}
+                {formatCurrency(resumoDeGrupos.aReceber)} a receber, em grupos
+                diferentes
+              </span>
+            )}
+            <span className="ml-auto text-xs font-medium text-primary">
+              <span className="group-open:hidden">Ver grupos</span>
+              <span className="hidden group-open:inline">Fechar</span>
+            </span>
+          </summary>
+          <div className="space-y-3 border-t px-4 py-3">
+            <p className="text-xs text-muted-foreground">
+              O que cabe a você nas despesas dos grupos, menos o que você já
+              pagou por eles. Quem paga quem está na tela de cada grupo.
+            </p>
             {/* `grid-cols-1` explícito: sem ele o trilho automático usa o
                 conteúdo mínimo como piso e a linha estoura a largura do
                 celular (HMO-168). */}
@@ -1970,12 +1902,8 @@ function Lancamentos() {
                 </Link>
               ))}
             </div>
-
-            <p className="text-xs text-muted-foreground">
-              Quem paga quem está na tela de cada grupo.
-            </p>
-          </CardContent>
-        </Card>
+          </div>
+        </details>
       )}
 
       {/*
@@ -2013,10 +1941,10 @@ function Lancamentos() {
                 `descreverLista`, que nomeia o periodo e admite quando a lista
                 esta cortada.
               */}
-              <CardTitle>{descricaoDaLista.titulo}</CardTitle>
+              <CardTitle className="text-base">{descricaoDaLista.titulo}</CardTitle>
               <CardDescription>{descricaoDaLista.descricao}</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0">
               {/*
                 Enquanto a consulta do periodo corre, a lista sai da tela e da
                 lugar a um indicador. Sem isto o vazio de `setTransactions([])`
@@ -2032,7 +1960,7 @@ function Lancamentos() {
                   <span className="sr-only">Carregando lançamentos</span>
                 </div>
               ) : visiveis.length > 0 ? (
-                <div className="space-y-3">
+                <div>
                   {visiveis.map((linha) => {
                     /*
                       DUAS FORMAS DE LINHA, E O `kind` OBRIGA A DECIDIR (HMO-215)
@@ -2070,6 +1998,9 @@ function Lancamentos() {
                     }
 
                     const transaction = linha.mov;
+                    const descricaoDoIcone = transaction.description;
+                    const ehTransferencia =
+                      classificarMovimentacao(linha.mov) === "transfer";
                     const destino = destinoDoLancamento(
                       transaction,
                       contrapartes
@@ -2120,19 +2051,27 @@ function Lancamentos() {
                     */
                     <div
                       key={transaction.id}
-                      className="flex items-center justify-between gap-3 p-3 border rounded-lg transition-colors hover:bg-muted/50"
+                      className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-divisoria px-4 py-3 transition-colors last:border-b-0 hover:bg-faixa/70 sm:flex sm:justify-between sm:px-6"
                     >
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div
-                          className="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-white"
-                          style={{
-                            backgroundColor: transaction.category?.color_hex,
-                          }}
-                        >
-                          <Receipt className="h-5 w-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-medium truncate">
+                      {/* No celular a linha vira grade (redesenho de UX,
+                          12/2026): texto a esquerda ocupando as duas linhas,
+                          valor em cima a direita e editar/excluir embaixo dele.
+                          Antes valor e botoes dividiam a mesma fila e
+                          espremiam a descricao para "Tera…". */}
+                      <div className="row-span-2 flex items-center gap-3 min-w-0 flex-1">
+                        {/* O quadrado pastel da categoria (components/ds):
+                            a transferencia ganha as setas, e o resto o
+                            icone que o nome da categoria sugere. */}
+                        {ehTransferencia ? (
+                          <CategoryIconBox icone={ArrowRightLeft} tom="ardosia" />
+                        ) : (
+                          <CategoryIconBox
+                            nome={transaction.category?.name}
+                            nomeSecundario={descricaoDoIcone}
+                          />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium truncate">
                             {transaction.description}
                           </p>
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
@@ -2265,10 +2204,10 @@ function Lancamentos() {
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-3 shrink-0">
-                        <div className="text-right">
+                      <div className="contents sm:flex sm:items-center sm:gap-3 sm:shrink-0">
+                        <div className="text-right self-end sm:self-auto">
                           <p
-                            className={`font-semibold ${
+                            className={`font-semibold tabular-nums ${
                               transaction.amount >= 0
                                 ? "text-success"
                                 : "text-destructive"
@@ -2283,7 +2222,12 @@ function Lancamentos() {
                               </p>
                             )}
                         </div>
-                        <div className="flex items-center gap-1">
+                        {/* Editar e excluir so aparecem no HOVER em quem tem mouse
+                            (redesenho de 12/2026) -- a lista fica limpa. Em tela
+                            de toque (`hover: none`) eles ficam sempre visiveis,
+                            e o `focus-within` os mostra para quem navega por
+                            teclado. */}
+                        <div className="flex items-center justify-end self-start sm:self-auto gap-1 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-within:opacity-100">
                           {/*
                             Editar leva para a tela do TIPO do lançamento, com
                             o id na URL. `tipoDoLancamento` devolve `null` para

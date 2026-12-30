@@ -164,7 +164,15 @@ const FUNCOES_CERTAS = ["dataNaTela", "dataCurtaNaTela"];
  * por fatia da string 'AAAA-MM-DD' -- sem `new Date`, sem fuso, entao nao ha
  * dia da vespera para esta peneira acusar.
  */
-const CHAMADAS_ESPERADAS = 14;
+/*
+ * DE 14 PARA 15: o vencimento de cada conta prevista no dialogo de fundir um
+ * lancamento com ela (090, components/vinculo/DialogoDeFundirComPrevista.tsx).
+ */
+/*
+ * DE 15 PARA 16: a data de cada lancamento no mes de uma pessoa (091,
+ * app/(dashboard)/dashboard/pessoas/[id]/page.tsx).
+ */
+const CHAMADAS_ESPERADAS = 16;
 
 /**
  * `formatDate` de lib/utils.ts, que recebe `settled_on` e `today_rate_date`

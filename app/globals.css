@@ -17,83 +17,215 @@
  */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Fundo gelo cinza-azulado da area principal; os cards e a sidebar sao
+     * brancos por cima dele (redesenho de 12/2026). */
+    --background: 214 41% 97%;
+    --foreground: 222 47% 11%;
     /* Superficie elevada (cards, popovers) sobre o fundo da pagina. */
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
+    --popover-foreground: 222 47% 11%;
+    /* Azul cobalto #2563EB: acoes, item ativo, links. */
+    --primary: 221 83% 53%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 224 76% 48%;
+    /* Fundo suave do item ativo e dos chips azuis (#EEF3FF). */
+    --primary-soft: 222 100% 97%;
+    /* Borda suave dos botoes tintados (#C7D7FE). */
+    --primary-borda: 223 97% 89%;
     --secondary: 210 40% 96%;
-    --secondary-foreground: 222.2 84% 4.9%;
+    --secondary-foreground: 221 39% 11%;
     --muted: 210 40% 96%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted-foreground: 215 19% 40%;
     --accent: 210 40% 96%;
-    --accent-foreground: 222.2 84% 4.9%;
+    --accent-foreground: 221 39% 11%;
 
     /* Cores semanticas de dinheiro e de estado. `destructive` tambem e o
-     * vermelho de valor negativo/despesa -- o app nao tem outro vermelho. */
-    --destructive: 0 72.2% 50.6%;
-    --destructive-foreground: 210 40% 98%;
-    /* Luminosidade escolhida pelo contraste, nao pela paleta: nos tons
-     * "naturais" (green-600, amber-500) o verde da 3.7:1 e o ambar 4.2:1
-     * sobre branco -- reprovam no AA e o valor positivo da tela fica lavado.
+     * valor negativo/despesa -- um coral escuro, no lugar do vermelho puro,
+     * para conversar com o coral #E86A33 da paleta. */
+    --destructive: 14 72% 41%;
+    --destructive-foreground: 0 0% 100%;
+    /* Luminosidade escolhida pelo contraste, nao pela paleta: o esmeralda
+     * #00B894 da 2.5:1 sobre branco e reprova como texto. O texto positivo e
+     * o #0A7E64; o esmeralda claro fica para barras (`--progress`).
      * scripts/check-color-tokens.mjs trava se isso regredir. */
-    --success: 142.1 70.6% 30%;
+    --success: 166 85% 27%;
     --success-foreground: 0 0% 100%;
+    --success-soft: 163 55% 94%;
+    /* Esmeralda das barras de progresso e do grafico (nao e cor de texto). */
+    --progress: 160 84% 39%;
     --warning: 32.1 94.6% 35%;
     --warning-foreground: 0 0% 100%;
-    --info: 221.2 83.2% 53.3%;
-    --info-foreground: 210 40% 98%;
+    --info: 221 83% 53%;
+    --info-foreground: 0 0% 100%;
     /* Roxo de plano pago / admin -- o app ja usava esse roxo para coroa,
      * selo de administrador e destaque premium. */
     --premium: 271.5 81.3% 55.9%;
     --premium-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    /* Faixa de alerta discreto (contas vencidas): creme, borda palha, texto
+     * ambar-escuro. */
+    --alerta: 44 100% 95%;
+    --alerta-borda: 45 79% 80%;
+    --alerta-foreground: 44 70% 21%;
+    /* Coral do badge do sino. */
+    --coral: 18 79% 56%;
+    --coral-foreground: 0 0% 100%;
+    /* Badge de contagem discreto (ex.: "+22" no menu). */
+    --contagem: 219 56% 94%;
+    --contagem-foreground: 215 25% 27%;
+
+    /* Paleta categorica dos graficos: cobalto, esmeralda, coral, ambar,
+     * ardosia. */
+    --chart-1: 221 83% 53%;
+    --chart-2: 160 84% 39%;
+    --chart-3: 20 79% 56%;
+    --chart-4: 45 93% 47%;
+    --chart-5: 215 16% 47%;
+
+    --border: 220 35% 93%;
+    /* Divisorias internas, mais leves que a borda do card (#EEF2F6). */
+    --divisoria: 210 27% 95%;
+    /* Subcabecalho de grupo nas tabelas (#F8FAFC). */
+    --faixa: 210 40% 98%;
+    --input: 220 30% 88%;
+    --ring: 221 83% 53%;
+    --radius: 0.625rem;
+
+    /* REFORMULACAO 12/2026 (mockups novos). */
+    /* Card-ancora: gradiente #162E5C -> #1D4ED8, texto branco. */
+    --hero-de: 220 62% 22%;
+    --hero-ate: 224 76% 48%;
+    --hero-foreground: 0 0% 100%;
+    /* Tooltip carvao #0F172A. */
+    --dica: 222 47% 11%;
+    --dica-foreground: 0 0% 100%;
+    /* Atraso longo (>7 dias): pilula #FEF2F2, texto #B91C1C. */
+    --atraso: 0 86% 97%;
+    --atraso-foreground: 0 74% 42%;
+    /* Atraso recente / fechada / aviso: pilula #FFFBEB, texto #B45309. */
+    --aviso: 48 100% 96%;
+    --aviso-foreground: 26 90% 37%;
+    /* Cores dos bancos e da composicao dos cartoes. */
+    --banco-nubank: 276 91% 43%;
+    --banco-c6: 221 39% 11%;
+    --composicao-fixo: 221 83% 53%;
+    --composicao-assinatura: 262 83% 58%;
+    --composicao-parcelado: 38 92% 50%;
+    --composicao-esporadico: 160 84% 39%;
+    /* Quadrados pasteis dos icones de categoria. */
+    --pastel-azul: 214 95% 93%;
+    --pastel-azul-foreground: 221 83% 45%;
+    --pastel-indigo: 226 100% 94%;
+    --pastel-indigo-foreground: 243 75% 50%;
+    --pastel-ambar: 48 96% 89%;
+    --pastel-ambar-foreground: 32 95% 38%;
+    --pastel-verde: 149 80% 90%;
+    --pastel-verde-foreground: 161 94% 26%;
+    --pastel-rosa: 327 73% 94%;
+    --pastel-rosa-foreground: 333 71% 45%;
+    --pastel-coral: 24 100% 93%;
+    --pastel-coral-foreground: 17 88% 40%;
+    --pastel-violeta: 269 100% 95%;
+    --pastel-violeta-foreground: 263 70% 50%;
+    --pastel-ceu: 204 94% 94%;
+    --pastel-ceu-foreground: 201 96% 32%;
+    --pastel-ardosia: 210 40% 94%;
+    --pastel-ardosia-foreground: 215 25% 35%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    /* Mais claro que o --background de proposito: com os dois iguais (como
-     * vinha do template) um Card fica invisivel no escuro, so a borda aparece. */
-    --card: 222.2 47.4% 11.2%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 47.4% 11.2%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    /* Carvao neutro, no lugar do azul-marinho saturado de antes. */
+    --background: 225 17% 8%;
+    --foreground: 220 14% 92%;
+    /* Mais claro que o --background de proposito: com os dois iguais um Card
+     * fica invisivel no escuro, so a borda aparece. */
+    --card: 223 18% 12%;
+    --card-foreground: 220 14% 92%;
+    --popover: 223 18% 12%;
+    --popover-foreground: 220 14% 92%;
+    --primary: 219 95% 66%;
+    --primary-foreground: 220 13% 9%;
+    --primary-hover: 219 95% 72%;
+    --primary-soft: 221 40% 18%;
+    --primary-borda: 221 45% 32%;
+    --secondary: 222 17% 16%;
+    --secondary-foreground: 220 14% 92%;
+    --muted: 222 17% 16%;
+    --muted-foreground: 218 11% 65%;
+    --accent: 222 17% 16%;
+    --accent-foreground: 220 14% 92%;
 
     /* Versoes mais claras e menos saturadas: as do tema claro sao escuras
-     * demais para texto sobre fundo escuro (o vermelho do template, 30% de
-     * luminosidade, era ilegivel como texto). */
-    --destructive: 0 90.6% 70.8%;
-    --destructive-foreground: 222.2 47.4% 11.2%;
-    --success: 141.9 69.2% 58%;
-    --success-foreground: 222.2 47.4% 11.2%;
+     * demais para texto sobre fundo escuro. */
+    --destructive: 17 86% 68%;
+    --destructive-foreground: 220 13% 9%;
+    --success: 163 62% 52%;
+    --success-foreground: 220 13% 9%;
+    --success-soft: 165 40% 14%;
+    --progress: 163 70% 45%;
     --warning: 43.3 96.4% 56.3%;
-    --warning-foreground: 222.2 47.4% 11.2%;
-    --info: 213.1 93.9% 67.8%;
-    --info-foreground: 222.2 47.4% 11.2%;
+    --warning-foreground: 220 13% 9%;
+    --info: 219 95% 66%;
+    --info-foreground: 220 13% 9%;
     --premium: 269.2 97.4% 75.3%;
-    --premium-foreground: 222.2 47.4% 11.2%;
+    --premium-foreground: 220 13% 9%;
+
+    --alerta: 43 40% 12%;
+    --alerta-borda: 43 45% 28%;
+    --alerta-foreground: 44 80% 75%;
+    --coral: 20 82% 60%;
+    --coral-foreground: 220 13% 9%;
+    --contagem: 220 14% 20%;
+    --contagem-foreground: 218 20% 82%;
+
+    --chart-1: 219 95% 66%;
+    --chart-2: 160 64% 48%;
+    --chart-3: 20 82% 62%;
+    --chart-4: 45 90% 55%;
+    --chart-5: 215 16% 60%;
 
     /* Um pouco mais clara que --muted para a borda nao sumir na superficie. */
-    --border: 215 27.9% 23%;
-    --input: 215 27.9% 23%;
-    --ring: 217.2 91.2% 59.8%;
+    --border: 221 17% 18%;
+    --divisoria: 222 17% 16%;
+    --faixa: 223 18% 14%;
+    --input: 220 11% 24%;
+    --ring: 219 95% 66%;
+
+    --hero-de: 220 55% 18%;
+    --hero-ate: 224 70% 42%;
+    --hero-foreground: 0 0% 100%;
+    --dica: 220 14% 92%;
+    --dica-foreground: 222 47% 11%;
+    --atraso: 0 45% 16%;
+    --atraso-foreground: 0 90% 76%;
+    --aviso: 38 45% 14%;
+    --aviso-foreground: 43 96% 62%;
+    --banco-nubank: 276 80% 62%;
+    --banco-c6: 220 9% 30%;
+    --composicao-fixo: 219 95% 66%;
+    --composicao-assinatura: 262 90% 72%;
+    --composicao-parcelado: 43 96% 56%;
+    --composicao-esporadico: 160 64% 48%;
+    --pastel-azul: 221 40% 20%;
+    --pastel-azul-foreground: 214 95% 75%;
+    --pastel-indigo: 243 30% 22%;
+    --pastel-indigo-foreground: 230 94% 80%;
+    --pastel-ambar: 38 40% 17%;
+    --pastel-ambar-foreground: 43 96% 62%;
+    --pastel-verde: 161 40% 15%;
+    --pastel-verde-foreground: 156 72% 60%;
+    --pastel-rosa: 333 35% 18%;
+    --pastel-rosa-foreground: 327 87% 78%;
+    --pastel-coral: 17 40% 17%;
+    --pastel-coral-foreground: 24 95% 70%;
+    --pastel-violeta: 263 35% 20%;
+    --pastel-violeta-foreground: 269 97% 82%;
+    --pastel-ceu: 201 45% 17%;
+    --pastel-ceu-foreground: 199 92% 70%;
+    --pastel-ardosia: 222 17% 18%;
+    --pastel-ardosia-foreground: 214 20% 75%;
   }
 }
 
@@ -143,7 +275,15 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+
+    /*
+     * Algarismos de largura fixa no app inteiro: valores, datas e percentuais
+     * alinham em coluna e nao "dancam" quando o numero muda. Vale para todo
+     * texto de proposito -- marcar valor por valor deixaria o primeiro numero
+     * esquecido desalinhado.
+     */
+    font-variant-numeric: tabular-nums;
 
     /*
      * Recorte lateral. So aparece no iPhone deitado, onde o notch come uma
@@ -203,6 +343,12 @@
 
   .pl-safe {
     padding-left: var(--safe-left);
+  }
+
+  /* A barra inferior do celular (components/BarraInferior.tsx) fica acima da
+     barra de gesto do iPhone. */
+  .pb-safe {
+    padding-bottom: var(--safe-bottom);
   }
 
   .px-safe {
@@ -352,5 +498,23 @@
 
   .device-mobile::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/*
+ * TITULO DAS TELAS NO CELULAR (avaliacao de UX, 12/2026). Quase toda tela do
+ * painel abre com um `<h1 className="text-3xl">` e um icone de 32px: no
+ * celular o titulo quebrava em duas linhas e empurrava o primeiro numero para
+ * a metade de baixo da tela. Uma regra aqui, e nao `sm:text-3xl` em trinta
+ * arquivos: o tamanho do titulo e decisao da casca, nao de cada tela.
+ */
+@media (max-width: 639px) {
+  main h1.text-3xl {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+  main h1.text-3xl > svg.h-8 {
+    height: 1.5rem;
+    width: 1.5rem;
   }
 }

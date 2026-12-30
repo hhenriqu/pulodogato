@@ -75,9 +75,9 @@ export interface ItemDeLayout {
 export const SECOES_DO_PAINEL: SecaoDoPainel[] = [
   {
     id: "resumo",
-    titulo: "Os quatro números",
+    titulo: "Resultado do mês",
     descricao:
-      "Saldo das contas, o que entrou e saiu no mês e o custo fixo mensal",
+      "O resultado realizado com a curva dos últimos meses; em “Mais números”, receitas e despesas com previsão e o custo fixo",
   },
   // A faixa do topo do Resumo do Minhas Financas (07/11/2026): o saldo do
   // mes em tres passos, logo abaixo dos quatro numeros.
@@ -142,14 +142,14 @@ export const SECOES_DO_PAINEL: SecaoDoPainel[] = [
   },
   {
     id: "contas",
-    titulo: "Suas contas",
-    descricao: "O saldo de cada conta, uma a uma",
+    titulo: "Minhas contas & faturas",
+    descricao:
+      "O saldo em conta e o saldo de hoje de cada conta, com os cartões separados",
   },
-  {
-    id: "atalhos",
-    titulo: "Atalhos",
-    descricao: "Os quatro botões de acesso rápido no rodapé do painel",
-  },
+  // "atalhos" (os quatro botoes do rodape) saiu no redesenho de 12/2026: os
+  // quatro destinos ja estao no menu lateral, e duplica-los no fim da tela
+  // era a segunda navegacao da mesma pagina. Layout salvo com o id antigo
+  // perde so ele -- `normalizarLayout` descarta id desconhecido.
 ];
 
 /** O layout de fabrica: tudo visivel, na ordem do catalogo. */

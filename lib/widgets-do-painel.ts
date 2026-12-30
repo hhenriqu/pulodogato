@@ -43,6 +43,16 @@ export const CORES_DA_ROSCA = [
   "#06b6d4", "#ec4899", "#84cc16", "#f97316", "#6366f1",
 ];
 
+/**
+ * A paleta categorica da Visao Geral (redesenho de 12/2026): cobalto,
+ * esmeralda, coral, ambar e ardosia, nesta ordem -- a ultima e a de "Outras".
+ * Hex pelo mesmo motivo de `CORES_DA_ROSCA`; sao os valores de `--chart-1..5`
+ * do tema claro (app/globals.css), e servem aos dois temas.
+ */
+export const PALETA_DO_PAINEL = [
+  "#2563EB", "#10B981", "#E86A33", "#EAB308", "#64748B",
+] as const;
+
 /** A cor da fatia "Outras": neutra, para nao se passar por uma categoria. */
 export const COR_DE_OUTRAS = "#94a3b8";
 
@@ -103,6 +113,8 @@ export interface LancamentoDoRelatorio {
   valor: number;
   data: string;
   conta_id: string | null;
+  /** A rota devolve; a lista do painel usa para o circulo da categoria. */
+  categoria_id?: string | null;
   soma: boolean;
 }
 

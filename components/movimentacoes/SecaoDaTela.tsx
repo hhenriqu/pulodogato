@@ -58,6 +58,7 @@ import {
   Clock,
   CreditCard,
   Loader2,
+  Merge,
   Pencil,
   Repeat,
   // O SIGMA E A SOMA, e e o unico icone desta linha que diz "total" -- HMO-452.
@@ -89,6 +90,8 @@ import {
   podeConfirmar,
   podeEditar,
   podeExcluir,
+  podeFundirComPrevista,
+  ROTULO_DE_FUNDIR,
   podeMudarOsTotais,
   podePagarAFatura,
   rotuloDeConfirmar,
@@ -267,6 +270,11 @@ export interface AcoesDaLinha {
    * silencio com 200.
    */
   aoMudarOsTotais: (linha: LinhaDaTela) => void;
+  /**
+   * FUNDIR COM CONTA PREVISTA (090). Opcional porque so a lista de
+   * movimentacao abre o dialogo; sem a funcao o botao nao sai.
+   */
+  aoFundirComPrevista?: (linha: LinhaDaTela) => void;
   /** O id da linha cuja acao esta em curso, ou `null`. */
   agindo: string | null;
   /** Sem rede nenhuma acao sai: as tres sao escrita. */
@@ -337,6 +345,7 @@ function BotoesDaLinha({
   const pagar = podePagarAFatura(linha);
   const motivo = motivoSemEditar(linha);
   const mudarTotais = podeMudarOsTotais(linha);
+  const fundir = Boolean(acoes.aoFundirComPrevista) && podeFundirComPrevista(linha);
 
   // SEM NENHUMA ACAO, A LINHA DIZ POR QUE -- HMO-457.
   //
@@ -563,6 +572,21 @@ function BotoesDaLinha({
         </Button>
       )}
 
+      {fundir && (
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-8 w-8 p-0"
+          disabled={travado}
+          aria-disabled={travado || undefined}
+          onClick={() => acoes.aoFundirComPrevista?.(linha)}
+          aria-label={ROTULO_DE_FUNDIR}
+          title={tituloDoBotao(ROTULO_DE_FUNDIR, motivoTravado)}
+        >
+          <Merge className="h-4 w-4" />
+        </Button>
+      )}
+
       {excluir && (
         <Button
           size="sm"
@@ -603,7 +627,7 @@ function ColunasDaLinha({ linha }: { linha: LinhaDaTela }) {
     <>
       <span className="hidden w-36 shrink-0 md:block">
         {linha.categoria ? (
-          <span className="inline-block max-w-full truncate rounded-full bg-muted px-2 py-0.5 text-xs text-foreground">
+          <span className="inline-block max-w-full truncate rounded-full border px-2 py-0.5 text-xs font-medium text-muted-foreground">
             {linha.categoria}
           </span>
         ) : (
@@ -611,7 +635,20 @@ function ColunasDaLinha({ linha }: { linha: LinhaDaTela }) {
         )}
       </span>
       <span className="hidden w-36 shrink-0 truncate text-sm text-muted-foreground md:block">
-        {linha.conta ?? "—"}
+        {/* O DINHEIRO QUE JA ANDOU E NAO TEM CONTA: ele entra nos totais desta
+            tela, mas nao no saldo de nenhuma conta (a tela de Contas soma por
+            `account_id`). Sem a pilula, "—" se le como "nao se aplica". */}
+        {linha.conta ??
+          (linha.origem === "realizado" && !linha.de_grupo && podeEditar(linha) ? (
+            <span
+              data-sem-conta-vinculada
+              className="inline-block whitespace-nowrap rounded-full bg-aviso px-2 py-0.5 text-xs font-medium text-aviso-foreground"
+            >
+              Sem conta vinculada
+            </span>
+          ) : (
+            "—"
+          ))}
       </span>
       <span className="hidden w-14 shrink-0 text-sm tabular-nums text-muted-foreground md:block">
         {dataCurta(linha.data)}
@@ -649,7 +686,7 @@ function CabecalhoDaTabela() {
   return (
     <div
       aria-hidden="true"
-      className="hidden items-center gap-3 border-b border-border pb-2 text-xs font-medium text-muted-foreground md:flex"
+      className="hidden items-center gap-3 border-y border-divisoria bg-faixa px-6 py-2.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground md:flex"
     >
       <span className="w-5 shrink-0" />
       <span className="flex-1">Descrição</span>
@@ -698,9 +735,9 @@ function LinhaDaSecao({
   const conteudo = (
     <>
       <SituacaoDaLinha linha={linha} />
-      <div className="min-w-0 space-y-0.5 flex-1">
+      <div className="row-span-2 min-w-0 space-y-0.5 flex-1">
         {destinoDoCartao ? (
-          <p className="truncate font-medium">
+          <p className="truncate text-sm font-medium">
             <Link
               href={destinoDoCartao}
               className="text-foreground hover:underline"
@@ -709,7 +746,7 @@ function LinhaDaSecao({
             </Link>
           </p>
         ) : (
-          <p className="truncate font-medium text-foreground">{nome}</p>
+          <p className="truncate text-sm font-medium text-foreground">{nome}</p>
         )}
         <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">
@@ -829,14 +866,19 @@ function LinhaDaSecao({
         </p>
       </div>
       <ColunasDaLinha linha={linha} />
-      <p className="shrink-0 font-semibold md:w-28 md:text-right tabular-nums">
+      <p className="shrink-0 text-right font-semibold md:w-28 tabular-nums">
         {moeda(linha.valor)}
       </p>
     </>
   );
 
   const classe =
-    "flex items-start justify-between gap-3 border-b border-border py-2 last:border-0 md:items-center";
+    // No celular, GRADE de duas colunas (avaliacao de UX, 12/2026): o texto
+    // ocupa a coluna da esquerda nas duas linhas, o valor fica em cima a
+    // direita e os botoes embaixo dele. Em fila unica valor + tres botoes
+    // tomavam ~190px dos 343px e a descricao virava "Fatura Nu…", com data,
+    // categoria e conta descendo uma por linha.
+    "grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 border-b border-divisoria px-4 py-3 transition-colors last:border-0 hover:bg-faixa/70 sm:px-6 md:flex md:min-h-[56px] md:items-center md:justify-between md:py-2";
 
   // NENHUMA LINHA E `<a>` DESDE A HMO-311 -- e o que mudou foi a fatura.
   //
@@ -863,7 +905,7 @@ function LinhaDaSecao({
         toda linha -- com e sem botao. No celular `contents` some com a caixa e
         a linha fica como era.
       */}
-      <div className="contents md:flex md:w-32 md:shrink-0 md:justify-end">
+      <div className="col-start-2 flex justify-end md:w-32 md:shrink-0">
         <BotoesDaLinha linha={linha} acoes={acoes} />
       </div>
     </div>
@@ -954,9 +996,20 @@ export function SecaoDaTela({
     if (l.fatura) faturaPorChave.set(`${l.fatura.accountId}:${l.fatura.mes}`, l.valor);
   }
 
+  /**
+   * A PRIMEIRA LINHA REALIZADA SEM CONTA, para a dica do rodape. O dinheiro
+   * dela entra nos totais desta tela e em nenhum saldo da tela de Contas (que
+   * soma por `account_id`): e assim que "Receitas" mostra R$ 2.860 e o "Mes
+   * das contas" mostra R$ 0,00 no mesmo mes. A dica diz onde consertar.
+   */
+  const semConta = linhas.find(
+    (l) => l.origem === "realizado" && !l.conta && !l.de_grupo && podeEditar(l)
+  );
+  const hrefDoConserto = semConta ? acoes.hrefDeEdicao(semConta) : null;
+
   return (
-    <Card>
-      <CardHeader className="pb-2">
+    <Card className="overflow-hidden">
+      <CardHeader className="px-4 pb-3 pt-5 sm:px-6">
         <CardTitle className="flex items-center justify-between gap-2 text-base">
           <span className="flex items-center gap-2">
             {icone}
@@ -973,7 +1026,7 @@ export function SecaoDaTela({
         </CardTitle>
         <CardDescription>{subtitulo}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-0">
         {/*
           Enquanto a consulta corre, a lista sai da tela e da lugar a um
           indicador. Sem isto o vazio pisca como "Nenhum lançamento em outubro
@@ -981,14 +1034,14 @@ export function SecaoDaTela({
           lido.
         */}
         {carregando ? (
-          <div className="flex items-center justify-center py-6" aria-live="polite">
+          <div className="flex items-center justify-center px-6 py-6" aria-live="polite">
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
             <span className="sr-only">Carregando {titulo.toLowerCase()}</span>
           </div>
         ) : linhas.length === 0 ? (
-          <p className="py-4 text-sm text-muted-foreground">{vazio}</p>
+          <p className="px-4 pb-5 text-sm text-muted-foreground sm:px-6">{vazio}</p>
         ) : (
-          <div className="space-y-1">
+          <div>
             <CabecalhoDaTabela />
             {linhas.map((linha) => {
               const grupo = grupoDaLinha.get(linha.id);
@@ -1023,6 +1076,32 @@ export function SecaoDaTela({
               );
             })}
           </div>
+        )}
+        {semConta && !carregando && (
+          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-divisoria px-4 py-3.5 text-[13px] text-muted-foreground sm:px-6">
+            <AlertCircle className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <span>
+              Dica: vincule uma conta em &ldquo;{semConta.descricao ?? "Sem descrição"}&rdquo;
+              para que ela entre no saldo de Contas.
+            </span>
+            {hrefDoConserto ? (
+              <Link
+                href={hrefDoConserto as Route}
+                className="font-medium text-primary hover:underline"
+              >
+                Editar agora →
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className="font-medium text-primary hover:underline disabled:opacity-50"
+                disabled={!acoes.online || acoes.agindo !== null}
+                onClick={() => acoes.aoEditar(semConta)}
+              >
+                Editar agora →
+              </button>
+            )}
+          </p>
         )}
       </CardContent>
     </Card>

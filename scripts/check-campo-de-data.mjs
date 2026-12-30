@@ -118,8 +118,11 @@ const PERMITIDO = "components/ui/campo-de-data.tsx";
  *
  * 18 -> 19: a fila de importacao de extrato deixa corrigir a data de cada
  * linha antes de confirmar (issue #447, app/(dashboard)/dashboard/statements).
+ *
+ * 19 -> 21: a tela de uma pessoa (091, app/(dashboard)/dashboard/pessoas/[id])
+ * tem a data do acerto ("Lara me pagou") e a de "Lara pagou por mim".
  */
-const CHAMADAS_ESPERADAS = 19;
+const CHAMADAS_ESPERADAS = 21;
 
 const ATRIBUTO_DE_DATA = /type\s*=\s*(?:["']date["']|\{\s*["']date["']\s*\})/gi;
 
