@@ -53,6 +53,10 @@ import {
   MENSAGEM_DA_CONTA_DO_FECHAMENTO,
 } from "@/lib/conta-do-fechamento";
 import {
+  ehContaDoMesDaPessoa,
+  MENSAGEM_DA_CONTA_DO_MES_DA_PESSOA,
+} from "@/lib/services/acerto-com-pessoa";
+import {
   ehContaDaDivisaoComPessoa,
   MENSAGEM_DA_CONTA_DA_DIVISAO,
 } from "@/lib/conta-da-divisao";
@@ -176,6 +180,14 @@ export async function PATCH(
 
     if (!atual) {
       return NextResponse.json({ error: "Conta prevista não encontrada" }, { status: 404 });
+    }
+
+    // Nem a conta do mes de uma pessoa: ela e o saldo do razao (091, RN026).
+    if (ehContaDoMesDaPessoa(atual)) {
+      return NextResponse.json(
+        { error: MENSAGEM_DA_CONTA_DO_MES_DA_PESSOA },
+        { status: 409 }
+      );
     }
 
     // A conta do fechamento do grupo nao se edita nem se apaga (068, RN019).
@@ -414,6 +426,14 @@ export async function DELETE(
 
     if (!atual) {
       return NextResponse.json({ error: "Conta prevista não encontrada" }, { status: 404 });
+    }
+
+    // Nem a conta do mes de uma pessoa: ela e o saldo do razao (091, RN026).
+    if (ehContaDoMesDaPessoa(atual)) {
+      return NextResponse.json(
+        { error: MENSAGEM_DA_CONTA_DO_MES_DA_PESSOA },
+        { status: 409 }
+      );
     }
 
     // A conta do fechamento do grupo nao se edita nem se apaga (068, RN019).

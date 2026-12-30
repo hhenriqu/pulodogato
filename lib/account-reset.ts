@@ -241,6 +241,16 @@ export const PLANO_DE_RESET: PassoDeReset[] = [
       { coluna: "group_id", quando: "preenchida", motivo: "orçamento de grupo" },
     ],
   },
+  // Antes das contas previstas: apagar a pessoa leva o razao com ela e a
+  // conta do mes dela (CASCADE da 091), que a trava da 091 recusaria apagar
+  // pelo passo das contas previstas.
+  {
+    tabela: "pessoas",
+    coluna: "owner_id",
+    rotulo: "Pessoas",
+    apontaPara: [],
+    ficam: [],
+  },
   {
     tabela: "scheduled_transactions",
     coluna: "user_id",
