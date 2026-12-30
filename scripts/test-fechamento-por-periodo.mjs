@@ -25,6 +25,8 @@ const {
   periodoQueTerminaEm,
   periodoParaFechar,
   fecharPeriodo,
+  dobrarResponsaveis,
+  partesDosSemConta,
   TOLERANCIA_DO_CRON,
 } = await import("../.tmp-fechamento-por-periodo/fechamento-por-periodo.js");
 
@@ -305,7 +307,7 @@ test("periodo sem despesa fecha em zero, sem conta nenhuma", () => {
 // -----------------------------------------------------
 // A leitura: o que ainda nao fechou
 // -----------------------------------------------------
-function dubleDaCasa({ rpc, acertosExtras = [], alocacoes = [] } = {}) {
+function dubleDaCasa({ rpc, acertosExtras = [], alocacoes = [], membrosExtras = [], pessoaLancamentos, laisSemConta = false } = {}) {
   const d = criarDuble({
     tabelas: {
       group_closing_items: [
@@ -332,10 +334,14 @@ function dubleDaCasa({ rpc, acertosExtras = [], alocacoes = [] } = {}) {
       group_settlement_allocations: alocacoes,
       group_members: [
         { group_id: CASA, user_id: HELIO, joined_at: "2026-01-01", percentage: 50, status: "active" },
-        { group_id: CASA, user_id: LAIS, joined_at: "2026-01-02", percentage: 30, status: "active" },
+        ...(laisSemConta
+          ? []
+          : [{ group_id: CASA, user_id: LAIS, joined_at: "2026-01-02", percentage: 30, status: "active" }]),
         { group_id: CASA, user_id: LETICIA, joined_at: "2026-01-03", percentage: 20, status: "active" },
+        ...membrosExtras,
       ],
-      expense_groups: [{ id: CASA, default_split_type: "percentage", closing_day: 9 }],
+      expense_groups: [{ id: CASA, name: "Casa", default_split_type: "percentage", closing_day: 9 }],
+      ...(pessoaLancamentos ? { pessoa_lancamentos: pessoaLancamentos } : {}),
       group_closings: [{ group_id: CASA, period_end: "2026-10-09" }],
     },
   });
@@ -458,4 +464,92 @@ test("fecharOGrupo: a recusa do banco sobe como erro, para o cron registrar", as
     fecharOGrupo(client, { id: CASA, closing_day: 9 }, "2026-11-09"),
     /as contas nao sao os saldos/
   );
+});
+
+// -----------------------------------------------------
+// O participante sem conta na casa que fecha (092, RN026.7)
+// -----------------------------------------------------
+test("dobrarResponsaveis: o peso de quem nao tem conta entra no do responsavel", () => {
+  const membros = [
+    { user_id: HELIO, peso: 5000 },
+    { user_id: LETICIA, peso: 2000 },
+  ];
+  const semConta = [
+    { chave: "sem-conta:m1", responsavel_user_id: HELIO, pessoa_id: "p-lais", peso: 3000 },
+    // Responsavel que saiu do grupo: o peso nao vai para ninguem.
+    { chave: "sem-conta:m2", responsavel_user_id: BIA, pessoa_id: "p-joao", peso: 1000 },
+  ];
+  assert.deepEqual(dobrarResponsaveis(membros, semConta), [
+    { user_id: HELIO, peso: 8000 },
+    { user_id: LETICIA, peso: 2000 },
+  ]);
+});
+
+test("partesDosSemConta: o exemplo da 092 -- R$ 2.000 em 50/30/20, a Lais sem conta deve R$ 600", () => {
+  const partes = partesDosSemConta(
+    2000,
+    [
+      { user_id: HELIO, peso: 5000 },
+      { user_id: LETICIA, peso: 2000 },
+    ],
+    [{ chave: "sem-conta:m1", responsavel_user_id: HELIO, pessoa_id: "p-lais", peso: 3000 }]
+  );
+  assert.deepEqual(partes, [{ pessoa_id: "p-lais", responsavel_user_id: HELIO, valor: 600 }]);
+
+  // E o fechamento, dobrado, fecha em zero com so quem tem conta.
+  const f = fecharPeriodo({
+    despesas: [{ transaction_id: "t1", pagador_user_id: HELIO, valor: 2000, data: "2026-11-05" }],
+    acertos: [],
+    membros: [
+      { user_id: HELIO, peso: 8000 },
+      { user_id: LETICIA, peso: 2000 },
+    ],
+    fim: "2026-11-09",
+  });
+  assert.deepEqual(f.contas, [
+    { user_id: HELIO, tipo: "income", valor: 400 },
+    { user_id: LETICIA, tipo: "expense", valor: 400 },
+  ]);
+});
+
+test("partesDosSemConta: sem pessoa, sem responsavel entre os membros ou sem total, nada", () => {
+  const membros = [{ user_id: HELIO, peso: 1 }];
+  assert.deepEqual(
+    partesDosSemConta(100, membros, [{ chave: "s", responsavel_user_id: HELIO, pessoa_id: null, peso: 1 }]),
+    []
+  );
+  assert.deepEqual(
+    partesDosSemConta(100, membros, [{ chave: "s", responsavel_user_id: BIA, pessoa_id: "p", peso: 1 }]),
+    []
+  );
+  assert.deepEqual(
+    partesDosSemConta(0, membros, [{ chave: "s", responsavel_user_id: HELIO, pessoa_id: "p", peso: 1 }]),
+    []
+  );
+});
+
+test("fecharOGrupo com a Lais sem conta: o Helio responde por ela, e a parte dela vai para Pessoas", async () => {
+  const pessoaLancamentos = [];
+  const { client, chamadas } = dubleDaCasa({
+    // A Lais com conta sai; entra a Lais sem conta, pela qual o Helio responde.
+    laisSemConta: true,
+    membrosExtras: [
+      { id: "m-lais", group_id: CASA, user_id: null, joined_at: "2026-01-04", percentage: 30, status: "active",
+        participa_da_divisao: true, responsavel_user_id: HELIO, pessoa_id: "p-lais" },
+    ],
+    pessoaLancamentos,
+  });
+  const r = await fecharOGrupo(client, { id: CASA, closing_day: 9 }, "2026-11-09");
+  assert.equal(r.desfecho, "fechado");
+  const membrosDaFoto = chamadas[0].args.p_fechamento.membros.map((m) => m.user_id);
+  assert.ok(!membrosDaFoto.some((id) => String(id).startsWith("sem-conta:")),
+    "quem nao tem conta nao vai para a foto do banco");
+  const partes = pessoaLancamentos.filter((l) => l.group_closing_id === "novo-fechamento");
+  assert.equal(partes.length, 1);
+  assert.equal(partes[0].pessoa_id, "p-lais");
+  assert.equal(partes[0].owner_id, HELIO);
+  assert.equal(partes[0].tipo, "eu_paguei");
+  assert.equal(partes[0].competencia, "2026-11-01");
+  assert.equal(partes[0].descricao, "Parte em Casa (10/10 a 09/11)");
+  assert.ok(partes[0].valor > 0);
 });

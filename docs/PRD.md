@@ -44,6 +44,7 @@
 | 2.23 | 22/11/2026 | RN004.12 e RN004.13 novas: a composição da fatura (fixo, assinaturas, parcelado, esporádico) em rosca, e o total para quitar os cartões, que o Custo de vida pode somar à reserva | Helio |
 | 2.24 | 23/11/2026 | RN005.3 e RN005.4 novas: a parcela importada da fatura leva as seguintes (o TOTAL para quitar passa a ver a compra inteira), e o extrato do C6 ou do Mercado Pago sem conta escolhida acha ou cria a conta ou o cartão (migration 089) | Helio |
 | 2.25 | 30/12/2026 | RN026 nova: pessoas fora do app. Uma lista de pessoas só com o nome (vínculo com a conta do app opcional), a parte de cada uma na despesa, o que ela pagou por mim, o resumo do mês por pessoa e uma conta prevista por pessoa por mês ("A receber de <pessoa> — <mês>") | Helio |
+| 2.26 | 30/12/2026 | RN025.5 e RN026.7: participante sem conta na casa que fecha. Quem o adiciona responde por ele no fechamento, e a parte dele vai para as Pessoas do responsável | Helio |
 
 > **O que a versão 2.0 corrigiu.** Até aqui esta PRD descrevia um app de carteira
 > de investimentos: o problema era "investidores pessoa física", as personas eram
@@ -941,10 +942,12 @@ O Resultado de cada um fecha na responsabilidade, e a soma dá os R$ 2.000.
 - RN025.4 O participante sem conta sai do grupo pelo admin, e só enquanto não
   tem histórico (nenhuma parte, despesa paga ou acerto). Com histórico, primeiro
   se acerta.
-- RN025.5 Nesta versão, grupo com dia de fechamento (RN018) não recebe
-  participante sem conta nem despesa paga por outro, e o dia de fechamento não
-  pode ser ligado num grupo que já os tem: o fechamento gera uma conta para
-  cada pessoa com conta e só lê despesa lançada numa conta.
+- RN025.5 Grupo com dia de fechamento (RN018) recebe participante sem conta
+  (092): quem o adiciona **responde por ele**. No fechamento, o peso dele
+  soma ao do responsável, que recebe a conta "Fechamento" com as duas partes,
+  e a parte do participante sem conta vai para as Pessoas do responsável
+  (RN026.7). O responsável não muda depois. Despesa paga por outro continua
+  fora do grupo que fecha: o fechamento só lê despesa lançada numa conta.
 - RN025.6 Ficam para entregas próprias: a parte de quem tem conta numa despesa
   paga por outro entrar no Resultado do mês, e o participante sem conta
   "virar" a conta que ele criar depois.
@@ -974,11 +977,15 @@ O Resultado de cada um fecha na responsabilidade, e a soma dá os R$ 2.000.
   quando ela deve, "Pagamento a <pessoa> — <mês>" quando eu devo, vencendo no
   último dia do mês. Saldo zero: a conta sai. A conta não se edita, não se pula
   e não se apaga pela agenda; o Receber/Pagar dela é o acerto do RN026.4.
-- RN026.6 Ficam para a próxima entrega: a pessoa sem conta dentro de grupo,
-  inclusive na casa que fecha (tirar a RN025.5), com a parte dela nos grupos
-  somando no resumo da pessoa; dividir a fixa, a prevista e a parcelada com
-  pessoas; a tela do lado de quem está vinculado; e as conexões que já
-  dividem virando pessoas vinculadas.
+- RN026.6 Ficam para a próxima entrega: dividir a fixa, a prevista e a
+  parcelada com pessoas; a tela do lado de quem está vinculado; e as conexões
+  que já dividem virando pessoas vinculadas.
+- RN026.7 Participante sem conta num grupo (092) é uma pessoa da lista de
+  quem o adicionou: a mesma pessoa pelo nome, ou uma nova. Na casa que fecha,
+  cada fechamento lança a parte dela no período ("Parte em <grupo> (dd/mm a
+  dd/mm)") no razão da pessoa, no mês do fim do período, uma vez por
+  fechamento, e ela entra na conta do mês do RN026.5. No grupo sem
+  fechamento, o saldo dela continua na tela do grupo (RN025).
 ---
 
 ## Arquitetura técnica

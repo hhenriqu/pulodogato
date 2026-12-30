@@ -29,8 +29,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { valorDoFechamento } from "@/lib/fechamento-do-grupo";
 import { divisaoDoPeriodo, type DivisaoDoPeriodo } from "@/lib/divisao-configurada";
 import {
+  dobrarResponsaveis,
   fecharPeriodo,
+  partesDosSemConta,
   periodoParaFechar,
+  type ParteDoSemConta,
+  type SemContaComPeso,
   type AcertoDoPeriodo,
   type DespesaDoPeriodo,
   type FechamentoDoPeriodo,
@@ -164,17 +168,46 @@ export async function lerOQueNaoFechou(
 export async function lerMembrosComPeso(
   client: SupabaseClient,
   groupId: string
-): Promise<{ membros: MembroDoPeriodo[]; divisao: DivisaoDoPeriodo }> {
+): Promise<{
+  membros: MembroDoPeriodo[];
+  divisao: DivisaoDoPeriodo;
+  /** Antes de dobrar: so quem tem conta, com o proprio peso. */
+  membrosSemDobrar: MembroDoPeriodo[];
+  /** Os participantes sem conta que dividem e tem responsavel (092). */
+  semConta: SemContaComPeso[];
+}> {
+  // `*` e nao a lista: `responsavel_user_id` e `pessoa_id` sao da 092, e o
+  // deploy chega antes da colagem. Sem as colunas, ninguem tem responsavel e o
+  // fechamento fica como era.
   const { data: membrosCrus, error: erroMembros } = await client
     .from("group_members")
-    .select("user_id, joined_at, percentage")
+    .select("*")
     .eq("group_id", groupId)
     .eq("status", "active")
     .order("joined_at", { ascending: true })
     .order("user_id", { ascending: true });
   if (erroMembros) throw new Error(`group_members: ${erroMembros.message}`);
 
-  const ativos = (membrosCrus ?? []).filter((m) => m.user_id);
+  type Linha = {
+    id: string;
+    user_id: string | null;
+    percentage: unknown;
+    participa_da_divisao?: boolean | null;
+    responsavel_user_id?: string | null;
+    pessoa_id?: string | null;
+  };
+  const linhas = (membrosCrus ?? []) as Linha[];
+  const ativos = linhas.filter((m) => m.user_id);
+  const idsComConta = new Set(ativos.map((m) => m.user_id as string));
+  // O participante sem conta entra no rateio so com responsavel ativo no
+  // grupo (092). O dependente (participa_da_divisao falso, 079) nao entra.
+  const semContaCrus = linhas.filter(
+    (m) =>
+      !m.user_id &&
+      m.participa_da_divisao !== false &&
+      m.responsavel_user_id &&
+      idsComConta.has(m.responsavel_user_id)
+  );
 
   const { data: grupo } = await client
     .from("expense_groups")
@@ -182,17 +215,33 @@ export async function lerMembrosComPeso(
     .eq("id", groupId)
     .maybeSingle();
 
-  const divisao = divisaoDoPeriodo(grupo?.default_split_type, ativos);
+  const todos = [
+    ...ativos.map((m) => ({ user_id: m.user_id as string, percentage: m.percentage })),
+    ...semContaCrus.map((m) => ({ user_id: `sem-conta:${m.id}`, percentage: m.percentage })),
+  ];
+  const divisaoDeTodos = divisaoDoPeriodo(grupo?.default_split_type, todos);
+  const membrosSemDobrar: MembroDoPeriodo[] = ativos.map((m, i) => ({
+    user_id: m.user_id as string,
+    peso: divisaoDeTodos.pesos[i].peso,
+  }));
+  const semConta: SemContaComPeso[] = semContaCrus.map((m, i) => ({
+    chave: `sem-conta:${m.id}`,
+    responsavel_user_id: m.responsavel_user_id as string,
+    pessoa_id: m.pessoa_id ?? null,
+    peso: divisaoDeTodos.pesos[ativos.length + i].peso,
+  }));
+  const membros = dobrarResponsaveis(membrosSemDobrar, semConta);
+
   return {
-    membros: ativos.map((m, i) => ({
-      user_id: m.user_id,
-      peso: divisao.pesos[i].peso,
-    })),
-    divisao,
+    membros,
+    // A divisao que a tela mostra e a que o fechamento usa: por quem tem conta,
+    // com o peso de quem nao tem somado ao responsavel.
+    divisao: { ...divisaoDeTodos, pesos: membros.map((m) => ({ user_id: m.user_id, peso: m.peso })) },
+    membrosSemDobrar,
+    semConta,
   };
 }
 
-/** O `period_end` do fechamento mais recente do grupo, ou `null`. */
 export async function ultimoFimFechado(
   client: SupabaseClient,
   groupId: string
@@ -212,12 +261,63 @@ export async function calcularPeriodo(
   client: SupabaseClient,
   groupId: string,
   fim: string
-): Promise<FechamentoDoPeriodo> {
-  const [{ despesas, acertos }, { membros }] = await Promise.all([
+): Promise<FechamentoDoPeriodo & { partesSemConta: ParteDoSemConta[] }> {
+  const [{ despesas, acertos }, { membros, membrosSemDobrar, semConta }] = await Promise.all([
     lerOQueNaoFechou(client, groupId),
     lerMembrosComPeso(client, groupId),
   ]);
-  return fecharPeriodo({ despesas, acertos, membros, fim });
+  const fechamento = fecharPeriodo({ despesas, acertos, membros, fim });
+  return {
+    ...fechamento,
+    partesSemConta: partesDosSemConta(fechamento.total, membrosSemDobrar, semConta),
+  };
+}
+
+/**
+ * A parte de cada participante sem conta vira, no razao de quem responde por
+ * ele, um "eu_paguei" do mes do fechamento (092). Idempotente pelo indice
+ * `pessoa_lancamentos_fechamento_key`: o que ja esta gravado nao entra de novo.
+ * Uma falha aqui nao desfaz o fechamento -- as contas do grupo ja estao certas;
+ * volta como erro para o cron registrar.
+ */
+async function registrarPartesSemConta(
+  admin: SupabaseClient,
+  groupId: string,
+  closingId: string,
+  periodo: Periodo,
+  partes: ParteDoSemConta[]
+): Promise<void> {
+  if (partes.length === 0) return;
+  const { data: jaGravadas, error: erroLeitura } = await admin
+    .from("pessoa_lancamentos")
+    .select("pessoa_id")
+    .eq("group_closing_id", closingId);
+  if (erroLeitura) throw new Error(`pessoa_lancamentos: ${erroLeitura.message}`);
+  const gravadas = new Set((jaGravadas ?? []).map((l) => l.pessoa_id as string));
+
+  const { data: grupo } = await admin
+    .from("expense_groups")
+    .select("name")
+    .eq("id", groupId)
+    .maybeSingle();
+  const dia = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+  const descricao = `Parte em ${grupo?.name ?? "grupo"} (${dia(periodo.inicio)} a ${dia(periodo.fim)})`;
+
+  const novas = partes
+    .filter((p) => !gravadas.has(p.pessoa_id))
+    .map((p) => ({
+      owner_id: p.responsavel_user_id,
+      pessoa_id: p.pessoa_id,
+      tipo: "eu_paguei",
+      competencia: `${periodo.fim.slice(0, 7)}-01`,
+      data: periodo.fim,
+      descricao,
+      valor: p.valor,
+      group_closing_id: closingId,
+    }));
+  if (novas.length === 0) return;
+  const { error } = await admin.from("pessoa_lancamentos").insert(novas);
+  if (error) throw new Error(`pessoa_lancamentos (partes sem conta): ${error.message}`);
 }
 
 /** O que aconteceu com um grupo numa execucao do cron. */
@@ -264,6 +364,8 @@ export async function fecharOGrupo(
 
   // NULL e o periodo que outra execucao fechou primeiro: a UNIQUE da 067.
   if (!data) return { group_id: grupo.id, desfecho: "ja_fechado", periodo };
+
+  await registrarPartesSemConta(admin, grupo.id, data as string, periodo, fechamento.partesSemConta);
 
   return {
     group_id: grupo.id,

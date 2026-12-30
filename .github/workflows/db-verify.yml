@@ -6443,6 +6443,21 @@ jobs:
       - name: Pessoas -- a parte pura
         run: npm run test:pessoas
 
+      # =====================================================================
+      # 092 -- a pessoa sem conta no grupo, inclusive na casa que fecha
+      # =====================================================================
+      # Quem adiciona o participante sem conta responde por ele; ele e uma
+      # pessoa da lista do responsavel, e a parte dele no fechamento vai para
+      # o razao da pessoa (group_closing_id).
+      - name: 092_pessoa_sem_conta_no_grupo
+        run: $PSQL -f database/migrations/092_pessoa_sem_conta_no_grupo.sql
+
+      - name: 092 e idempotente
+        run: $PSQL -f database/migrations/092_pessoa_sem_conta_no_grupo.sql
+
+      - name: Pessoa sem conta no grupo
+        run: $PSQL -f database/tests/092_pessoa_sem_conta_no_grupo_test.sql
+
       # A metade TypeScript: a leitura dos dois CSVs do C6 (sinal da fatura,
       # parcela no mes da fatura, fingerprint com a parcela), a do CSV do
       # Mercado Pago (REFERENCE_ID, conferencia com o resumo) e a sugestao de
@@ -6919,6 +6934,15 @@ jobs:
 
       - name: Nenhuma view escapa da RLS, depois da 077 recolada
         run: $PSQL -f database/tests/view_security_invoker_test.sql
+
+      # A 077 recolada acima volta as duas guardas do PDG77 ao texto dela, que
+      # recusa todo membro sem conta no grupo que fecha. Em producao a ordem e
+      # 077 -> 092; recolar a 092 devolve o "quem adiciona responde por ele".
+      - name: 092 recolada depois da 077 (a ordem de producao)
+        run: $PSQL -f database/migrations/092_pessoa_sem_conta_no_grupo.sql
+
+      - name: Pessoa sem conta no grupo, depois da 077 recolada
+        run: $PSQL -f database/tests/092_pessoa_sem_conta_no_grupo_test.sql
 
       # A TRAVESSA DE ARQUIVAR O GRUPO (HMO-426)
       # ----------------------------------------
