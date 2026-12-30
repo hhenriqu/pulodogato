@@ -3337,7 +3337,7 @@ jobs:
       - name: Acerto de contas simplificado
         run: npm run test:settlement
 
-      - name: "Voce emprestou / voce deve" na lista do grupo
+      - name: '"Voce emprestou / voce deve" na lista do grupo'
         run: npm run test:minha-parte-na-conta
 
       # A outra ponta do mesmo dinheiro (HMO-175): a view group_member_balances
