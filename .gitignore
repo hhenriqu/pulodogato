@@ -756,6 +756,7 @@ next-env.d.ts
 /.tmp-cron-le-zero/
 /.tmp-vinculo-da-prevista/
 /.tmp-conta-da-conexao/
+/.tmp-pessoas/
 /.tmp-tipo-do-grupo/
 /.tmp-resultado-da-casa/
 

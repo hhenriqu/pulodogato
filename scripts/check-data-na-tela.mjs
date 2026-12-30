@@ -168,7 +168,11 @@ const FUNCOES_CERTAS = ["dataNaTela", "dataCurtaNaTela"];
  * DE 14 PARA 15: o vencimento de cada conta prevista no dialogo de fundir um
  * lancamento com ela (090, components/vinculo/DialogoDeFundirComPrevista.tsx).
  */
-const CHAMADAS_ESPERADAS = 15;
+/*
+ * DE 15 PARA 16: a data de cada lancamento no mes de uma pessoa (091,
+ * app/(dashboard)/dashboard/pessoas/[id]/page.tsx).
+ */
+const CHAMADAS_ESPERADAS = 16;
 
 /**
  * `formatDate` de lib/utils.ts, que recebe `settled_on` e `today_rate_date`

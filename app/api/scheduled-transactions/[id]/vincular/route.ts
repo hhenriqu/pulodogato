@@ -45,6 +45,10 @@ import {
   ehContaDoFechamento,
   MENSAGEM_DA_CONTA_DO_FECHAMENTO,
 } from "@/lib/conta-do-fechamento";
+import {
+  ehContaDoMesDaPessoa,
+  MENSAGEM_DA_CONTA_DO_MES_DA_PESSOA,
+} from "@/lib/services/acerto-com-pessoa";
 
 const COLUNAS_DO_LANCAMENTO =
   "id, user_id, amount, transaction_date, transaction_type, category_id, description";
@@ -83,9 +87,18 @@ export async function GET(
     // do grupo se quita pelo acerto, nao por vinculo (068, RN019).
     const { data: origem } = await supabase
       .from("scheduled_transactions")
-      .select("group_closing_id")
+      .select("*")
       .eq("id", params.id)
-      .maybeSingle<{ group_closing_id: string | null }>();
+      .maybeSingle<{ group_closing_id: string | null; pessoa_id?: string | null }>();
+
+    // A conta do mes de uma pessoa se acerta em Pessoas (091, RN026): o
+    // vinculo a marcaria como paga, e ela e o saldo do mes.
+    if (ehContaDoMesDaPessoa(origem)) {
+      return NextResponse.json(
+        { error: MENSAGEM_DA_CONTA_DO_MES_DA_PESSOA },
+        { status: 409 }
+      );
+    }
 
     if (ehContaDoFechamento(origem)) {
       return NextResponse.json(

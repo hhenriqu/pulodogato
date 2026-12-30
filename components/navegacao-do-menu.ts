@@ -411,6 +411,14 @@ export const menuAgrupado: EntradaDoMenu[] = [
         icon: Users,
         requiredFeature: "expense_groups",
       },
+      // "Pessoas" entrou na 091 (RN026): dividir contas com quem nao usa o app
+      // e ver quanto cada um deve no mes. Sem `requiredFeature`: e o caminho de
+      // quem divide a casa sem montar grupo, e nao consome nada alem do banco.
+      {
+        name: "Pessoas",
+        href: "/dashboard/pessoas",
+        icon: HandCoins,
+      },
     ],
   },
   {

@@ -722,6 +722,29 @@
     "transaction_count",
     "user_id"
   ],
+  "pessoa_lancamentos": [
+    "competencia",
+    "created_at",
+    "data",
+    "descricao",
+    "id",
+    "owner_id",
+    "percentual",
+    "pessoa_id",
+    "tipo",
+    "transaction_id",
+    "updated_at",
+    "valor"
+  ],
+  "pessoas": [
+    "ativa",
+    "created_at",
+    "id",
+    "nome",
+    "owner_id",
+    "updated_at",
+    "usuario_id"
+  ],
   "planned_vs_actual": [
     "actual_expense",
     "actual_income",
@@ -826,6 +849,7 @@
     "account_id",
     "amount",
     "category_id",
+    "competencia_da_pessoa",
     "contraparte_id",
     "created_at",
     "currency",
@@ -838,6 +862,7 @@
     "id",
     "notes",
     "paid_date",
+    "pessoa_id",
     "recurring_rule_id",
     "scheduled_split_id",
     "status",

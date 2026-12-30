@@ -103,6 +103,11 @@ O que a família precisa e **não tem**:
   `expense_groups.group_kind` é `casa` ou `evento`, separado de `group_type`
   (que é a regra de entrada, público ou privado). Os grupos com `closing_day`
   viraram casa.
+- **Pessoas fora do app.** Feito em parte na 091 (RN026): a lista de
+  pessoas só com o nome, a parte de cada uma na despesa avulsa, o resumo do
+  mês por pessoa e a conta "A receber de <pessoa> — <mês>"
+  (`app/(dashboard)/dashboard/pessoas`, `lib/pessoas.ts`). Falta a pessoa sem
+  conta na casa que fecha e a fixa/prevista divididas com pessoas.
 - **Escolher entre grupo e conexão.** Para duas pessoas que dividem a casa,
   os dois caminhos fazem quase a mesma coisa com tabelas, telas e regras
   diferentes (ver duplicações, seção 4).

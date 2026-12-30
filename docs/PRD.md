@@ -43,6 +43,7 @@
 | 2.22 | 07/11/2026 | RN019.7 nova e RN021.6 reescrita: a aba Receitas mostra quem paga o "A receber do grupo" com o botão Recebi, e a aba Despesas mostra a parcela cheia do MyBank fora do total | Helio |
 | 2.23 | 22/11/2026 | RN004.12 e RN004.13 novas: a composição da fatura (fixo, assinaturas, parcelado, esporádico) em rosca, e o total para quitar os cartões, que o Custo de vida pode somar à reserva | Helio |
 | 2.24 | 23/11/2026 | RN005.3 e RN005.4 novas: a parcela importada da fatura leva as seguintes (o TOTAL para quitar passa a ver a compra inteira), e o extrato do C6 ou do Mercado Pago sem conta escolhida acha ou cria a conta ou o cartão (migration 089) | Helio |
+| 2.25 | 30/12/2026 | RN026 nova: pessoas fora do app. Uma lista de pessoas só com o nome (vínculo com a conta do app opcional), a parte de cada uma na despesa, o que ela pagou por mim, o resumo do mês por pessoa e uma conta prevista por pessoa por mês ("A receber de <pessoa> — <mês>") | Helio |
 
 > **O que a versão 2.0 corrigiu.** Até aqui esta PRD descrevia um app de carteira
 > de investimentos: o problema era "investidores pessoa física", as personas eram
@@ -948,6 +949,36 @@ O Resultado de cada um fecha na responsabilidade, e a soma dá os R$ 2.000.
   paga por outro entrar no Resultado do mês, e o participante sem conta
   "virar" a conta que ele criar depois.
 
+
+### RN026 — Pessoas fora do app ✅ **(banco + tela)** — migration 091
+
+- RN026.1 Cada usuário tem a sua lista de **Pessoas**: só o nome (até 80
+  letras, sem repetir). O vínculo com uma conta do app é opcional, pode ser
+  feito depois, e só com quem já é conexão aceita ou divide um grupo ativo.
+  Vinculada, a pessoa lê o que o dono registrou com ela; nunca escreve.
+- RN026.2 Na despesa avulsa sem grupo, "Dividir com pessoas" dá a parte de
+  cada pessoa em %. Quem pagou continua com a despesa inteira (RN020.2). A
+  parte segue a despesa: editar valor, data ou cotação refaz a parte; a
+  despesa que ganha grupo ou vira receita perde as partes; apagar a despesa
+  apaga as partes. Nesta versão a fixa, a prevista e a parcelada não se
+  dividem com pessoas.
+- RN026.3 "<Pessoa> pagou por mim" registra a minha parte do que ela pagou,
+  sem mexer nas minhas contas, e abate do que ela me deve no mês.
+- RN026.4 O acerto ("<pessoa> me pagou" ou "eu paguei a <pessoa>") lança o
+  dinheiro na conta escolhida, nas categorias reservadas "Recebimento de
+  pessoa" e "Pagamento a pessoa" (070), e abate o saldo do mês escolhido (por
+  padrão o mais antigo em aberto). Apagar o lançamento desfaz o acerto.
+- RN026.5 O saldo do mês é: paguei por ela + paguei a ela − ela pagou por
+  mim − ela me pagou. Cada par pessoa × mês com saldo tem **uma** conta
+  prevista (decisão do Helio, 30/12/2026): "A receber de <pessoa> — <mês>"
+  quando ela deve, "Pagamento a <pessoa> — <mês>" quando eu devo, vencendo no
+  último dia do mês. Saldo zero: a conta sai. A conta não se edita, não se pula
+  e não se apaga pela agenda; o Receber/Pagar dela é o acerto do RN026.4.
+- RN026.6 Ficam para a próxima entrega: a pessoa sem conta dentro de grupo,
+  inclusive na casa que fecha (tirar a RN025.5), com a parte dela nos grupos
+  somando no resumo da pessoa; dividir a fixa, a prevista e a parcelada com
+  pessoas; a tela do lado de quem está vinculado; e as conexões que já
+  dividem virando pessoas vinculadas.
 ---
 
 ## Arquitetura técnica
