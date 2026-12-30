@@ -50,7 +50,7 @@ export function chaveDoPagamento(pagamentoId: string): string {
   return `pagamento:${pagamentoId}`;
 }
 
-/** A descricao da receita de quem recebe: "Recebido de Helio" (+ o que ele escreveu). */
+/** A descricao da receita de quem recebe: "Recebido de Igor" (+ o que ele escreveu). */
 export function descricaoDoRecebimento(
   pagadorNome: string,
   descricaoDoPagador?: string | null

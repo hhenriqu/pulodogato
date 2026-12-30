@@ -25,7 +25,7 @@ import {
 // Normalizacao: o par com o LOWER(btrim(...)) da migration 039
 // ---------------------------------------------------------------------------
 test("grava sem espaco em volta e preserva a caixa digitada", () => {
-  assert.equal(alvoParaGravar("  Leticia@Gmail.com "), "Leticia@Gmail.com");
+  assert.equal(alvoParaGravar("  Luciana@Gmail.com "), "Luciana@Gmail.com");
   assert.equal(alvoParaGravar("ja@limpo.com"), "ja@limpo.com");
 });
 
@@ -38,7 +38,7 @@ test("alvoParaGravar nao quebra com valor ausente", () => {
 });
 
 test("a comparacao ignora caixa e espaco, igual ao LOWER(btrim()) do Postgres", () => {
-  assert.equal(alvoParaComparar(" Leticia@TEST.local "), "leticia@test.local");
+  assert.equal(alvoParaComparar(" Luciana@TEST.local "), "luciana@test.local");
   assert.equal(
     alvoParaComparar("MESMO@email.com"),
     alvoParaComparar("mesmo@EMAIL.com")
@@ -125,11 +125,11 @@ test("invite_target nulo no banco nao casa com email vazio por acidente", () => 
 test("com conta, a mensagem diz que o convite JA esta no app da pessoa", () => {
   const msg = mensagemDeConvite({
     invitedUserId: CONTA,
-    nomeConvidado: "Leticia",
-    alvo: "leticia@test.local",
+    nomeConvidado: "Luciana",
+    alvo: "luciana@test.local",
     groupCode: "A197F9",
   });
-  assert.match(msg, /Convite enviado para Leticia/);
+  assert.match(msg, /Convite enviado para Luciana/);
   assert.match(msg, /notificações do app/);
   assert.equal(entregaDoConvite(CONTA), "in_app");
 });

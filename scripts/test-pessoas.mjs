@@ -23,7 +23,7 @@ import {
 
 const l = (id, tipo, competencia, data, valor) => ({
   id,
-  pessoa_id: "lais",
+  pessoa_id: "lara",
   tipo,
   competencia,
   data,
@@ -86,38 +86,38 @@ test("o acerto cai no mes mais antigo em aberto do lado certo", () => {
 
 test("a frase diz quem deve a quem", () => {
   const f = (v) => `R$ ${v.toFixed(2)}`;
-  assert.equal(fraseDoSaldo("Lais", 850, f), "Lais te deve R$ 850.00");
-  assert.equal(fraseDoSaldo("Lais", -100, f), "Você deve R$ 100.00 a Lais");
-  assert.equal(fraseDoSaldo("Lais", 0, f), "Tudo acertado");
+  assert.equal(fraseDoSaldo("Lara", 850, f), "Lara te deve R$ 850.00");
+  assert.equal(fraseDoSaldo("Lara", -100, f), "Você deve R$ 100.00 a Lara");
+  assert.equal(fraseDoSaldo("Lara", 0, f), "Tudo acertado");
 });
 
 test("as partes do formulario", () => {
-  assert.equal(problemaDasPartes([{ pessoaId: "lais", percentual: 40 }]), null);
+  assert.equal(problemaDasPartes([{ pessoaId: "lara", percentual: 40 }]), null);
   assert.equal(
     problemaDasPartes([
-      { pessoaId: "lais", percentual: 33.33 },
-      { pessoaId: "leticia", percentual: 33.33 },
+      { pessoaId: "lara", percentual: 33.33 },
+      { pessoaId: "luciana", percentual: 33.33 },
     ]),
     null
   );
   assert.match(problemaDasPartes([{ pessoaId: "", percentual: 40 }]), /Escolha a pessoa/);
   assert.match(
     problemaDasPartes([
-      { pessoaId: "lais", percentual: 40 },
-      { pessoaId: "lais", percentual: 10 },
+      { pessoaId: "lara", percentual: 40 },
+      { pessoaId: "lara", percentual: 10 },
     ]),
     /duas vezes/
   );
-  assert.match(problemaDasPartes([{ pessoaId: "lais", percentual: 0 }]), /maior que 0%/);
+  assert.match(problemaDasPartes([{ pessoaId: "lara", percentual: 0 }]), /maior que 0%/);
   assert.match(
     problemaDasPartes([
-      { pessoaId: "lais", percentual: 60 },
-      { pessoaId: "leticia", percentual: 50 },
+      { pessoaId: "lara", percentual: 60 },
+      { pessoaId: "luciana", percentual: 50 },
     ]),
     /passam de 100%/
   );
   // 100% e valido: a despesa e toda dela (paguei por ela).
-  assert.equal(problemaDasPartes([{ pessoaId: "lais", percentual: 100 }]), null);
+  assert.equal(problemaDasPartes([{ pessoaId: "lara", percentual: 100 }]), null);
 });
 
 test("parte igual conta comigo na divisao", () => {
@@ -128,11 +128,11 @@ test("parte igual conta comigo na divisao", () => {
 
 test("o que muda no razao ao editar a despesa", () => {
   const gravadas = [
-    { id: "p1", pessoa_id: "lais", percentual: "40.00" },
-    { id: "p2", pessoa_id: "leticia", percentual: "30.00" },
+    { id: "p1", pessoa_id: "lara", percentual: "40.00" },
+    { id: "p2", pessoa_id: "luciana", percentual: "30.00" },
   ];
   const m = mudancasDasPartes(gravadas, [
-    { pessoaId: "lais", percentual: 40 },
+    { pessoaId: "lara", percentual: 40 },
     { pessoaId: "joao", percentual: 10 },
   ]);
   assert.deepEqual(m.inserir, [{ pessoaId: "joao", percentual: 10 }]);
@@ -140,8 +140,8 @@ test("o que muda no razao ao editar a despesa", () => {
   assert.deepEqual(m.apagar, ["p2"]);
 
   const m2 = mudancasDasPartes(gravadas, [
-    { pessoaId: "lais", percentual: 50 },
-    { pessoaId: "leticia", percentual: 30 },
+    { pessoaId: "lara", percentual: 50 },
+    { pessoaId: "luciana", percentual: 30 },
   ]);
   assert.deepEqual(m2.atualizar, [{ id: "p1", percentual: 50 }]);
   assert.deepEqual(m2.inserir, []);
@@ -149,7 +149,7 @@ test("o que muda no razao ao editar a despesa", () => {
 });
 
 test("o nome da pessoa", () => {
-  assert.deepEqual(nomeDaPessoa("  Lais "), { nome: "Lais" });
+  assert.deepEqual(nomeDaPessoa("  Lara "), { nome: "Lara" });
   assert.ok("erro" in nomeDaPessoa("   "));
   assert.ok("erro" in nomeDaPessoa(null));
   assert.ok("erro" in nomeDaPessoa("x".repeat(81)));

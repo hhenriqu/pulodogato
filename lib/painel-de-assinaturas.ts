@@ -1,7 +1,7 @@
 // =====================================================
 // PAINEL DE ASSINATURAS (docs/ASSINATURAS.md)
 // =====================================================
-// O pedido (Helio, 22/11/2026): mostrar com clareza quais sao as assinaturas,
+// O pedido (Igor, 22/11/2026): mostrar com clareza quais sao as assinaturas,
 // quanto elas pesam no orcamento e o detalhe de cada uma.
 //
 // A tela de Assinaturas lia duas fontes e as mostrava em dois blocos que nao

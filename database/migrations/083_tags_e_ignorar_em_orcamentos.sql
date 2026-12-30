@@ -1,7 +1,7 @@
 -- ===========================================================================
 -- 083 -- TAGS E "IGNORAR EM ORCAMENTOS" NO LANCAMENTO
 -- ===========================================================================
--- O pedido (Helio, 06/11/2026, comparando com o app Minhas Financas): o
+-- O pedido (Igor, 06/11/2026, comparando com o app Minhas Financas): o
 -- formulario de despesa do Minhas Financas tem "Observacoes e hashtags" (com uma
 -- tela de Tags) e os interruptores "Ignorar nos graficos", "Ignorar em
 -- Orcamentos", "Ignorar em Economia Mensal", "Ignorar nos totais" e "Ignorar no

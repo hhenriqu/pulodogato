@@ -23,7 +23,7 @@
 // POR QUE A DECISAO DE PERNAS E UMA FUNCAO PURA, E NAO UM `if` DENTRO DA ROTA
 // --------------------------------------------------------------------------
 // O defeito que esta feature pode ter e "o Caso B inventa uma despesa no meu
-// lado": eu emprestei R$ 24.000 para a Lais e o meu safe-to-spend passa a
+// lado": eu emprestei R$ 24.000 para a Lara e o meu safe-to-spend passa a
 // descontar R$ 1.000 por mes de uma conta que ELA paga. Dentro da rota isso se
 // mede so subindo a rota; aqui `previsoesDoEmprestimo` devolve `[]` e a
 // assercao e uma linha. A rota continua sendo medida (o duble de client), mas a
@@ -797,7 +797,7 @@ export function problemaDoEmprestimo(params: {
   // No Caso B nao ha perna minha nenhuma -- pedir uma conta de pagamento ali
   // seria pedir de onde sai um dinheiro que nao sai de mim. E e por isso que a
   // exigencia esta dentro do ramo: um `if (!contaDePagamento)` solto recusaria
-  // o Caso B inteiro, e o sintoma seria "emprestar para a Lais pede uma conta
+  // o Caso B inteiro, e o sintoma seria "emprestar para a Lara pede uma conta
   // minha" -- um pedido que nao tem resposta certa.
   if (params.caso === "auto") {
     if (!params.contaDePagamentoPedida) return "conta_de_pagamento_ausente";
@@ -986,7 +986,7 @@ export interface ParcelaGravada {
  * ---------------------------------------------
  * Um `previsoesDoEmprestimo` que ignorasse o caso e gerasse a serie nos dois
  * nao daria erro em lugar nenhum: as linhas sao minhas, a RLS as aceita, o
- * CHECK do destino passa. O que acontece e que emprestar R$ 24.000 para a Lais
+ * CHECK do destino passa. O que acontece e que emprestar R$ 24.000 para a Lara
  * cria 24 contas a pagar NO MEU NOME -- o safe-to-spend desconta R$ 1.000 por
  * mes de um dinheiro que ELA paga, Despesas infla, e nenhuma tela diz por que.
  * Dinheiro errado e plausivel, que e a unica classe de defeito que este
@@ -1279,7 +1279,7 @@ export function rateioDoPagamentoDaParcela(params: {
  * POR QUE A PARTE-PRINCIPAL E `transfer` E NAO `income`
  * ----------------------------------------------------
  * Principal voltando NAO e receita. Eu emprestei R$ 24.000 que eram meus; a
- * Lais devolvendo R$ 1.000 move dinheiro de volta para dentro do meu
+ * Lara devolvendo R$ 1.000 move dinheiro de volta para dentro do meu
  * patrimonio, nao o aumenta. Gravada como `income`, essa parte contaria como
  * renda 24 vezes -- e o Realizado de Receitas, o relatorio e o
  * `monthly_cash_flow` todos mostrariam um salario que nao existe.
@@ -1305,7 +1305,7 @@ export function rateioDoPagamentoDaParcela(params: {
  * UMA PERNA DE ENTRADA SEM SAIDA NAO DESEQUILIBRA NADA
  * ---------------------------------------------------
  * Nao ha perna de saida porque o dinheiro vem de FORA das minhas contas -- a
- * conta da Lais nao existe neste banco. `pernasDaTransferencia` devolve o par e
+ * conta da Lara nao existe neste banco. `pernasDaTransferencia` devolve o par e
  * aqui se usa so a `entrada`; o saldo da conta de investimento sobe pelo que
  * entrou nela de verdade.
  */

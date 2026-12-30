@@ -96,7 +96,7 @@ END $$;
 -- =====================================================
 -- Fixture
 -- =====================================================
--- Grupo `Casa`, dono HELIO, membros ativos LAIS e ANA. Os tres sao membros
+-- Grupo `Casa`, dono IGOR, membros ativos LARA e ANA. Os tres sao membros
 -- ativos sem nada a mais: a trigger do 001 inscreve o criador do grupo como
 -- `admin`, e e por isso que o INSERT abaixo so acrescenta duas linhas.
 --
@@ -107,14 +107,14 @@ END $$;
 -- de todo mundo em producao, e o unico em que o COALESCE da view e exercitado.
 
 INSERT INTO auth.users (id, email) VALUES
-  ('41400000-0000-0000-0000-000000000001', 'helio-414@teste.local'),
-  ('41400000-0000-0000-0000-000000000002', 'lais-414@teste.local'),
+  ('41400000-0000-0000-0000-000000000001', 'igor-414@teste.local'),
+  ('41400000-0000-0000-0000-000000000002', 'lara-414@teste.local'),
   ('41400000-0000-0000-0000-000000000003', 'ana-414@teste.local'),
   ('41400000-0000-0000-0000-00000000000f', 'estranho-414@teste.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
-  ('41400000-0000-0000-0000-000000000001', 'Helio 414',    FALSE),
-  ('41400000-0000-0000-0000-000000000002', 'Lais 414',     FALSE),
+  ('41400000-0000-0000-0000-000000000001', 'Igor 414',    FALSE),
+  ('41400000-0000-0000-0000-000000000002', 'Lara 414',     FALSE),
   ('41400000-0000-0000-0000-000000000003', 'Ana 414',      FALSE),
   ('41400000-0000-0000-0000-00000000000f', 'Estranho 414', FALSE);
 
@@ -138,7 +138,7 @@ SELECT pg_temp.expect(
 
 INSERT INTO public.financial_accounts (id, user_id, name, account_type, current_balance) VALUES
   ('41422222-2222-2222-2222-222222222222', '41400000-0000-0000-0000-000000000001',
-   'Conta Helio 414', 'checking', 5000);
+   'Conta Igor 414', 'checking', 5000);
 
 -- `amount` POSITIVO: `scheduled_transactions` tem CHECK (amount > 0) -- a
 -- direcao mora em `direction` (027), nao no sinal.
@@ -157,10 +157,10 @@ SELECT '41444444-4444-4444-4444-444444444444',
        '41400000-0000-0000-0000-000000000001',
        NULL,
        '41422222-2222-2222-2222-222222222222',
-       c.id, 'Netflix do Helio 414', 55.90, CURRENT_DATE + 2, 'pending'
+       c.id, 'Netflix do Igor 414', 55.90, CURRENT_DATE + 2, 'pending'
   FROM public.transaction_categories c WHERE c.is_expense LIMIT 1;
 
--- A 5 dias: FORA da janela de 3 dias do default e DENTRO da de 7 que a Lais
+-- A 5 dias: FORA da janela de 3 dias do default e DENTRO da de 7 que a Lara
 -- vai pedir na SECAO 4.
 INSERT INTO public.scheduled_transactions
   (id, user_id, group_id, account_id, category_id, description, amount, due_date, status)
@@ -187,7 +187,7 @@ SELECT pg_temp.expect_txt(
      FROM public.bill_alerts b
      JOIN public.profiles p ON p.id = b.user_id
     WHERE b.scheduled_transaction_id = '41433333-3333-3333-3333-333333333333'),
-  'Ana 414, Helio 414, Lais 414');
+  'Ana 414, Igor 414, Lara 414');
 
 -- O CONTROLE: conta que nao e de grupo continua em UMA linha. Sem isto, um
 -- `CROSS JOIN` sem o recorte `s.group_id IS NOT NULL` passaria a SECAO 1 e
@@ -204,7 +204,7 @@ SELECT pg_temp.expect_txt(
   (SELECT p.full_name FROM public.bill_alerts b
      JOIN public.profiles p ON p.id = b.user_id
     WHERE b.scheduled_transaction_id = '41444444-4444-4444-4444-444444444444'),
-  'Helio 414');
+  'Igor 414');
 
 -- O estranho nao entra em lista nenhuma. Esta assercao e sobre o CONJUNTO (a
 -- RLS esta desligada aqui), nao sobre RLS: ela prende o `gm.group_id =
@@ -352,7 +352,7 @@ SELECT pg_temp.expect_txt(
 -- SECAO 4: a preferencia e DE QUEM RECEBE, e ela muda a LISTA
 -- =====================================================
 -- `days_before` esta no WHERE da view. Esta secao e a que distingue "trocamos
--- o rotulo" de "trocamos a lista": a Lais pede 7 dias e passa a ver uma conta
+-- o rotulo" de "trocamos a lista": a Lara pede 7 dias e passa a ver uma conta
 -- que o dono (nos 3 do default) nao ve.
 
 INSERT INTO public.notification_preferences (user_id, days_before)
@@ -364,7 +364,7 @@ SELECT pg_temp.expect_txt(
      FROM public.bill_alerts b
      JOIN public.profiles p ON p.id = b.user_id
     WHERE b.scheduled_transaction_id = '41455555-5555-5555-5555-555555555555'),
-  'Lais 414');
+  'Lara 414');
 
 SELECT pg_temp.expect(
   'e o days_before que a view devolve e o DELA, nao o do dono',
@@ -373,7 +373,7 @@ SELECT pg_temp.expect(
   7);
 
 -- `notify_email` pelo mesmo join: preferencia de CANAL do destinatario. O
--- dono desliga o e-mail e isso NAO pode desligar o da Lais -- era o que
+-- dono desliga o e-mail e isso NAO pode desligar o da Lara -- era o que
 -- acontecia, porque a linha era uma so e era a dele.
 INSERT INTO public.notification_preferences (user_id, days_before, notify_email)
 VALUES ('41400000-0000-0000-0000-000000000001', 3, FALSE);
@@ -386,7 +386,7 @@ SELECT pg_temp.expect_bool(
   FALSE);
 
 SELECT pg_temp.expect_bool(
-  'e a linha da LAIS continua com o e-mail ligado',
+  'e a linha da LARA continua com o e-mail ligado',
   (SELECT notify_email FROM public.bill_alerts
     WHERE scheduled_transaction_id = '41433333-3333-3333-3333-333333333333'
       AND user_id = '41400000-0000-0000-0000-000000000002'),
@@ -428,7 +428,7 @@ SELECT pg_temp.expect_txt(
      FROM public.bill_alerts b
      JOIN public.profiles p ON p.id = b.user_id
     WHERE b.scheduled_transaction_id = '41433333-3333-3333-3333-333333333333'),
-  'Ana 414, Helio 414, Lais 414');
+  'Ana 414, Igor 414, Lara 414');
 
 -- E o outro lado do soft delete: quem sai PARA de receber. Sem esta assercao,
 -- um LATERAL sem o recorte `status = 'active'` passaria na de cima.
@@ -443,7 +443,7 @@ SELECT pg_temp.expect_txt(
      FROM public.bill_alerts b
      JOIN public.profiles p ON p.id = b.user_id
     WHERE b.scheduled_transaction_id = '41433333-3333-3333-3333-333333333333'),
-  'Helio 414, Lais 414');
+  'Igor 414, Lara 414');
 
 UPDATE public.group_members
    SET status = 'active'
@@ -519,8 +519,8 @@ UPDATE public.scheduled_transactions
 -- A leitura do app, com a RLS LIGADA. Duas coisas aqui, e a segunda e um
 -- requisito para o codigo, nao para o banco:
 --
---   * a linha da Lais EXISTE e e dela. Antes da 057 ela via a linha com o
---     `user_id` do HELIO -- a conta aparecia no sino e o aviso nunca era dela;
+--   * a linha da Lara EXISTE e e dela. Antes da 057 ela via a linha com o
+--     `user_id` do IGOR -- a conta aparecia no sino e o aviso nunca era dela;
 --   * ela ve TRES linhas da mesma conta, porque `group_members_select` (002)
 --     mostra o grupo inteiro a qualquer membro. **A RLS NAO recorta o fan-out
 --     para o leitor**, e e por isso que `GET /api/notifications` passou a
@@ -531,7 +531,7 @@ SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = '41400000-0000-0000-0000-000000000002';
 
 SELECT pg_temp.expect(
-  'a Lais tem a PROPRIA linha de aviso da conta do grupo',
+  'a Lara tem a PROPRIA linha de aviso da conta do grupo',
   (SELECT count(*) FROM public.bill_alerts
     WHERE scheduled_transaction_id = '41433333-3333-3333-3333-333333333333'
       AND user_id = '41400000-0000-0000-0000-000000000002'),
@@ -547,7 +547,7 @@ SELECT pg_temp.expect(
 -- porta nenhuma. (A RLS de `scheduled_transactions` e o portao, e o LATERAL
 -- nunca e avaliado para uma linha que o leitor nao ve.)
 SELECT pg_temp.expect(
-  'a conta PESSOAL do dono continua invisivel para a Lais',
+  'a conta PESSOAL do dono continua invisivel para a Lara',
   (SELECT count(*) FROM public.bill_alerts
     WHERE scheduled_transaction_id = '41444444-4444-4444-4444-444444444444'),
   0);

@@ -196,7 +196,7 @@ export function aplicarTetoDoAcerto(params: {
     // Este mapa e a unica coisa na cadeia que sabe quanto cada devedor ja pagou
     // POR PAR, e ate aqui ele morria dentro do `max` acima: a linha saia com o
     // valor ja abatido e nada na tela dizia que houve abatimento. O sintoma, na
-    // aba Receitas do Helio: "Leticia me pagou (Casa)" num bloco e "Leticia ·
+    // aba Receitas do Igor: "Luciana me pagou (Casa)" num bloco e "Luciana ·
     // Casa · R$ 270,62" no outro, as duas frases certas, nenhuma das duas
     // dizendo de que mes falava.
     //

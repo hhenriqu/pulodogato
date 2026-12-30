@@ -3,7 +3,7 @@
 // -----------------------------------------------------------------------------
 // "PRA QUEM PAGAR" NA ABA DESPESAS -- HMO-365, fase F2 da HMO-360
 // -----------------------------------------------------------------------------
-// A issue, na voz do Helio:
+// A issue, na voz do Igor:
 //
 //   > em Despesas exibe o quanto tenho que pagar pra ela referente ao total do
 //   > grupo e **pra quem pagar**, com **chevron que expande** e mostra detalhado
@@ -42,7 +42,7 @@
 //      (`rotuloDoDestino`), e o `data-tem-nome` ao lado sai da MESMA decisao.
 //
 //   2. O CHEVRON QUE ABRE A LISTA ERRADA. Com `aria-controls` apontando para um
-//      id repetido entre destinatarios, abrir o da Leticia abriria o da Ana --
+//      id repetido entre destinatarios, abrir o da Luciana abriria o da Ana --
 //      os dois valores certos, nos lugares trocados. E por isso que o id leva o
 //      `user_id` e que a sonda escopa a leitura por destinatario.
 // -----------------------------------------------------------------------------
@@ -128,7 +128,7 @@ export function PainelPraQuemPagar({
  * UM destinatario: o rotulo, o total e o chevron que abre o detalhe.
  *
  * COMPONENTE PROPRIO PORQUE O ESTADO E POR DESTINATARIO. Um `useState` no painel
- * guardaria UM booleano para a lista inteira, e abrir a Leticia abriria a Ana
+ * guardaria UM booleano para a lista inteira, e abrir a Luciana abriria a Ana
  * junto -- o mesmo motivo pelo qual o estado do dashboard e por cartao e nao por
  * painel ("abrir as contas nao e pedir para abrir o salario"). Fechado por
  * padrao.

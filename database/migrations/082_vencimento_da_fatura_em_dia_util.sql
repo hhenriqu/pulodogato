@@ -1,7 +1,7 @@
 -- ===========================================================================
 -- 082 -- A FATURA VENCE EM DIA UTIL
 -- ===========================================================================
--- O pedido (Helio, 06/11/2026, comparando com o app Minhas Financas): no
+-- O pedido (Igor, 06/11/2026, comparando com o app Minhas Financas): no
 -- Minhas Financas o cartao C6 que vence dia 20 aparece com "20/NOV" riscado e
 -- "23/NOV" no lugar. 20/11/2026 e sexta-feira e feriado (Consciencia Negra),
 -- 21 e 22 sao fim de semana. Em dezembro o mesmo cartao vence 21/12, porque
@@ -17,8 +17,8 @@
 -- E UMA OPCAO DO CARTAO, LIGADA POR PADRAO
 -- ----------------------------------------
 -- No Minhas Financas isso e o interruptor "Vencimento em dias uteis" do
--- cadastro do cartao, marcado em cartao novo. Os cartoes do Helio la mostram os
--- dois casos: o C6 Helio (marcado) vai de 20/11 para 23/11; o C6 Leticia e o
+-- cadastro do cartao, marcado em cartao novo. Os cartoes do Igor la mostram os
+-- dois casos: o C6 Igor (marcado) vai de 20/11 para 23/11; o C6 Luciana e o
 -- BRB (desmarcados) ficam em 20/11 e 15/11. Aqui e a coluna
 -- `financial_accounts.vencimento_em_dia_util`, DEFAULT true.
 --

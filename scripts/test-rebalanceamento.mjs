@@ -8,7 +8,7 @@
 // rodando o JS que o tsc emitiu, sem runner de teste novo.
 //
 // O fixture principal e a aba Controle da planilha "Rebalanceamento de
-// Carteira" do Helio, com os numeros dela. Os valores esperados sao os que o
+// Carteira" do Igor, com os numeros dela. Os valores esperados sao os que o
 // Excel calculou naquela planilha (lidos do arquivo, nao da saida desta
 // funcao), com UMA diferenca declarada: a base. La ela e o "Valor na
 // Corretora" digitado (M3); aqui e o valor dos ativos mais o aporte. O teste

@@ -38,7 +38,7 @@ interface PerfilDoRodape {
   avatar: string | null;
 }
 
-/** As iniciais do nome, para o avatar sem foto ("Helio Moraes" -> "HM"). */
+/** As iniciais do nome, para o avatar sem foto ("Igor Silva" -> "HM"). */
 function iniciais(nome: string): string {
   const partes = nome.trim().split(/\s+/).filter(Boolean);
   if (partes.length === 0) return "?";

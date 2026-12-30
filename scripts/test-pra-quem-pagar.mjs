@@ -50,13 +50,13 @@ import assert from "node:assert/strict";
 const { destinosDoPagamento, rotuloDoDestino, totalPraQuemPagar, DESTINO_SEM_NOME } =
   await import("../.tmp-pra-quem-pagar/lib/pra-quem-pagar.js");
 
-const LETICIA = "22222222-0000-0000-0000-000000000002";
+const LUCIANA = "22222222-0000-0000-0000-000000000002";
 const ANA = "33333333-0000-0000-0000-000000000003";
 const CASA = "44444444-0000-0000-0000-000000000004";
 const VIAGEM = "55555555-0000-0000-0000-000000000005";
 
 const NOMES = new Map([
-  [LETICIA, "Letícia"],
+  [LUCIANA, "Luciana"],
   [ANA, "Ana"],
 ]);
 const GRUPOS = new Map([
@@ -79,7 +79,7 @@ function parteDoGrupo({
   due_date = "2026-10-15",
   status = "pending",
   group_id = CASA,
-  pagar_para = LETICIA,
+  pagar_para = LUCIANA,
 } = {}) {
   return { id, description, amount, due_date, status, group_id, pagar_para };
 }
@@ -131,15 +131,15 @@ test("soma(detalhe) === total, por destinatario", () => {
 
   assert.equal(destinos.length, 1);
 
-  const [leticia] = destinos;
-  const soma = leticia.detalhe.reduce((s, l) => s + l.valor, 0);
+  const [luciana] = destinos;
+  const soma = luciana.detalhe.reduce((s, l) => s + l.valor, 0);
 
   // Os dois lados, e o `total` afirmado tambem como LITERAL: comparar so
   // `soma === total` passaria verde com as duas pontas zeradas.
-  assert.equal(Number(soma.toFixed(2)), leticia.total);
-  assert.equal(leticia.total, 365.75);
-  assert.equal(leticia.quantidade, 3);
-  assert.equal(leticia.detalhe.length, 3);
+  assert.equal(Number(soma.toFixed(2)), luciana.total);
+  assert.equal(luciana.total, 365.75);
+  assert.equal(luciana.quantidade, 3);
+  assert.equal(luciana.detalhe.length, 3);
 });
 
 test("a invariante sobrevive ao centavo do rateio -- 0.1 + 0.2", () => {
@@ -169,8 +169,8 @@ test("a invariante sobrevive ao centavo do rateio -- 0.1 + 0.2", () => {
 test("com o perfil legivel, o rotulo nomeia a pessoa", () => {
   const [destino] = destinosDoPagamento([parteDoGrupo()], NOMES, GRUPOS);
 
-  assert.equal(destino.nome, "Letícia");
-  assert.equal(destino.rotulo.texto, "Pagar para Letícia");
+  assert.equal(destino.nome, "Luciana");
+  assert.equal(destino.rotulo.texto, "Pagar para Luciana");
   assert.equal(destino.rotulo.temNome, true);
 });
 
@@ -213,7 +213,7 @@ test("nome em BRANCO e tratado como ausente, nao como nome", () => {
   for (const emBranco of ["", "   ", "\t"]) {
     const [destino] = destinosDoPagamento(
       [parteDoGrupo()],
-      new Map([[LETICIA, emBranco]]),
+      new Map([[LUCIANA, emBranco]]),
       GRUPOS
     );
 
@@ -226,8 +226,8 @@ test("nome em BRANCO e tratado como ausente, nao como nome", () => {
 });
 
 test("rotuloDoDestino, nas tres saidas, direto", () => {
-  assert.deepEqual(rotuloDoDestino("Letícia", "Casa"), {
-    texto: "Pagar para Letícia",
+  assert.deepEqual(rotuloDoDestino("Luciana", "Casa"), {
+    texto: "Pagar para Luciana",
     temNome: true,
   });
   assert.deepEqual(rotuloDoDestino(null, "Casa"), {
@@ -363,7 +363,7 @@ test("duas pessoas sem nome ficam em DUAS linhas", () => {
   // certo com o destinatario errado.
   const destinos = destinosDoPagamento(
     [
-      parteDoGrupo({ id: "a", pagar_para: LETICIA, amount: "200.00" }),
+      parteDoGrupo({ id: "a", pagar_para: LUCIANA, amount: "200.00" }),
       parteDoGrupo({ id: "b", pagar_para: ANA, amount: "100.00" }),
     ],
     new Map(), // nenhum perfil legivel: os dois rotulos sao iguais
@@ -405,7 +405,7 @@ test("a MESMA pessoa em dois grupos vira UM destinatario, com os dois grupos", (
 test("do maior total para o menor", () => {
   const destinos = destinosDoPagamento(
     [
-      parteDoGrupo({ id: "a", pagar_para: LETICIA, amount: "100.00" }),
+      parteDoGrupo({ id: "a", pagar_para: LUCIANA, amount: "100.00" }),
       parteDoGrupo({ id: "b", pagar_para: ANA, amount: "900.00" }),
     ],
     NOMES,
@@ -414,13 +414,13 @@ test("do maior total para o menor", () => {
 
   assert.deepEqual(
     destinos.map((d) => d.rotulo.texto),
-    ["Pagar para Ana", "Pagar para Letícia"]
+    ["Pagar para Ana", "Pagar para Luciana"]
   );
 });
 
 test("empate de valor desempata pelo id -- e as duas ordens de entrada dao a MESMA tela", () => {
   const umaOrdem = [
-    parteDoGrupo({ id: "a", pagar_para: LETICIA, amount: "100.00" }),
+    parteDoGrupo({ id: "a", pagar_para: LUCIANA, amount: "100.00" }),
     parteDoGrupo({ id: "b", pagar_para: ANA, amount: "100.00" }),
   ];
 
@@ -436,7 +436,7 @@ test("empate de valor desempata pelo id -- e as duas ordens de entrada dao a MES
   );
   assert.deepEqual(
     direto.map((d) => d.user_id),
-    [LETICIA, ANA]
+    [LUCIANA, ANA]
   );
 });
 
@@ -507,7 +507,7 @@ test("o `amount` do PostgREST (string) e o sinal invertido viram reais positivos
 test("totalPraQuemPagar soma as pessoas, e e `null` quando nao ha nenhuma", () => {
   const destinos = destinosDoPagamento(
     [
-      parteDoGrupo({ id: "a", pagar_para: LETICIA, amount: "300.00" }),
+      parteDoGrupo({ id: "a", pagar_para: LUCIANA, amount: "300.00" }),
       parteDoGrupo({ id: "b", pagar_para: ANA, amount: "53.30" }),
     ],
     NOMES,

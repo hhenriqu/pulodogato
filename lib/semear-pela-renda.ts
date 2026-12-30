@@ -5,7 +5,7 @@
  * receita de cada membro. Clica, os numeros vao para lá, e da para ajustar antes
  * de salvar.
  *
- * AS TRES DECISOES DO HELIO (04/10/2026), E ONDE CADA UMA MORA
+ * AS TRES DECISOES DO IGOR (04/10/2026), E ONDE CADA UMA MORA
  * ------------------------------------------------------------
  *   1. **Semear, nao viver.** A configuracao fica PARADA depois do clique. Nao ha
  *      nada neste modulo que releia renda no fechamento, e e deliberado: "divisao

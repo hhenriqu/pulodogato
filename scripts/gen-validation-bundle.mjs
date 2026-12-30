@@ -88,7 +88,7 @@ const ler = (rel) => readFileSync(join(REPO, rel), 'utf8');
 // Ele manda o texto inteiro para o servidor; meta-comando de psql (\set, \i,
 // \echo) chega no parser como SQL e vira erro de sintaxe. As migrations hoje
 // nao tem nenhum -- mas se um dia tiverem, o bundle sairia quebrado e so o
-// Helio descobriria, colando. Melhor falhar aqui.
+// Igor descobriria, colando. Melhor falhar aqui.
 function semMetaComandos(sql, origem) {
   const linhas = sql.split('\n');
   const ruins = [];
@@ -248,7 +248,7 @@ O QUE FAZER COM O RESULTADO: copie a tabela final (ou tire um print) e cole na
 issue HMO-117. Se aparecer erro em vermelho, cole o texto do erro -- e ele que
 diz qual migration nao sobe num Supabase de verdade.
 
-NUNCA rode isto no projeto de producao (odxqjvtxsioksguuevqm): as migrations
+NUNCA rode isto no projeto de producao (<ref-de-producao>): as migrations
 criam objetos. A guarda abaixo recusa qualquer banco que ja tenha tabelas em
 public, o que ja barra producao.
 

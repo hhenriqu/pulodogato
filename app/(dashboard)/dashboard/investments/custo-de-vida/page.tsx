@@ -2,7 +2,7 @@
 
 // INVESTIMENTOS > CUSTO DE VIDA
 //
-// Tela propria, a pedido do Helio: o custo de vida (12 meses realizados, 12
+// Tela propria, a pedido do Igor: o custo de vida (12 meses realizados, 12
 // previstos) e a reserva de emergencia sugerida moravam como secao da Carteira
 // (#441). Aqui ficam sozinhos, com a chave de considerar ou nao o gasto
 // variavel. Os numeros vem de GET /api/investments/custo-de-vida; o valor da

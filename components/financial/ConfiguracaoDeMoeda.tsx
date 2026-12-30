@@ -20,7 +20,7 @@
 //
 // POR QUE TROCAR A MOEDA OFICIAL NAO MEXE EM NADA JA GRAVADO
 // ---------------------------------------------------------
-// Foi a decisao do Helio na issue ("ficam-brl"), e o texto da tela precisa dizer
+// Foi a decisao do Igor na issue ("ficam-brl"), e o texto da tela precisa dizer
 // isso em voz alta. A expectativa natural de quem troca "a minha moeda" de real
 // para dolar e que a tela passe a ler os valores em dolar -- e se fizessemos
 // isso, um historico inteiro de reais seria reinterpretado como dolar na razao de

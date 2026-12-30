@@ -187,7 +187,7 @@ const MUTANTES = [
     porque:
       "o recibo some da tela: o painel volta a mostrar o valor ja abatido sem " +
       "dizer que houve abatimento, que e o print que reabriu a HMO-422 " +
-      "(«Letícia me pagou» em cima, «Letícia te deve R$ 270,62» embaixo)",
+      "(«Luciana me pagou» em cima, «Luciana te deve R$ 270,62» embaixo)",
     de: "      ja_pago: toReais(acertos.get(chave) ?? 0),",
     para: "      ja_pago: 0,",
   },

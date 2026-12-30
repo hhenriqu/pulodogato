@@ -82,7 +82,7 @@ INSERT INTO public.financial_accounts (id, user_id, name, account_type, currency
 -- =====================================================
 -- CASO 1: lancamento que ja existia continua em BRL  ("ficam-brl")
 -- =====================================================
--- A decisao do Helio foi nao reescrever historico. Aqui isso e testavel do jeito
+-- A decisao do Igor foi nao reescrever historico. Aqui isso e testavel do jeito
 -- mais direto: um INSERT que NAO menciona moeda -- exatamente o INSERT que todo
 -- codigo anterior a esta issue faz -- tem de resultar em BRL. Se o default
 -- mudasse para "a moeda oficial do perfil", todo lancamento antigo do app

@@ -109,12 +109,12 @@ END $$;
 
 INSERT INTO auth.users (id, email) VALUES
   ('a7000000-0000-0000-0000-0000000000a1', 'ana-previsto@teste.local'),
-  ('a7000000-0000-0000-0000-0000000000b1', 'bia-previsto@teste.local')
+  ('a7000000-0000-0000-0000-0000000000b1', 'bel-previsto@teste.local')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.profiles (id, email, full_name) VALUES
   ('a7000000-0000-0000-0000-0000000000a1', 'ana-previsto@teste.local', 'Ana Previsto'),
-  ('a7000000-0000-0000-0000-0000000000b1', 'bia-previsto@teste.local', 'Bia Previsto')
+  ('a7000000-0000-0000-0000-0000000000b1', 'bel-previsto@teste.local', 'Bel Previsto')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.financial_accounts (id, user_id, name, account_type, current_balance) VALUES

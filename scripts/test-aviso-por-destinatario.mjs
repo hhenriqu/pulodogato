@@ -46,8 +46,8 @@ const SINO = await import("../.tmp-aviso-por-destinatario/app/api/notifications/
 
 const SEGREDO = "segredo-de-teste-414";
 const CONTA = "conta-prevista-da-casa";
-const HELIO = "user-helio";
-const LAIS = "user-lais";
+const IGOR = "user-igor";
+const LARA = "user-lara";
 const ANA = "user-ana";
 const VENCE_EM = "2099-03-20";
 
@@ -56,7 +56,7 @@ const VENCE_EM = "2099-03-20";
  * destinatario. Antes da 057 isto era uma linha so, com `user_id` do dono.
  */
 function alertasDoGrupo() {
-  return [HELIO, LAIS, ANA].map((user_id) => ({
+  return [IGOR, LARA, ANA].map((user_id) => ({
     scheduled_transaction_id: CONTA,
     user_id,
     group_id: "grupo-casa",
@@ -231,7 +231,7 @@ function montarDuble({
     from: consulta,
     auth: {
       getUser: () =>
-        Promise.resolve({ data: { user: { id: LAIS } }, error: null }),
+        Promise.resolve({ data: { user: { id: LARA } }, error: null }),
       admin: {
         getUserById: (id) =>
           Promise.resolve({ data: { user: { email: `${id}@teste.local` } }, error: null }),
@@ -316,7 +316,7 @@ test("uma conta de grupo rende UM aviso POR MEMBRO", async () => {
   const gravadas = registro.upserts[0].linhas;
   assert.deepEqual(
     gravadas.map((l) => l.user_id).sort(),
-    [ANA, HELIO, LAIS].sort(),
+    [ANA, IGOR, LARA].sort(),
     "o destinatario gravado e o da linha da view, nao o dono"
   );
   // Todas sobre a MESMA conta e a MESMA data: e exatamente a colisao que a
@@ -449,7 +449,7 @@ test("conta PESSOAL continua rendendo um aviso so", async () => {
   ambienteDoCron();
   const registro = montarDuble({
     linhasPorTabela: {
-      bill_alerts: [{ ...alertasDoGrupo()[0], group_id: null, user_id: HELIO }],
+      bill_alerts: [{ ...alertasDoGrupo()[0], group_id: null, user_id: IGOR }],
     },
   });
 
@@ -458,7 +458,7 @@ test("conta PESSOAL continua rendendo um aviso so", async () => {
 
   assert.equal(resposta.status, 200, JSON.stringify(corpo));
   assert.equal(corpo.avisos, 1);
-  assert.equal(registro.upserts[0].linhas[0].user_id, HELIO);
+  assert.equal(registro.upserts[0].linhas[0].user_id, IGOR);
 });
 
 test("o cron NAO filtra user_id -- ele precisa do conjunto inteiro", async () => {
@@ -503,7 +503,7 @@ test("o sino filtra bill_alerts pelo usuario logado", async () => {
     "sem o filtro de user_id o membro de um grupo de 3 pessoas ve a mesma " +
       "conta TRES vezes no sino (a RLS nao recorta o fan-out da 057)"
   );
-  assert.equal(filtro.valor, LAIS, "o filtro tem de ser o usuario da SESSAO");
+  assert.equal(filtro.valor, LARA, "o filtro tem de ser o usuario da SESSAO");
 });
 
 test("o sino nao pede a tabela de avisos sem limite nem ordem", async () => {

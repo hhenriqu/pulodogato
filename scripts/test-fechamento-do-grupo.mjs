@@ -25,9 +25,9 @@ const {
   linhaDoPrevisto,
 } = await import("../.tmp-fechamento-do-grupo/fechamento-do-grupo.js");
 
-const HELIO = "11111111-1111-1111-1111-111111111111";
-const LAIS = "22222222-2222-2222-2222-222222222222";
-const BIA = "33333333-3333-3333-3333-333333333333";
+const IGOR = "11111111-1111-1111-1111-111111111111";
+const LARA = "22222222-2222-2222-2222-222222222222";
+const BEL = "33333333-3333-3333-3333-333333333333";
 
 /**
  * Membros SEM peso -- a divisao igual, que e o que as 20 assercoes anteriores a
@@ -36,7 +36,7 @@ const BIA = "33333333-3333-3333-3333-333333333333";
 const membros = (...ids) =>
   ids.map((id) => ({ user_id: id, full_name: `nome ${id.slice(0, 2)}` }));
 
-/** Membros COM peso: `comPeso([HELIO, 7000], [LAIS, 3000])`. */
+/** Membros COM peso: `comPeso([IGOR, 7000], [LARA, 3000])`. */
 const comPeso = (...pares) =>
   pares.map(([id, peso]) => ({
     user_id: id,
@@ -57,12 +57,12 @@ test("a internet de R$ 159,90 vencendo 15/10 entra no fechamento de outubro", ()
     description: "Internet",
     amount: "159.90", // scheduled_transactions.amount: POSITIVO por CHECK
     due_date: "2026-10-15",
-    user_id: HELIO,
+    user_id: IGOR,
     status: "pending",
     direction: "expense",
   });
 
-  const f = fecharMes([internet], membros(HELIO, LAIS), "2026-10");
+  const f = fecharMes([internet], membros(IGOR, LARA), "2026-10");
 
   // Antes desta feature este numero era ZERO: o total do mes somava so o
   // realizado, e a internet morava numa secao "Previstas" sem mes.
@@ -72,16 +72,16 @@ test("a internet de R$ 159,90 vencendo 15/10 entra no fechamento de outubro", ()
   assert.equal(f.linhas.length, 1);
 
   // "cada um vai pagar um x de valor"
-  const helio = f.por_membro.find((p) => p.user_id === HELIO);
-  const lais = f.por_membro.find((p) => p.user_id === LAIS);
-  assert.equal(helio.devido, 79.95);
-  assert.equal(lais.devido, 79.95);
+  const igor = f.por_membro.find((p) => p.user_id === IGOR);
+  const lara = f.por_membro.find((p) => p.user_id === LARA);
+  assert.equal(igor.devido, 79.95);
+  assert.equal(lara.devido, 79.95);
 
   // "quanto cada um deve pagar para o outro ao fim do mes"
-  assert.equal(helio.pago, 159.9);
-  assert.equal(lais.pago, 0);
-  assert.equal(helio.saldo, 79.95);
-  assert.equal(lais.saldo, -79.95);
+  assert.equal(igor.pago, 159.9);
+  assert.equal(lara.pago, 0);
+  assert.equal(igor.saldo, 79.95);
+  assert.equal(lara.saldo, -79.95);
 
   assert.equal(f.transferencias.length, 1);
   assert.deepEqual(
@@ -90,7 +90,7 @@ test("a internet de R$ 159,90 vencendo 15/10 entra no fechamento de outubro", ()
       para: f.transferencias[0].to_user_id,
       valor: f.transferencias[0].amount,
     },
-    { de: LAIS, para: HELIO, valor: 79.95 }
+    { de: LARA, para: IGOR, valor: 79.95 }
   );
 
   assert.equal(f.fecha, true);
@@ -99,12 +99,12 @@ test("a internet de R$ 159,90 vencendo 15/10 entra no fechamento de outubro", ()
 test("o exemplo dos R$ 2.000 do mes 10 divide sem sobrar centavo", () => {
   // "mes 10 temos/teremos 2 mil reais em contas, cada um vai pagar um x"
   const contas = [
-    { id: "a", valor: 1200, data: "2026-10-03", pagador_user_id: HELIO, origem: "realizado" },
-    { id: "b", valor: 500, data: "2026-10-15", pagador_user_id: LAIS, origem: "previsto" },
-    { id: "c", valor: 300, data: "2026-10-28", pagador_user_id: BIA, origem: "previsto" },
+    { id: "a", valor: 1200, data: "2026-10-03", pagador_user_id: IGOR, origem: "realizado" },
+    { id: "b", valor: 500, data: "2026-10-15", pagador_user_id: LARA, origem: "previsto" },
+    { id: "c", valor: 300, data: "2026-10-28", pagador_user_id: BEL, origem: "previsto" },
   ];
 
-  const f = fecharMes(contas, membros(HELIO, LAIS, BIA), "2026-10");
+  const f = fecharMes(contas, membros(IGOR, LARA, BEL), "2026-10");
 
   assert.equal(f.total, 2000);
   assert.equal(f.total_realizado, 1200);
@@ -138,7 +138,7 @@ test("realizado negativo e previsto positivo SOMAM, nao se cancelam", () => {
     description: "Internet setembro",
     amount: "-159.90",
     transaction_date: "2026-10-05",
-    user_id: HELIO,
+    user_id: IGOR,
     transaction_type: "expense",
   });
   const prevista = linhaDoPrevisto({
@@ -146,7 +146,7 @@ test("realizado negativo e previsto positivo SOMAM, nao se cancelam", () => {
     description: "Internet outubro",
     amount: "159.90",
     due_date: "2026-10-15",
-    user_id: HELIO,
+    user_id: IGOR,
     status: "pending",
     direction: "expense",
   });
@@ -155,7 +155,7 @@ test("realizado negativo e previsto positivo SOMAM, nao se cancelam", () => {
   const somaCrua = -159.9 + 159.9;
   assert.equal(somaCrua, 0, "controle: os valores crus se cancelam");
 
-  const f = fecharMes([realizada, prevista], membros(HELIO, LAIS), "2026-10");
+  const f = fecharMes([realizada, prevista], membros(IGOR, LARA), "2026-10");
   assert.equal(f.total, 319.8);
   assert.notEqual(f.total, somaCrua);
 });
@@ -182,7 +182,7 @@ test("a conta prevista PAGA nao entra: ela ja esta no lado realizado", () => {
     id: "s1",
     amount: "159.90",
     due_date: "2026-10-15",
-    user_id: HELIO,
+    user_id: IGOR,
     status: "paid",
     direction: "expense",
   });
@@ -192,23 +192,23 @@ test("a conta prevista PAGA nao entra: ela ja esta no lado realizado", () => {
     id: "t1",
     amount: "-159.90",
     transaction_date: "2026-10-15",
-    user_id: HELIO,
+    user_id: IGOR,
     transaction_type: "expense",
   });
 
   const linhas = [paga, realizada].filter(Boolean);
-  const f = fecharMes(linhas, membros(HELIO, LAIS), "2026-10");
+  const f = fecharMes(linhas, membros(IGOR, LARA), "2026-10");
   assert.equal(f.total, 159.9);
   assert.equal(f.linhas.length, 1);
 });
 
 test("transferencia fica fora: as duas pernas se anulam mas inflariam o total", () => {
   const linhas = [
-    { id: "p1", valor: 500, data: "2026-10-10", pagador_user_id: HELIO, origem: "realizado", tipo: "transfer" },
-    { id: "p2", valor: 500, data: "2026-10-10", pagador_user_id: HELIO, origem: "realizado", tipo: "transfer" },
-    { id: "d1", valor: 159.9, data: "2026-10-15", pagador_user_id: HELIO, origem: "previsto", tipo: "expense" },
+    { id: "p1", valor: 500, data: "2026-10-10", pagador_user_id: IGOR, origem: "realizado", tipo: "transfer" },
+    { id: "p2", valor: 500, data: "2026-10-10", pagador_user_id: IGOR, origem: "realizado", tipo: "transfer" },
+    { id: "d1", valor: 159.9, data: "2026-10-15", pagador_user_id: IGOR, origem: "previsto", tipo: "expense" },
   ];
-  const f = fecharMes(linhas, membros(HELIO, LAIS), "2026-10");
+  const f = fecharMes(linhas, membros(IGOR, LARA), "2026-10");
   // Com as pernas dentro o total seria 1159,90.
   assert.equal(f.total, 159.9);
 });
@@ -222,7 +222,7 @@ test("receita prevista de grupo nao entra no fechamento de despesa", () => {
     description: "Reembolso",
     amount: "5000.00",
     due_date: "2026-10-20",
-    user_id: HELIO,
+    user_id: IGOR,
     status: "pending",
     direction: "income", // a coluna `direction` da view, nao o sinal
   });
@@ -230,12 +230,12 @@ test("receita prevista de grupo nao entra no fechamento de despesa", () => {
     id: "s1",
     amount: "159.90",
     due_date: "2026-10-15",
-    user_id: HELIO,
+    user_id: IGOR,
     status: "pending",
     direction: "expense",
   });
 
-  const f = fecharMes([salario, internet], membros(HELIO, LAIS), "2026-10");
+  const f = fecharMes([salario, internet], membros(IGOR, LARA), "2026-10");
   // Com a receita somada como despesa, outubro mostraria R$ 5.159,90.
   assert.equal(f.total, 159.9);
   assert.equal(f.linhas.length, 1);
@@ -248,7 +248,7 @@ test("receita realizada nao entra, mesmo quando transaction_type vem NULL", () =
     id: "t9",
     amount: "7000.00", // positivo = receita
     transaction_date: "2026-10-02",
-    user_id: HELIO,
+    user_id: IGOR,
     transaction_type: null,
   });
   assert.equal(receita.tipo, "income");
@@ -257,12 +257,12 @@ test("receita realizada nao entra, mesmo quando transaction_type vem NULL", () =
     id: "t8",
     amount: "-159.90",
     transaction_date: "2026-10-05",
-    user_id: HELIO,
+    user_id: IGOR,
     transaction_type: null,
   });
   assert.equal(despesa.tipo, "expense");
 
-  const f = fecharMes([receita, despesa], membros(HELIO, LAIS), "2026-10");
+  const f = fecharMes([receita, despesa], membros(IGOR, LARA), "2026-10");
   assert.equal(f.total, 159.9);
 });
 
@@ -273,7 +273,7 @@ test("transaction_type explicito vence o sinal", () => {
     id: "t7",
     amount: "-100.00",
     transaction_date: "2026-10-01",
-    user_id: HELIO,
+    user_id: IGOR,
     transaction_type: "income",
   });
   assert.equal(linha.tipo, "income");
@@ -304,8 +304,8 @@ test("o dia 1 nao escorrega para o mes anterior (o fuso de Sao Paulo)", () => {
   }
 
   const f = fecharMes(
-    [{ id: "a", valor: 100, data: "2026-10-01", pagador_user_id: HELIO, origem: "previsto" }],
-    membros(HELIO, LAIS),
+    [{ id: "a", valor: 100, data: "2026-10-01", pagador_user_id: IGOR, origem: "previsto" }],
+    membros(IGOR, LARA),
     "2026-10"
   );
   assert.equal(f.total, 100);
@@ -313,11 +313,11 @@ test("o dia 1 nao escorrega para o mes anterior (o fuso de Sao Paulo)", () => {
 
 test("conta de outro mes fica fora do fechamento", () => {
   const linhas = [
-    { id: "a", valor: 159.9, data: "2026-09-15", pagador_user_id: HELIO, origem: "previsto" },
-    { id: "b", valor: 159.9, data: "2026-10-15", pagador_user_id: HELIO, origem: "previsto" },
-    { id: "c", valor: 159.9, data: "2026-11-15", pagador_user_id: HELIO, origem: "previsto" },
+    { id: "a", valor: 159.9, data: "2026-09-15", pagador_user_id: IGOR, origem: "previsto" },
+    { id: "b", valor: 159.9, data: "2026-10-15", pagador_user_id: IGOR, origem: "previsto" },
+    { id: "c", valor: 159.9, data: "2026-11-15", pagador_user_id: IGOR, origem: "previsto" },
   ];
-  const f = fecharMes(linhas, membros(HELIO, LAIS), "2026-10");
+  const f = fecharMes(linhas, membros(IGOR, LARA), "2026-10");
   assert.equal(f.total, 159.9);
   assert.deepEqual(f.linhas.map((l) => l.id), ["b"]);
 });
@@ -326,7 +326,7 @@ test("conta de outro mes fica fora do fechamento", () => {
 // O rateio exato
 // -----------------------------------------------------
 test("ratearCentavos distribui o resto e sempre soma o total", () => {
-  const tres = ratearCentavos(200000, [HELIO, LAIS, BIA]);
+  const tres = ratearCentavos(200000, [IGOR, LARA, BEL]);
   assert.deepEqual([...tres.values()], [66667, 66667, 66666]);
   assert.equal([...tres.values()].reduce((a, b) => a + b, 0), 200000);
 
@@ -357,22 +357,22 @@ test("70/30 de R$ 2.000 fecha em R$ 2.000 cravado", () => {
   // 1.000 para dois -- a conta da casa dividida por uma regra que o grupo nao
   // configurou.
   const contas = [
-    { id: "a", valor: 1200, data: "2026-10-03", pagador_user_id: HELIO, origem: "realizado" },
-    { id: "b", valor: 500, data: "2026-10-15", pagador_user_id: LAIS, origem: "previsto" },
-    { id: "c", valor: 300, data: "2026-10-28", pagador_user_id: HELIO, origem: "previsto" },
+    { id: "a", valor: 1200, data: "2026-10-03", pagador_user_id: IGOR, origem: "realizado" },
+    { id: "b", valor: 500, data: "2026-10-15", pagador_user_id: LARA, origem: "previsto" },
+    { id: "c", valor: 300, data: "2026-10-28", pagador_user_id: IGOR, origem: "previsto" },
   ];
 
-  const f = fecharMes(contas, comPeso([HELIO, 7000], [LAIS, 3000]), "2026-10");
+  const f = fecharMes(contas, comPeso([IGOR, 7000], [LARA, 3000]), "2026-10");
 
   assert.equal(f.total, 2000);
-  assert.equal(devidoDe(f, HELIO), 1400);
-  assert.equal(devidoDe(f, LAIS), 600);
+  assert.equal(devidoDe(f, IGOR), 1400);
+  assert.equal(devidoDe(f, LARA), 600);
 
   // O controle: a divisao IGUAL dos mesmos R$ 2.000 daria 1.000 para cada --
   // o numero que esta assercao teria se o peso fosse ignorado.
-  const igual = fecharMes(contas, membros(HELIO, LAIS), "2026-10");
-  assert.equal(devidoDe(igual, HELIO), 1000);
-  assert.notEqual(devidoDe(f, HELIO), devidoDe(igual, HELIO));
+  const igual = fecharMes(contas, membros(IGOR, LARA), "2026-10");
+  assert.equal(devidoDe(igual, IGOR), 1000);
+  assert.notEqual(devidoDe(f, IGOR), devidoDe(igual, IGOR));
 
   // "fecha em R$ 2.000 cravado": a soma das partes E o total, e os saldos
   // somam zero -- senao o grupo exibe um residuo que Pix nenhum zera.
@@ -386,10 +386,10 @@ test("70/30 de R$ 2.000 fecha em R$ 2.000 cravado", () => {
   );
   assert.equal(f.fecha, true);
 
-  // E o acerto sai do saldo novo, nao do antigo: Lais pagou 500 e deve 600.
+  // E o acerto sai do saldo novo, nao do antigo: Lara pagou 500 e deve 600.
   assert.deepEqual(
     f.transferencias.map((t) => [t.from_user_id, t.to_user_id, t.amount]),
-    [[LAIS, HELIO, 100]]
+    [[LARA, IGOR, 100]]
   );
 });
 
@@ -399,15 +399,15 @@ test("o peso e RAZAO: 7/3 divide igual a 7000/3000", () => {
   // de VERDADE (quem recusa e `divisaoDoPeriodo`): aqui 70 e 27 nao rateariam
   // 97% da conta, eles rateariam 100% numa proporcao que ninguem configurou.
   const contas = [
-    { id: "a", valor: 2000, data: "2026-10-03", pagador_user_id: HELIO, origem: "realizado" },
+    { id: "a", valor: 2000, data: "2026-10-03", pagador_user_id: IGOR, origem: "realizado" },
   ];
-  const grosso = fecharMes(contas, comPeso([HELIO, 7], [LAIS, 3]), "2026-10");
-  const fino = fecharMes(contas, comPeso([HELIO, 7000], [LAIS, 3000]), "2026-10");
+  const grosso = fecharMes(contas, comPeso([IGOR, 7], [LARA, 3]), "2026-10");
+  const fino = fecharMes(contas, comPeso([IGOR, 7000], [LARA, 3000]), "2026-10");
   assert.deepEqual(
     grosso.por_membro.map((p) => p.devido),
     fino.por_membro.map((p) => p.devido)
   );
-  assert.equal(devidoDe(grosso, HELIO), 1400);
+  assert.equal(devidoDe(grosso, IGOR), 1400);
 });
 
 test("membro em 0% nao aparece com parte zerada por arredondamento", () => {
@@ -419,38 +419,38 @@ test("membro em 0% nao aparece com parte zerada por arredondamento", () => {
   // distribuir. Com R$ 2.000 nao haveria sobra e a assercao passaria por
   // vacuidade, medindo um caso em que nenhuma implementacao erra.
   const contas = [
-    { id: "a", valor: 2000.01, data: "2026-10-03", pagador_user_id: HELIO, origem: "realizado" },
+    { id: "a", valor: 2000.01, data: "2026-10-03", pagador_user_id: IGOR, origem: "realizado" },
   ];
   const f = fecharMes(
     contas,
-    comPeso([HELIO, 7000], [LAIS, 3000], [BIA, 0]),
+    comPeso([IGOR, 7000], [LARA, 3000], [BEL, 0]),
     "2026-10"
   );
 
-  assert.equal(devidoDe(f, BIA), 0);
+  assert.equal(devidoDe(f, BEL), 0);
   // O centavo de sobra foi para quem tem o MAIOR resto, e sobrou um so.
-  assert.equal(devidoDe(f, HELIO), 1400.01);
-  assert.equal(devidoDe(f, LAIS), 600);
+  assert.equal(devidoDe(f, IGOR), 1400.01);
+  assert.equal(devidoDe(f, LARA), 600);
   assert.equal(
     Number(f.por_membro.reduce((s, p) => s + p.devido, 0).toFixed(2)),
     2000.01
   );
 
-  // Bia CONTINUA na lista: ela nao divide a conta, mas se tiver pagado algo
+  // Bel CONTINUA na lista: ela nao divide a conta, mas se tiver pagado algo
   // tem a receber. Tira-la de `por_membro` apagaria esse credito.
   assert.equal(f.por_membro.length, 3);
 });
 
 test("quem esta em 0% e pagou a conta tem a receber tudo que pagou", () => {
   const f = fecharMes(
-    [{ id: "a", valor: 300, data: "2026-10-05", pagador_user_id: BIA, origem: "realizado" }],
-    comPeso([HELIO, 7000], [LAIS, 3000], [BIA, 0]),
+    [{ id: "a", valor: 300, data: "2026-10-05", pagador_user_id: BEL, origem: "realizado" }],
+    comPeso([IGOR, 7000], [LARA, 3000], [BEL, 0]),
     "2026-10"
   );
-  const bia = f.por_membro.find((p) => p.user_id === BIA);
-  assert.equal(bia.pago, 300);
-  assert.equal(bia.devido, 0);
-  assert.equal(bia.saldo, 300);
+  const bel = f.por_membro.find((p) => p.user_id === BEL);
+  assert.equal(bel.pago, 300);
+  assert.equal(bel.devido, 0);
+  assert.equal(bel.saldo, 300);
   // O dinheiro TEM dono: nao e `pago_por_nao_membro`, e o fechamento fecha.
   assert.equal(f.pago_por_nao_membro, 0);
   assert.equal(f.fecha, true);
@@ -499,16 +499,16 @@ test("todos os pesos em zero divide IGUAL, e nao NaN", () => {
   // `total * 0 / 0` = NaN, que nao estoura -- atravessa calado e chega na tela
   // como "R$ NaN".
   const zeros = ratearPorPeso(200000, [
-    { user_id: HELIO, peso: 0 },
-    { user_id: LAIS, peso: 0 },
-    { user_id: BIA, peso: 0 },
+    { user_id: IGOR, peso: 0 },
+    { user_id: LARA, peso: 0 },
+    { user_id: BEL, peso: 0 },
   ]);
   assert.deepEqual([...zeros.values()], [66667, 66667, 66666]);
   // E e exatamente a divisao igual, pela MESMA aritmetica -- nao um segundo
   // caminho de codigo que possa divergir dela.
   assert.deepEqual(
     [...zeros.values()],
-    [...ratearCentavos(200000, [HELIO, LAIS, BIA]).values()]
+    [...ratearCentavos(200000, [IGOR, LARA, BEL]).values()]
   );
   assert.equal([...zeros.values()].every(Number.isInteger), true);
 });
@@ -519,8 +519,8 @@ test("peso negativo, NaN e Infinity viram zero em vez de contaminar a divisao", 
   // negativo encolheria a soma e inverteria a proporcao de quem sobrou.
   for (const ruim of [-5000, NaN, Infinity, -Infinity, "7000", null, undefined]) {
     const partes = ratearPorPeso(100000, [
-      { user_id: HELIO, peso: 7000 },
-      { user_id: LAIS, peso: ruim },
+      { user_id: IGOR, peso: 7000 },
+      { user_id: LARA, peso: ruim },
     ]);
     assert.deepEqual(
       [...partes.values()],
@@ -535,14 +535,14 @@ test("o peso nao muda o que `fecharMes` faz com quem saiu do grupo", () => {
   const f = fecharMes(
     [
       { id: "a", valor: 300, data: "2026-10-02", pagador_user_id: ausente, origem: "realizado" },
-      { id: "b", valor: 700, data: "2026-10-15", pagador_user_id: HELIO, origem: "previsto" },
+      { id: "b", valor: 700, data: "2026-10-15", pagador_user_id: IGOR, origem: "previsto" },
     ],
-    comPeso([HELIO, 7000], [LAIS, 3000]),
+    comPeso([IGOR, 7000], [LARA, 3000]),
     "2026-10"
   );
   assert.equal(f.total, 1000);
-  assert.equal(devidoDe(f, HELIO), 700);
-  assert.equal(devidoDe(f, LAIS), 300);
+  assert.equal(devidoDe(f, IGOR), 700);
+  assert.equal(devidoDe(f, LARA), 300);
   assert.equal(f.pago_por_nao_membro, 300);
   assert.equal(f.fecha, false);
 });
@@ -552,8 +552,8 @@ test("ratearPorPeso aceita total negativo mantendo a soma exata", () => {
   // a funcao e exportada: um total negativo tratado pela metade devolveria
   // partes positivas somando o oposto do total.
   const partes = ratearPorPeso(-200001, [
-    { user_id: HELIO, peso: 7000 },
-    { user_id: LAIS, peso: 3000 },
+    { user_id: IGOR, peso: 7000 },
+    { user_id: LARA, peso: 3000 },
   ]);
   assert.deepEqual([...partes.values()], [-140001, -60000]);
   assert.equal([...partes.values()].reduce((a, b) => a + b, 0), -200001);
@@ -569,21 +569,21 @@ test("membro sem peso numa lista que TEM pesos nao divide a conta", () => {
   // por isso que esta assercao precisa de uma lista MISTA -- sem ela o `?? 1`
   // passaria verde nas 20 assercoes de divisao igual.
   //
-  // Com `?? 1` Bia dividiria 1 contra os 7000 de Helio: uma parte de quase
-  // zero, com o total ainda fechando, onde a leitura certa e "Bia nao tem peso
+  // Com `?? 1` Bel dividiria 1 contra os 7000 de Igor: uma parte de quase
+  // zero, com o total ainda fechando, onde a leitura certa e "Bel nao tem peso
   // configurado, logo nao esta nesta divisao".
   const f = fecharMes(
-    [{ id: "a", valor: 1000, data: "2026-10-05", pagador_user_id: HELIO, origem: "realizado" }],
+    [{ id: "a", valor: 1000, data: "2026-10-05", pagador_user_id: IGOR, origem: "realizado" }],
     [
-      { user_id: HELIO, peso: 7000 },
-      { user_id: LAIS, peso: 3000 },
-      { user_id: BIA },
+      { user_id: IGOR, peso: 7000 },
+      { user_id: LARA, peso: 3000 },
+      { user_id: BEL },
     ],
     "2026-10"
   );
-  assert.equal(devidoDe(f, HELIO), 700);
-  assert.equal(devidoDe(f, LAIS), 300);
-  assert.equal(devidoDe(f, BIA), 0);
+  assert.equal(devidoDe(f, IGOR), 700);
+  assert.equal(devidoDe(f, LARA), 300);
+  assert.equal(devidoDe(f, BEL), 0);
   assert.equal(
     Number(f.por_membro.reduce((s, p) => s + p.devido, 0).toFixed(2)),
     1000
@@ -592,7 +592,7 @@ test("membro sem peso numa lista que TEM pesos nao divide a conta", () => {
 
 test("grupo sem membro ativo nao divide por zero", () => {
   const f = fecharMes(
-    [{ id: "a", valor: 100, data: "2026-10-01", pagador_user_id: HELIO, origem: "previsto" }],
+    [{ id: "a", valor: 100, data: "2026-10-01", pagador_user_id: IGOR, origem: "previsto" }],
     [],
     "2026-10"
   );
@@ -606,8 +606,8 @@ test("grupo sem membro ativo nao divide por zero", () => {
 
 test("grupo de um membro: ele deve o mes inteiro a si mesmo, sem transferencia", () => {
   const f = fecharMes(
-    [{ id: "a", valor: 159.9, data: "2026-10-15", pagador_user_id: HELIO, origem: "previsto" }],
-    membros(HELIO),
+    [{ id: "a", valor: 159.9, data: "2026-10-15", pagador_user_id: IGOR, origem: "previsto" }],
+    membros(IGOR),
     "2026-10"
   );
   assert.equal(f.por_membro[0].devido, 159.9);
@@ -625,9 +625,9 @@ test("conta paga por quem saiu do grupo conta no total e NAO fecha", () => {
   const f = fecharMes(
     [
       { id: "a", valor: 300, data: "2026-10-02", pagador_user_id: ausente, origem: "realizado" },
-      { id: "b", valor: 100, data: "2026-10-15", pagador_user_id: HELIO, origem: "previsto" },
+      { id: "b", valor: 100, data: "2026-10-15", pagador_user_id: IGOR, origem: "previsto" },
     ],
-    membros(HELIO, LAIS),
+    membros(IGOR, LARA),
     "2026-10"
   );
 
@@ -642,7 +642,7 @@ test("conta paga por quem saiu do grupo conta no total e NAO fecha", () => {
 test("pagador nulo nao e creditado a ninguem", () => {
   const f = fecharMes(
     [{ id: "a", valor: 100, data: "2026-10-02", pagador_user_id: null, origem: "realizado" }],
-    membros(HELIO, LAIS),
+    membros(IGOR, LARA),
     "2026-10"
   );
   assert.equal(f.pago_por_nao_membro, 100);
@@ -654,12 +654,12 @@ test("pagador nulo nao e creditado a ninguem", () => {
 // -----------------------------------------------------
 test("a ordem das linhas e estavel com datas empatadas", () => {
   const linhas = [
-    { id: "zz", valor: 10, data: "2026-10-10", pagador_user_id: HELIO, origem: "previsto" },
-    { id: "aa", valor: 10, data: "2026-10-10", pagador_user_id: HELIO, origem: "previsto" },
-    { id: "mm", valor: 10, data: "2026-10-20", pagador_user_id: HELIO, origem: "previsto" },
+    { id: "zz", valor: 10, data: "2026-10-10", pagador_user_id: IGOR, origem: "previsto" },
+    { id: "aa", valor: 10, data: "2026-10-10", pagador_user_id: IGOR, origem: "previsto" },
+    { id: "mm", valor: 10, data: "2026-10-20", pagador_user_id: IGOR, origem: "previsto" },
   ];
-  const uma = fecharMes(linhas, membros(HELIO), "2026-10").linhas.map((l) => l.id);
-  const outra = fecharMes([...linhas].reverse(), membros(HELIO), "2026-10").linhas.map((l) => l.id);
+  const uma = fecharMes(linhas, membros(IGOR), "2026-10").linhas.map((l) => l.id);
+  const outra = fecharMes([...linhas].reverse(), membros(IGOR), "2026-10").linhas.map((l) => l.id);
   assert.deepEqual(uma, ["mm", "aa", "zz"]);
   assert.deepEqual(uma, outra);
 });
@@ -668,9 +668,9 @@ test("o seletor de mes traz o mes de hoje mesmo sem conta nenhuma", () => {
   assert.deepEqual(mesesComConta([], "2026-10-03"), ["2026-10"]);
 
   const linhas = [
-    { id: "a", valor: 10, data: "2026-08-10", pagador_user_id: HELIO, origem: "previsto" },
-    { id: "b", valor: 10, data: "2026-11-10", pagador_user_id: HELIO, origem: "previsto" },
-    { id: "c", valor: 10, data: "2026-08-20", pagador_user_id: HELIO, origem: "previsto" },
+    { id: "a", valor: 10, data: "2026-08-10", pagador_user_id: IGOR, origem: "previsto" },
+    { id: "b", valor: 10, data: "2026-11-10", pagador_user_id: IGOR, origem: "previsto" },
+    { id: "c", valor: 10, data: "2026-08-20", pagador_user_id: IGOR, origem: "previsto" },
   ];
   // Mais recente primeiro, sem repetir agosto, com outubro (hoje) no meio.
   assert.deepEqual(mesesComConta(linhas, "2026-10-03"), [
@@ -682,10 +682,10 @@ test("o seletor de mes traz o mes de hoje mesmo sem conta nenhuma", () => {
 
 test("fecharMes nao muda o array que recebeu", () => {
   const linhas = [
-    { id: "b", valor: 10, data: "2026-10-20", pagador_user_id: HELIO, origem: "previsto" },
-    { id: "a", valor: 10, data: "2026-10-10", pagador_user_id: HELIO, origem: "previsto" },
+    { id: "b", valor: 10, data: "2026-10-20", pagador_user_id: IGOR, origem: "previsto" },
+    { id: "a", valor: 10, data: "2026-10-10", pagador_user_id: IGOR, origem: "previsto" },
   ];
   const antes = linhas.map((l) => l.id);
-  fecharMes(linhas, membros(HELIO), "2026-10");
+  fecharMes(linhas, membros(IGOR), "2026-10");
   assert.deepEqual(linhas.map((l) => l.id), antes);
 });

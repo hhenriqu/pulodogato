@@ -13,7 +13,7 @@
 //     hoje. A tela diz R$ 300 num mes em que o meu cartao cobra R$ 1.000. O
 //     numero sai formatado, a soma do mes fecha com ele, e o unico sintoma e a
 //     fatura chegando maior do que o app previu;
-//   * `dono_invertido` -- o mesmo erro trocado de lado: a conta da Leticia conta
+//   * `dono_invertido` -- o mesmo erro trocado de lado: a conta da Luciana conta
 //     bruto e a minha vira fracao. Os dois numeros existem no app, os dois sao
 //     plausiveis, e nenhum `tsc` distingue;
 //   * `sem_abs` -- a parte sai com o sinal da entrada. A lista pinta pelo SINAL

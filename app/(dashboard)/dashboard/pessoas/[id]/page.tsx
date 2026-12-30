@@ -5,7 +5,7 @@
 // Quanto ela me deve (ou eu devo a ela) em cada mes: o que paguei por ela, o
 // que ela pagou por mim, o que ja foi acertado e o saldo. O saldo de cada mes
 // e a conta prevista "A receber de <pessoa>" (ou "Pagamento a <pessoa>") que o
-// banco mantem na agenda. Aqui se acerta ("Lais me pagou"), se registra o que
+// banco mantem na agenda. Aqui se acerta ("Lara me pagou"), se registra o que
 // ela pagou por mim, e se cuida do nome e do vinculo com a conta dela no app.
 
 import { useCallback, useEffect, useMemo, useState } from "react";

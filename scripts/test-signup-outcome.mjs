@@ -65,13 +65,13 @@ test("o nome do formulario chega ao perfil", () => {
   const perfil = perfilDoUsuario({
     id: "u1",
     email: "a@b.com",
-    user_metadata: { full_name: "Helio Moraes" },
+    user_metadata: { full_name: "Igor Silva" },
   });
 
   assert.deepEqual(perfil, {
     id: "u1",
     email: "a@b.com",
-    full_name: "Helio Moraes",
+    full_name: "Igor Silva",
   });
 });
 
@@ -88,8 +88,8 @@ test("metadata sem nome nao vira string estranha", () => {
 
 test("o nome vem sem espaco sobrando", () => {
   assert.equal(
-    nomeDoUsuario({ id: "u1", user_metadata: { full_name: "  Helio  " } }),
-    "Helio"
+    nomeDoUsuario({ id: "u1", user_metadata: { full_name: "  Igor  " } }),
+    "Igor"
   );
 });
 

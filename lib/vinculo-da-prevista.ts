@@ -1,10 +1,10 @@
 // ---------------------------------------------------------------------------
 // O VINCULO ENTRE A CONTA PREVISTA E UM LANCAMENTO QUE JA EXISTE
 // ---------------------------------------------------------------------------
-// O sintoma, medido em producao em 22/10/2026: o Helio lancou Aluguel,
+// O sintoma, medido em producao em 22/10/2026: o Igor lancou Aluguel,
 // Condominio e IPTU do grupo Casa A MAO no dia 09/10, e as tres contas
 // previstas das mesmas despesas continuaram `pending`. O dashboard somou as
-// duas pontas -- o realizado (o lancamento) e o previsto (a conta) -- e a Lais
+// duas pontas -- o realizado (o lancamento) e o previsto (a conta) -- e a Lara
 // viu R$ 406,73 de despesa onde o certo era R$ 237,81.
 //
 // A causa e que `POST /api/scheduled-transactions/{id}/pay` era a UNICA ponte
@@ -22,7 +22,7 @@
 //      perguntar -- nada e vinculado sem a pessoa confirmar.
 //
 //   3. `apelidoReconhece` / `apelidoParaAprender` (090): o nome com que a conta
-//      fixa chega do banco ("Pix Tiago..." e o Aluguel), guardado na regra.
+//      fixa chega do banco ("Pix Carlos..." e o Aluguel), guardado na regra.
 //      Entra na sugestao como uma terceira prova, ao lado de categoria e
 //      descricao, e e aprendido na fusao (lib/services/fusao-com-a-prevista.ts).
 //
@@ -63,7 +63,7 @@ export const TOLERANCIA_DA_SUGESTAO = 0.01;
 export const TOLERANCIA_DO_APELIDO = 0.25;
 
 /**
- * VALOR IGUAL AO CENTAVO E A MESMA DATA (Helio, 17/12/2026: "no geral mesma
+ * VALOR IGUAL AO CENTAVO E A MESMA DATA (Igor, 17/12/2026: "no geral mesma
  * data e mesmo valor tem grandes chances de ser a mesma despesa ou receita").
  * Sem nome nem categoria em comum, o par ainda e SUGERIDO quando o valor bate
  * exatamente e o lancamento caiu ate 1 dia do vencimento. Continua sendo so a
@@ -90,7 +90,7 @@ export interface PrevistaParaVinculo {
   notes?: string | null;
   /**
    * Os nomes com que esta conta fixa chega do banco ou do conector
-   * (`recurring_rules.aliases`, 090): "Pix Tiago Donizete de Moraes" para o
+   * (`recurring_rules.aliases`, 090): "Pix Carlos Pereira Lima" para o
    * Aluguel. Vazio ou ausente na prevista avulsa, que nao tem regra.
    */
   apelidos?: readonly string[] | null;
@@ -180,8 +180,8 @@ export function problemaDoVinculo(params: {
 
   // O MESMO DONO. A prevista de grupo e uma linha so, do dono dela, e o
   // realizado de grupo sai do lancamento pelo trigger (`group_share_entries`,
-  // 033). Vincular ao lancamento de OUTRO membro faria a prevista do Helio
-  // ficar paga com o dinheiro da Lais -- e o estorno (apagar o lancamento)
+  // 033). Vincular ao lancamento de OUTRO membro faria a prevista do Igor
+  // ficar paga com o dinheiro da Lara -- e o estorno (apagar o lancamento)
   // dependeria de uma pessoa que nao e dona da prevista.
   if (lancamento.user_id !== prevista.user_id) return "lancamento_de_outro";
 
@@ -221,17 +221,17 @@ export function mensagemDoVinculo(problema: ProblemaDoVinculo): string {
 // ---------------------------------------------------------------------------
 // O APELIDO DA CONTA FIXA (090)
 // ---------------------------------------------------------------------------
-// O pedido (Helio, 17/12/2026): o Mercado Pago chamou o condominio de
+// O pedido (Igor, 17/12/2026): o Mercado Pago chamou o condominio de
 // "Associacao de Proprietarios", o IPTU de "Pref. Braganca Paulista" e o aluguel
-// de "Pix Tiago Donizete de Moraes". Nenhum dos tres tem a descricao nem a
+// de "Pix Carlos Pereira Lima". Nenhum dos tres tem a descricao nem a
 // categoria da conta prevista, e o condominio veio R$ 30 acima -- a sugestao
 // comum nao reconheceu nenhum e o extrato lancou os tres de novo.
 //
 // O apelido e o nome com que a conta chega, guardado na REGRA (a conta fixa
-// inteira, nao um mes): a fusao aprende sozinha ("Pix Tiago..." passa a ser um
+// inteira, nao um mes): a fusao aprende sozinha ("Pix Carlos..." passa a ser um
 // apelido do Aluguel) e a pessoa pode escrever um a mao. A comparacao e pelo
 // nome normalizado (`normalizeMerchant`), por PALAVRAS INTEIRAS: o apelido
-// "tiago donizete" reconhece "Pix enviado Tiago Donizete de Moraes", e "ana"
+// "carlos pereira" reconhece "Pix enviado Carlos Pereira Lima", e "ana"
 // nao reconhece "banana".
 
 /** A chave com que o apelido e comparado. "" quando nao serve. */
@@ -260,7 +260,7 @@ export function apelidoReconhece(
  * que aprender: a descricao do lancamento ja e o nome da prevista, ja e
  * reconhecida por um apelido, ou e curta demais para reconhecer alguma coisa.
  * Devolve a descricao como a pessoa a viu (aparada), para a tela da conta
- * fixa mostrar "Pix Tiago Donizete de Moraes" e nao a chave normalizada.
+ * fixa mostrar "Pix Carlos Pereira Lima" e nao a chave normalizada.
  */
 export function apelidoParaAprender(
   prevista: Pick<PrevistaParaVinculo, "description" | "apelidos">,
@@ -441,7 +441,7 @@ export function previstasParaEscolher<P extends PrevistaParaVinculo>(
  * a mesma sugestao -- confirmar as duas daria baixa duas vezes.
  *
  * A escolha e gulosa pelo par mais perto (dias, depois diferenca de valor) e
- * com o reconhecimento pelo NOME na frente: um "Pix Tiago..." reconhecido pelo
+ * com o reconhecimento pelo NOME na frente: um "Pix Carlos..." reconhecido pelo
  * apelido ganha do lancamento que so tem o mesmo valor.
  */
 export function previstasDasLinhas<P extends PrevistaParaVinculo>(

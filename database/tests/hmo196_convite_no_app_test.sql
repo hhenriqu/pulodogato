@@ -1,7 +1,7 @@
 -- =====================================================
 -- HMO-196: o convite de grupo entregue DENTRO do app
 -- =====================================================
--- O relato: "estou tentando convidar a leticia.macoliver@gmail.com para o grupo
+-- O relato: "estou tentando convidar a luciana.macoliver@gmail.com para o grupo
 -- Casa de codigo 3103F9, e ela nao recebeu o convite". A descricao da issue
 -- atribuiu isso a falta de envio de email. Nao era: medido em producao,
 -- `group_invitations` tinha 5 INSERTs e a conta dela existe e esta confirmada.

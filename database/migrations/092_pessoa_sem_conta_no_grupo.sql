@@ -1,10 +1,10 @@
 -- ===========================================================================
 -- 092 -- A PESSOA SEM CONTA NO GRUPO, INCLUSIVE NA CASA QUE FECHA (RN026.7)
 -- ===========================================================================
--- O pedido (Helio, 30/12/2026): "O mesmo deve se aplicar a grupos: eu posso
+-- O pedido (Igor, 30/12/2026): "O mesmo deve se aplicar a grupos: eu posso
 -- criar grupos, adicionar contas e fazer divisao entre pessoas que eu
 -- cadastrar e nao tem Pulo do Gato, so pra saber o valor." O grupo Casa de
--- producao (Helio, Lais, Leticia) fecha todo mes, e a Lais nao usa o app.
+-- producao (Igor, Lara, Luciana) fecha todo mes, e a Lara nao usa o app.
 --
 -- O QUE IMPEDIA
 -- -------------
@@ -18,20 +18,20 @@
 -- (`group_members.responsavel_user_id`), e uma PESSOA na lista dele
 -- (`group_members.pessoa_id`, 091). No fechamento:
 --
---   * a responsabilidade da Lais (o peso dela no rateio) entra na do Helio:
---     para o grupo, e o Helio quem paga a parte dela. As contas do fechamento
+--   * a responsabilidade da Lara (o peso dela no rateio) entra na do Igor:
+--     para o grupo, e o Igor quem paga a parte dela. As contas do fechamento
 --     continuam sendo so de quem tem conta, e somam zero como sempre -- nada
 --     muda em `registrar_fechamento_do_grupo` (067) nem no acerto (068);
---   * a parte da Lais vira, no razao do Helio com a Lais (091), um
+--   * a parte da Lara vira, no razao do Igor com a Lara (091), um
 --     "eu_paguei" do mes do fechamento: "Parte em Casa (10/11 a 09/12)". Ela
---     entra no resumo da Lais em Pessoas e na conta "A receber de Lais" do mes.
+--     entra no resumo da Lara em Pessoas e na conta "A receber de Lara" do mes.
 --
--- Exemplo: Casa com 50/30/20 entre Helio, Lais e Leticia, R$ 2.000 no periodo,
--- tudo pago pelo Helio. Sem conta, a Lais deve R$ 600. O fechamento ve dois
--- membros: Helio com peso 80 (responsabilidade 1.600, pagou 2.000, A receber
--- do grupo 400) e Leticia com 20 (Pagamento ao grupo 400). O Helio ganha "Lais
--- -- Parte em Casa" de R$ 600 em Pessoas. Somando: o Helio recebe 400 da
--- Leticia e 600 da Lais, e fica com os R$ 1.000 dele.
+-- Exemplo: Casa com 50/30/20 entre Igor, Lara e Luciana, R$ 2.000 no periodo,
+-- tudo pago pelo Igor. Sem conta, a Lara deve R$ 600. O fechamento ve dois
+-- membros: Igor com peso 80 (responsabilidade 1.600, pagou 2.000, A receber
+-- do grupo 400) e Luciana com 20 (Pagamento ao grupo 400). O Igor ganha "Lara
+-- -- Parte em Casa" de R$ 600 em Pessoas. Somando: o Igor recebe 400 da
+-- Luciana e 600 da Lara, e fica com os R$ 1.000 dele.
 --
 -- O QUE ESTA MIGRATION FAZ
 -- ------------------------
@@ -141,7 +141,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS pessoa_lancamentos_fechamento_key
 -- SECAO 3: O MEMBRO SEM CONTA NASCE COM RESPONSAVEL E PESSOA
 -- ===========================================================================
 -- `pessoa_do_responsavel(dono, nome)`: a pessoa com esse nome na lista do
--- dono, criada se nao existe. E a mesma Lais de Pessoas: o que ela deve no
+-- dono, criada se nao existe. E a mesma Lara de Pessoas: o que ela deve no
 -- grupo e o que ela deve por fora caem no mesmo resumo.
 CREATE OR REPLACE FUNCTION public.pessoa_do_responsavel(p_owner uuid, p_nome text)
 RETURNS uuid

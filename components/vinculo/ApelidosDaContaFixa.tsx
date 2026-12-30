@@ -3,12 +3,12 @@
 // ---------------------------------------------------------------------------
 // "RECONHECER NO EXTRATO COMO" -- OS APELIDOS DA CONTA FIXA (090)
 // ---------------------------------------------------------------------------
-// Os nomes com que esta conta chega do banco: o Aluguel vem como "Pix Tiago
-// Donizete de Moraes", o IPTU como "Pref. Braganca Paulista". A importacao de
+// Os nomes com que esta conta chega do banco: o Aluguel vem como "Pix Carlos
+// Pereira Lima", o IPTU como "Pref. Braganca Paulista". A importacao de
 // extrato, o formulario de lancamento e o conector do Claude reconhecem a
 // conta prevista por eles. A fusao acrescenta sozinha; aqui a pessoa ve,
 // corrige e escreve um a mao. Um por linha; o reconhecimento e por palavras
-// inteiras ("Tiago Donizete" reconhece "Pix enviado Tiago Donizete de Moraes").
+// inteiras ("Carlos Pereira" reconhece "Pix enviado Carlos Pereira Lima").
 //
 // Grava direto na regra (`PATCH /api/recurring-rules/{id}`), separado do
 // "Salvar alteração" do dialogo: aquele edita a OCORRENCIA com alcance, e o
@@ -85,7 +85,7 @@ export function ApelidosDaContaFixa({ regraId }: { regraId: string }) {
           <Textarea
             id="apelidos-da-conta-fixa"
             rows={3}
-            placeholder={"Um nome por linha, ex.:\nPix Tiago Donizete de Moraes"}
+            placeholder={"Um nome por linha, ex.:\nPix Carlos Pereira Lima"}
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
           />

@@ -86,21 +86,21 @@ END $$;
 -- =====================================================
 -- Fixture
 -- =====================================================
---   Helio a1, Lais b1, Leticia c1, Bia e1 (fora da Casa)
+--   Igor a1, Lara b1, Luciana c1, Bel e1 (fora da Casa)
 --   grupo Casa d1 (fecha no dia 9), grupo Outro d2 (nao fecha)
 --   servico  8730cd96-d656-4c48-863e-673e1016a832  (personal_finance)
 --   Moradia  b61d7949-2abc-430d-9bd0-02a146c1d9d8  (despesa, do seed)
 INSERT INTO auth.users (id, email) VALUES
-  ('a0690000-0000-0000-0000-0000000000a1', 'helio@resultado.local'),
-  ('a0690000-0000-0000-0000-0000000000b1', 'lais@resultado.local'),
-  ('a0690000-0000-0000-0000-0000000000c1', 'leticia@resultado.local'),
-  ('a0690000-0000-0000-0000-0000000000e1', 'bia@resultado.local');
+  ('a0690000-0000-0000-0000-0000000000a1', 'igor@resultado.local'),
+  ('a0690000-0000-0000-0000-0000000000b1', 'lara@resultado.local'),
+  ('a0690000-0000-0000-0000-0000000000c1', 'luciana@resultado.local'),
+  ('a0690000-0000-0000-0000-0000000000e1', 'bel@resultado.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
-  ('a0690000-0000-0000-0000-0000000000a1', 'Helio', FALSE),
-  ('a0690000-0000-0000-0000-0000000000b1', 'Lais', FALSE),
-  ('a0690000-0000-0000-0000-0000000000c1', 'Leticia', FALSE),
-  ('a0690000-0000-0000-0000-0000000000e1', 'Bia', FALSE);
+  ('a0690000-0000-0000-0000-0000000000a1', 'Igor', FALSE),
+  ('a0690000-0000-0000-0000-0000000000b1', 'Lara', FALSE),
+  ('a0690000-0000-0000-0000-0000000000c1', 'Luciana', FALSE),
+  ('a0690000-0000-0000-0000-0000000000e1', 'Bel', FALSE);
 
 INSERT INTO public.expense_groups (id, name, created_by, group_code, closing_day) VALUES
   ('a0690000-0000-0000-0000-0000000000d1', 'Casa', 'a0690000-0000-0000-0000-0000000000a1', 'RESU69', 9),
@@ -121,7 +121,7 @@ VALUES
   ('a0690000-0000-0000-0000-0000000000f2', 'a0690000-0000-0000-0000-0000000000b1',
    '8730cd96-d656-4c48-863e-673e1016a832', 'b61d7949-2abc-430d-9bd0-02a146c1d9d8',
    'a0690000-0000-0000-0000-0000000000d1', 'Mercado', -500.00, DATE '2026-10-20', 'expense'),
-  -- No grupo que NAO fecha: a Bia paga R$ 90 e a Lais fica com R$ 45.
+  -- No grupo que NAO fecha: a Bel paga R$ 90 e a Lara fica com R$ 45.
   ('a0690000-0000-0000-0000-0000000000f3', 'a0690000-0000-0000-0000-0000000000e1',
    '8730cd96-d656-4c48-863e-673e1016a832', 'b61d7949-2abc-430d-9bd0-02a146c1d9d8',
    'a0690000-0000-0000-0000-0000000000d2', 'Pizza', -90.00, DATE '2026-10-15', 'expense');
@@ -131,35 +131,35 @@ VALUES
 -- =====================================================
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0690000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect('Lais: nenhuma parte do que OUTRO pagou na Casa',
+SELECT pg_temp.expect('Lara: nenhuma parte do que OUTRO pagou na Casa',
   (SELECT count(*) FROM public.group_share_entries
     WHERE user_id = auth.uid()
       AND group_id = 'a0690000-0000-0000-0000-0000000000d1'
       AND NOT paguei_eu), 0);
-SELECT pg_temp.expect('Lais: a linha do que ela mesma pagou na Casa fica',
+SELECT pg_temp.expect('Lara: a linha do que ela mesma pagou na Casa fica',
   (SELECT count(*) FROM public.group_share_entries
     WHERE user_id = auth.uid()
       AND group_id = 'a0690000-0000-0000-0000-0000000000d1'
       AND paguei_eu), 1);
-SELECT pg_temp.expect_num('Lais: no grupo que nao fecha a parte continua (R$ 45)',
+SELECT pg_temp.expect_num('Lara: no grupo que nao fecha a parte continua (R$ 45)',
   (SELECT SUM(amount) FROM public.group_share_entries
     WHERE user_id = auth.uid()
       AND group_id = 'a0690000-0000-0000-0000-0000000000d2'
       AND NOT paguei_eu), 45.00);
-SELECT pg_temp.expect_num('Lais: outubro e o Mercado inteiro mais a Pizza do Outro',
+SELECT pg_temp.expect_num('Lara: outubro e o Mercado inteiro mais a Pizza do Outro',
   pg_temp.despesa(DATE '2026-10-01'), 545.00);
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0690000-0000-0000-0000-0000000000c1';
--- Controle: pelo rateio, a Leticia teria um terco das duas despesas da Casa.
-SELECT pg_temp.expect_num('Leticia: nao pagou nada e outubro fica zerado',
+-- Controle: pelo rateio, a Luciana teria um terco das duas despesas da Casa.
+SELECT pg_temp.expect_num('Luciana: nao pagou nada e outubro fica zerado',
   pg_temp.despesa(DATE '2026-10-01'), 0);
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0690000-0000-0000-0000-0000000000a1';
-SELECT pg_temp.expect_num('Helio: o Aluguel inteiro, porque saiu da conta dele',
+SELECT pg_temp.expect_num('Igor: o Aluguel inteiro, porque saiu da conta dele',
   pg_temp.despesa(DATE '2026-10-01'), 1500.00);
 RESET ROLE;
 
@@ -190,11 +190,11 @@ RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0690000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect('Lais: a conta do fechamento em aberto nao e realizado',
+SELECT pg_temp.expect('Lara: a conta do fechamento em aberto nao e realizado',
   (SELECT count(*) FROM public.group_closing_entries), 0);
-SELECT pg_temp.expect_num('Lais: novembro sem nada realizado ainda',
+SELECT pg_temp.expect_num('Lara: novembro sem nada realizado ainda',
   pg_temp.despesa(DATE '2026-11-01'), 0);
-SELECT pg_temp.expect_text('Lais: a conta dela e previsao comum, de R$ 100, a pagar',
+SELECT pg_temp.expect_text('Lara: a conta dela e previsao comum, de R$ 100, a pagar',
   (SELECT amount::text || '/' || direction::text || '/' || my_status
      FROM public.scheduled_transactions_effective
     WHERE user_id = auth.uid() AND description = 'Pagamento ao grupo Casa'),
@@ -204,7 +204,7 @@ RESET ROLE;
 -- =====================================================
 -- SECAO 3: quitada pelo acerto, a conta entra no realizado
 -- =====================================================
--- A Lais manda R$ 100 ao Helio: a conta dela fica quitada inteira, e a dele
+-- A Lara manda R$ 100 ao Igor: a conta dela fica quitada inteira, e a dele
 -- quitada em R$ 100 de R$ 500.
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0690000-0000-0000-0000-0000000000b1';
@@ -215,18 +215,18 @@ VALUES
    'a0690000-0000-0000-0000-0000000000b1', 'a0690000-0000-0000-0000-0000000000a1',
    100.00, DATE '2026-11-10', 'a0690000-0000-0000-0000-0000000000b1');
 
-SELECT pg_temp.expect_text('Lais: o Pagamento ao grupo quitado e realizado, no dia do fechamento',
+SELECT pg_temp.expect_text('Lara: o Pagamento ao grupo quitado e realizado, no dia do fechamento',
   (SELECT transaction_type::text || '/' || amount::text || '/' || transaction_date::text || '/' || descricao
      FROM public.group_closing_entries WHERE user_id = auth.uid()),
   'expense/100.00/2026-11-09/Pagamento ao grupo Casa');
-SELECT pg_temp.expect_num('Lais: novembro tem a despesa de R$ 100',
+SELECT pg_temp.expect_num('Lara: novembro tem a despesa de R$ 100',
   pg_temp.despesa(DATE '2026-11-01'), 100.00);
-SELECT pg_temp.expect('Lais: e ela saiu da previsao (paga)',
+SELECT pg_temp.expect('Lara: e ela saiu da previsao (paga)',
   (SELECT count(*) FROM public.scheduled_transactions_effective
     WHERE user_id = auth.uid() AND description = 'Pagamento ao grupo Casa'
       AND my_status = 'pending'), 0);
 -- O previsto x realizado do mes: a conta e o previsto, a baixa e o realizado.
-SELECT pg_temp.expect_text('Lais: previsto x realizado de novembro, R$ 100 nos dois lados',
+SELECT pg_temp.expect_text('Lara: previsto x realizado de novembro, R$ 100 nos dois lados',
   (SELECT planned_expense::text || '/' || actual_expense::text
      FROM public.planned_vs_actual
     WHERE user_id = auth.uid() AND group_id IS NULL AND month = DATE '2026-11-01'),
@@ -235,13 +235,13 @@ RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0690000-0000-0000-0000-0000000000a1';
-SELECT pg_temp.expect('Helio: a conta quitada pela metade ainda nao e realizado',
+SELECT pg_temp.expect('Igor: a conta quitada pela metade ainda nao e realizado',
   (SELECT count(*) FROM public.group_closing_entries WHERE user_id = auth.uid()), 0);
-SELECT pg_temp.expect_num('Helio: novembro sem receita ainda',
+SELECT pg_temp.expect_num('Igor: novembro sem receita ainda',
   pg_temp.receita(DATE '2026-11-01'), 0);
 RESET ROLE;
 
--- A Leticia manda os R$ 400 em DEZEMBRO. A conta do Helio fica quitada, e a
+-- A Luciana manda os R$ 400 em DEZEMBRO. A conta do Igor fica quitada, e a
 -- receita dele cai em NOVEMBRO, o mes do fechamento -- nao no mes do Pix.
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0690000-0000-0000-0000-0000000000c1';
@@ -255,44 +255,44 @@ RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0690000-0000-0000-0000-0000000000a1';
-SELECT pg_temp.expect_text('Helio: o A receber do grupo quitado e realizado, em novembro',
+SELECT pg_temp.expect_text('Igor: o A receber do grupo quitado e realizado, em novembro',
   (SELECT transaction_type::text || '/' || amount::text || '/' || month::text
      FROM public.group_closing_entries WHERE user_id = auth.uid()),
   'income/500.00/2026-11-01');
-SELECT pg_temp.expect_num('Helio: novembro tem a receita de R$ 500',
+SELECT pg_temp.expect_num('Igor: novembro tem a receita de R$ 500',
   pg_temp.receita(DATE '2026-11-01'), 500.00);
-SELECT pg_temp.expect_num('Helio: dezembro nao tem nada',
+SELECT pg_temp.expect_num('Igor: dezembro nao tem nada',
   pg_temp.receita(DATE '2026-12-01'), 0);
 
 -- =====================================================
 -- SECAO 4: o Resultado fecha na responsabilidade (RN018.10)
 -- =====================================================
-SELECT pg_temp.expect_num('Helio: outubro + novembro = -R$ 1.000, os 50%',
+SELECT pg_temp.expect_num('Igor: outubro + novembro = -R$ 1.000, os 50%',
   pg_temp.resultado(DATE '2026-10-01') + pg_temp.resultado(DATE '2026-11-01'), -1000.00);
 
 -- =====================================================
 -- SECAO 5: a conta do fechamento e so do dono
 -- =====================================================
-SELECT pg_temp.expect('Helio: nao le a conta do fechamento da Lais',
+SELECT pg_temp.expect('Igor: nao le a conta do fechamento da Lara',
   (SELECT count(*) FROM public.group_closing_entries
     WHERE user_id = 'a0690000-0000-0000-0000-0000000000b1'), 0);
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0690000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect_num('Lais: outubro + novembro, sem o Outro = -R$ 600, os 30%',
+SELECT pg_temp.expect_num('Lara: outubro + novembro, sem o Outro = -R$ 600, os 30%',
   pg_temp.resultado(DATE '2026-10-01') + pg_temp.resultado(DATE '2026-11-01') + 45.00, -600.00);
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0690000-0000-0000-0000-0000000000c1';
-SELECT pg_temp.expect_num('Leticia: outubro + novembro = -R$ 400, os 20%',
+SELECT pg_temp.expect_num('Luciana: outubro + novembro = -R$ 400, os 20%',
   pg_temp.resultado(DATE '2026-10-01') + pg_temp.resultado(DATE '2026-11-01'), -400.00);
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0690000-0000-0000-0000-0000000000e1';
-SELECT pg_temp.expect('Bia: fora da Casa, nenhuma conta do fechamento',
+SELECT pg_temp.expect('Bel: fora da Casa, nenhuma conta do fechamento',
   (SELECT count(*) FROM public.group_closing_entries), 0);
 RESET ROLE;
 
@@ -317,11 +317,11 @@ VALUES
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0690000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect('Lais: o Aluguel ja fechado continua fora, sem o dia de fechamento',
+SELECT pg_temp.expect('Lara: o Aluguel ja fechado continua fora, sem o dia de fechamento',
   (SELECT count(*) FROM public.group_share_entries
     WHERE user_id = auth.uid()
       AND transaction_id = 'a0690000-0000-0000-0000-0000000000f1'), 0);
-SELECT pg_temp.expect('Lais: a Luz, que nao fechou, volta a contar pelo rateio',
+SELECT pg_temp.expect('Lara: a Luz, que nao fechou, volta a contar pelo rateio',
   (SELECT count(*) FROM public.group_share_entries
     WHERE user_id = auth.uid()
       AND transaction_id = 'a0690000-0000-0000-0000-0000000000f4'), 1);
@@ -332,7 +332,7 @@ UPDATE public.expense_groups SET closing_day = 9
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0690000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect('Lais: com o dia de volta, a Luz sai de novo (vai para o proximo fechamento)',
+SELECT pg_temp.expect('Lara: com o dia de volta, a Luz sai de novo (vai para o proximo fechamento)',
   (SELECT count(*) FROM public.group_share_entries
     WHERE user_id = auth.uid()
       AND transaction_id = 'a0690000-0000-0000-0000-0000000000f4'), 0);
@@ -353,12 +353,12 @@ VALUES
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0690000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect_text('Lais: a Internet da Casa, antes de alguem pagar, esta a pagar',
+SELECT pg_temp.expect_text('Lara: a Internet da Casa, antes de alguem pagar, esta a pagar',
   (SELECT my_status FROM public.scheduled_transactions_effective
     WHERE id = 'a0690000-0000-0000-0000-0000000000a7'), 'pending');
 RESET ROLE;
 
--- O Helio paga a Internet e a Bia paga o Gas, cada um com o lancamento.
+-- O Igor paga a Internet e a Bel paga o Gas, cada um com o lancamento.
 INSERT INTO public.financial_transactions
   (id, user_id, service_id, category_id, group_id, description, amount, transaction_date, transaction_type)
 VALUES
@@ -379,16 +379,16 @@ UPDATE public.scheduled_transactions
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0690000-0000-0000-0000-0000000000b1';
-SELECT pg_temp.expect_text('Lais: o Helio pagou a Internet da Casa, e ela esta paga para ela tambem',
+SELECT pg_temp.expect_text('Lara: o Igor pagou a Internet da Casa, e ela esta paga para ela tambem',
   (SELECT my_status || '/' || my_effective_status FROM public.scheduled_transactions_effective
     WHERE id = 'a0690000-0000-0000-0000-0000000000a7'), 'paid/paid');
 -- Controle: no grupo que nao fecha, a parte dela continua a pagar ate ela
 -- dar a baixa dela (055).
-SELECT pg_temp.expect_text('Lais: o Gas do Outro, pago pela Bia, continua a pagar para ela',
+SELECT pg_temp.expect_text('Lara: o Gas do Outro, pago pela Bel, continua a pagar para ela',
   (SELECT my_status FROM public.scheduled_transactions_effective
     WHERE id = 'a0690000-0000-0000-0000-0000000000a8'), 'pending');
 -- E a conta pessoal continua com my_status = status (a premissa das leituras).
-SELECT pg_temp.expect('Lais: em toda conta dela, my_status = status',
+SELECT pg_temp.expect('Lara: em toda conta dela, my_status = status',
   (SELECT count(*) FROM public.scheduled_transactions_effective
     WHERE user_id = auth.uid() AND my_status IS DISTINCT FROM status::text), 0);
 RESET ROLE;

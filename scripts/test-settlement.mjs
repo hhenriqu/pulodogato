@@ -38,11 +38,11 @@ function esperaTodosZerados(balances, transfers) {
 test("caso simples: um deve, um recebe", () => {
   const saldos = [
     { user_id: "ana", net_balance: 150 },
-    { user_id: "bia", net_balance: -150 },
+    { user_id: "bel", net_balance: -150 },
   ];
   const t = simplifySettlements(saldos);
   assert.equal(t.length, 1);
-  assert.equal(t[0].from_user_id, "bia");
+  assert.equal(t[0].from_user_id, "bel");
   assert.equal(t[0].to_user_id, "ana");
   assert.equal(t[0].amount, 150);
   esperaTodosZerados(saldos, t);
@@ -52,7 +52,7 @@ test("tres pessoas, um pagou tudo: duas transferencias, nao seis", () => {
   // Ana pagou 300 de um jantar dividido por tres.
   const saldos = [
     { user_id: "ana", net_balance: 200 },
-    { user_id: "bia", net_balance: -100 },
+    { user_id: "bel", net_balance: -100 },
     { user_id: "caio", net_balance: -100 },
   ];
   const t = simplifySettlements(saldos);
@@ -64,7 +64,7 @@ test("tres pessoas, um pagou tudo: duas transferencias, nao seis", () => {
 test("o guloso quebra uma divida em duas quando precisa", () => {
   const saldos = [
     { user_id: "ana", net_balance: 100 },
-    { user_id: "bia", net_balance: 50 },
+    { user_id: "bel", net_balance: 50 },
     { user_id: "caio", net_balance: -150 },
   ];
   const t = simplifySettlements(saldos);
@@ -91,7 +91,7 @@ test("R$ 100 divididos por tres: fecha em centavos, sem residuo fantasma", () =>
   // sobra um residuo que nenhuma transferencia consegue quitar.
   const saldos = [
     { user_id: "ana", net_balance: 66.66 },
-    { user_id: "bia", net_balance: -33.33 },
+    { user_id: "bel", net_balance: -33.33 },
     { user_id: "caio", net_balance: -33.33 },
   ];
   const t = simplifySettlements(saldos);
@@ -109,7 +109,7 @@ test("R$ 100 divididos por tres: fecha em centavos, sem residuo fantasma", () =>
 test("saldo de um centavo nao vira transferencia", () => {
   const t = simplifySettlements([
     { user_id: "ana", net_balance: 0.01 },
-    { user_id: "bia", net_balance: -0.01 },
+    { user_id: "bel", net_balance: -0.01 },
   ]);
   assert.equal(t.length, 0);
 });
@@ -117,7 +117,7 @@ test("saldo de um centavo nao vira transferencia", () => {
 test("grupo ja acertado nao sugere nada", () => {
   const t = simplifySettlements([
     { user_id: "ana", net_balance: 0 },
-    { user_id: "bia", net_balance: 0 },
+    { user_id: "bel", net_balance: 0 },
     { user_id: "caio", net_balance: 0 },
   ]);
   assert.deepEqual(t, []);
@@ -131,7 +131,7 @@ test("par que se anula exatamente nao gera transferencia de R$ 0,00", () => {
   // as duas caem, que e o unico estado em que a tela mostraria "pague R$ 0,00".
   const saldos = [
     { user_id: "ana", net_balance: 50 },
-    { user_id: "bia", net_balance: -50 },
+    { user_id: "bel", net_balance: -50 },
     { user_id: "caio", net_balance: 80 },
     { user_id: "dan", net_balance: -80 },
   ];
@@ -148,7 +148,7 @@ test("resultado e deterministico com saldos empatados", () => {
   const saldos = [
     { user_id: "zeca", net_balance: -50 },
     { user_id: "ana", net_balance: -50 },
-    { user_id: "bia", net_balance: 100 },
+    { user_id: "bel", net_balance: 100 },
   ];
   const a = JSON.stringify(simplifySettlements(saldos));
   const b = JSON.stringify(simplifySettlements([...saldos].reverse()));
@@ -161,7 +161,7 @@ test("residual denuncia o grupo que nao fecha", () => {
   assert.equal(
     residual([
       { user_id: "ana", net_balance: 60 },
-      { user_id: "bia", net_balance: -60 },
+      { user_id: "bel", net_balance: -60 },
     ]),
     0,
   );
@@ -170,10 +170,10 @@ test("residual denuncia o grupo que nao fecha", () => {
 test("transfersForUser separa o que eu pago do que eu recebo", () => {
   const t = simplifySettlements([
     { user_id: "ana", net_balance: 200 },
-    { user_id: "bia", net_balance: -100 },
+    { user_id: "bel", net_balance: -100 },
     { user_id: "caio", net_balance: -100 },
   ]);
-  assert.equal(transfersForUser(t, "bia").toPay.length, 1);
-  assert.equal(transfersForUser(t, "bia").toReceive.length, 0);
+  assert.equal(transfersForUser(t, "bel").toPay.length, 1);
+  assert.equal(transfersForUser(t, "bel").toReceive.length, 0);
   assert.equal(transfersForUser(t, "ana").toReceive.length, 2);
 });

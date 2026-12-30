@@ -19,8 +19,8 @@
 //   3. A PREVISAO DO PAINEL e o RELATORIO DE FLUXO DE CAIXA;
 //   4. O "PAGUEI MINHA PARTE", que o grupo que fecha recusa.
 //
-// O exemplo e o da PRD (RN018): grupo Casa, 50/30/20, Helio pagou R$ 1.500 de
-// aluguel e Lais R$ 500 de mercado. Cada bloco tem o CONTROLE junto: o mesmo
+// O exemplo e o da PRD (RN018): grupo Casa, 50/30/20, Igor pagou R$ 1.500 de
+// aluguel e Lara R$ 500 de mercado. Cada bloco tem o CONTROLE junto: o mesmo
 // caso num grupo SEM dia de fechamento, que tem de seguir a leitura antiga.
 // =====================================================
 
@@ -42,9 +42,9 @@ const MINHA_BAIXA = await import(
   `${RAIZ}/app/api/scheduled-transactions/[id]/minha-baixa/route.js`
 );
 
-const HELIO = "11111111-1111-1111-1111-111111111111";
-const LAIS = "22222222-2222-2222-2222-222222222222";
-const LETICIA = "33333333-3333-3333-3333-333333333333";
+const IGOR = "11111111-1111-1111-1111-111111111111";
+const LARA = "22222222-2222-2222-2222-222222222222";
+const LUCIANA = "33333333-3333-3333-3333-333333333333";
 const CASA = "cccccccc-cccc-cccc-cccc-cccccccccccc";
 const SERVICO = "ffffffff-0000-0000-0000-000000000001";
 const ALUGUEL = "a1a1a1a1-0000-0000-0000-000000000001";
@@ -96,9 +96,9 @@ function grupo({ fecha = true } = {}) {
 }
 
 const MEMBROS = [
-  { id: "m1", group_id: CASA, user_id: HELIO, percentage: 50, status: "active", joined_at: "2026-01-01T00:00:00Z" },
-  { id: "m2", group_id: CASA, user_id: LAIS, percentage: 30, status: "active", joined_at: "2026-01-02T00:00:00Z" },
-  { id: "m3", group_id: CASA, user_id: LETICIA, percentage: 20, status: "active", joined_at: "2026-01-03T00:00:00Z" },
+  { id: "m1", group_id: CASA, user_id: IGOR, percentage: 50, status: "active", joined_at: "2026-01-01T00:00:00Z" },
+  { id: "m2", group_id: CASA, user_id: LARA, percentage: 30, status: "active", joined_at: "2026-01-02T00:00:00Z" },
+  { id: "m3", group_id: CASA, user_id: LUCIANA, percentage: 20, status: "active", joined_at: "2026-01-03T00:00:00Z" },
 ];
 
 const despesa = (id, user_id, valor, descricao) => ({
@@ -119,10 +119,10 @@ const despesa = (id, user_id, valor, descricao) => ({
   account: null,
 });
 
-/** A conta prevista do grupo: a Internet de R$ 300 que o Helio lancou. */
+/** A conta prevista do grupo: a Internet de R$ 300 que o Igor lancou. */
 const internet = {
   id: INTERNET,
-  user_id: HELIO,
+  user_id: IGOR,
   description: "Internet",
   amount: 300,
   due_date: ATE,
@@ -139,7 +139,7 @@ const internet = {
 };
 
 /**
- * A Luz de R$ 200 que o Helio lancou no grupo e ainda nao pagou, vencendo NO
+ * A Luz de R$ 200 que o Igor lancou no grupo e ainda nao pagou, vencendo NO
  * DIA do fechamento: ela e do periodo aberto.
  */
 const luz = { ...internet, id: LUZ, description: "Luz", amount: 200, due_date: VENCIMENTO };
@@ -174,8 +174,8 @@ function tabelas({ fecha = true, extra = {} } = {}) {
     financial_services: [{ id: SERVICO, name: "personal_finance" }],
     financial_accounts: [],
     financial_transactions: [
-      despesa(ALUGUEL, HELIO, 1500, "Aluguel"),
-      despesa(MERCADO, LAIS, 500, "Mercado"),
+      despesa(ALUGUEL, IGOR, 1500, "Aluguel"),
+      despesa(MERCADO, LARA, 500, "Mercado"),
     ],
     expense_groups: [grupo({ fecha })],
     group_members: MEMBROS,
@@ -190,9 +190,9 @@ function tabelas({ fecha = true, extra = {} } = {}) {
     group_closing_entries: [],
     scheduled_transactions_effective: [internet],
     profiles: [
-      { id: HELIO, full_name: "Helio" },
-      { id: LAIS, full_name: "Lais" },
-      { id: LETICIA, full_name: "Leticia" },
+      { id: IGOR, full_name: "Igor" },
+      { id: LARA, full_name: "Lara" },
+      { id: LUCIANA, full_name: "Luciana" },
     ],
     mybank_due_entries: [],
     mybank_loans: [],
@@ -232,8 +232,8 @@ const resumo = (quem, tipo, opcoes = {}) =>
 // =====================================================
 test("a conta quitada vira linha realizada: sinal do banco, id com prefixo, sem dono", () => {
   const [paga, recebe] = LIB.contasDoFechamentoComoRealizadas([
-    quitada(LAIS, "expense", "100.00"),
-    quitada(HELIO, "income", 500),
+    quitada(LARA, "expense", "100.00"),
+    quitada(IGOR, "income", 500),
   ]);
 
   assert.equal(paga.amount, -100);
@@ -247,7 +247,7 @@ test("a conta quitada vira linha realizada: sinal do banco, id com prefixo, sem 
   assert.ok(!("user_id" in paga));
   // Controle: um tipo que o fechamento nao gera nao vira linha nenhuma.
   assert.deepEqual(
-    LIB.contasDoFechamentoComoRealizadas([quitada(LAIS, "transfer", 80)]),
+    LIB.contasDoFechamentoComoRealizadas([quitada(LARA, "transfer", 80)]),
     []
   );
 });
@@ -255,15 +255,15 @@ test("a conta quitada vira linha realizada: sinal do banco, id com prefixo, sem 
 test("a estimativa do membro e a conta que o fechamento geraria; saldo zero nao tem", () => {
   const fechamento = {
     contas: [
-      { user_id: HELIO, tipo: "income", valor: 500 },
-      { user_id: LAIS, tipo: "expense", valor: 100 },
+      { user_id: IGOR, tipo: "income", valor: 500 },
+      { user_id: LARA, tipo: "expense", valor: 100 },
     ],
   };
-  assert.deepEqual(LIB.estimativaDoMembro(fechamento, HELIO), { tipo: "income", valor: 500 });
-  assert.deepEqual(LIB.estimativaDoMembro(fechamento, LAIS), { tipo: "expense", valor: 100 });
-  assert.equal(LIB.estimativaDoMembro(fechamento, LETICIA), null);
+  assert.deepEqual(LIB.estimativaDoMembro(fechamento, IGOR), { tipo: "income", valor: 500 });
+  assert.deepEqual(LIB.estimativaDoMembro(fechamento, LARA), { tipo: "expense", valor: 100 });
+  assert.equal(LIB.estimativaDoMembro(fechamento, LUCIANA), null);
   assert.equal(
-    LIB.estimativaDoMembro({ contas: [{ user_id: LETICIA, tipo: "expense", valor: 0 }] }, LETICIA),
+    LIB.estimativaDoMembro({ contas: [{ user_id: LUCIANA, tipo: "expense", valor: 0 }] }, LUCIANA),
     null
   );
 });
@@ -277,7 +277,7 @@ test("a estimativa vira prevista sem id e sem grupo, com chave propria", () => {
   assert.equal(linha.group_id, null);
   assert.equal(linha.amount, 100);
   assert.equal(linha.direction, "expense");
-  // "Despesas do Grupo {nome}", o nome que o Helio pediu (24/10/2026).
+  // "Despesas do Grupo {nome}", o nome que o Igor pediu (24/10/2026).
   assert.equal(linha.description, "Despesas do Grupo Casa");
   assert.equal(linha.notes, `${LIB.PREFIXO_DA_ESTIMATIVA_DO_FECHAMENTO}${CASA}:2026-11-09`);
   assert.equal(linha.notes, LIB.chaveDaEstimativa({ group_id: CASA, vencimento: "2026-11-09" }));
@@ -298,13 +298,13 @@ test("a conta prevista do grupo que fecha: a minha cheia, a dos outros fora (vai
   // "O lancamento no grupo de outubro deveria fechar dia 01 e aparecer pras
   // pessoas em novembro apenas": quem lancou ve a conta cheia no mes dela; os
   // outros nao a veem aqui, e sim na estimativa do fechamento.
-  const [doHelio] = LIB.previstasNoGrupoQueFecha(doGrupoQueFecha, HELIO);
-  assert.equal(doHelio.amount, 300);
-  assert.deepEqual(LIB.previstasNoGrupoQueFecha(doGrupoQueFecha, LAIS), []);
+  const [doIgor] = LIB.previstasNoGrupoQueFecha(doGrupoQueFecha, IGOR);
+  assert.equal(doIgor.amount, 300);
+  assert.deepEqual(LIB.previstasNoGrupoQueFecha(doGrupoQueFecha, LARA), []);
   // AUSENTE, e nao nulo: nulo e "deve a alguem que nao consigo ler".
-  assert.ok(!("pagar_para" in doHelio));
+  assert.ok(!("pagar_para" in doIgor));
   // O grupo continua na linha: e ele que poe o selo de grupo na tela.
-  assert.equal(doHelio.group_id, CASA);
+  assert.equal(doIgor.group_id, CASA);
   // Sem saber quem olha, nada e meu.
   assert.deepEqual(LIB.previstasNoGrupoQueFecha(doGrupoQueFecha, null), []);
 
@@ -320,7 +320,7 @@ test("a lista da Financas Pessoais ganha a conta quitada na ordem da data, sem m
     { kind: "minha", mov: { id: "t1", transaction_date: "2026-10-01" } },
   ];
   const [conta] = LIB.contasDoFechamentoComoRealizadas([
-    quitada(LAIS, "expense", 100, { transaction_date: "2026-10-09" }),
+    quitada(LARA, "expense", 100, { transaction_date: "2026-10-09" }),
   ]);
   const juntas = LIB.comAsContasDoFechamento(linhas, [conta]);
   assert.deepEqual(
@@ -337,19 +337,19 @@ test("a lista da Financas Pessoais ganha a conta quitada na ordem da data, sem m
 // =====================================================
 const linhaDa = (corpo, id) => corpo.linhas.find((l) => l.id === id);
 
-test("Despesas do Helio: a Internet que ele lancou no grupo que fecha entra cheia", async () => {
-  const r = await resumo(HELIO, "expense");
+test("Despesas do Igor: a Internet que ele lancou no grupo que fecha entra cheia", async () => {
+  const r = await resumo(IGOR, "expense");
   assert.equal(r.status, 200, JSON.stringify(r.corpo));
   assert.equal(linhaDa(r.corpo, INTERNET).valor, 300);
 
   // Controle: no grupo SEM dia de fechamento, quem fronta ve a conta cheia
   // (a regra do pagador, HMO-364).
-  const semFechamento = await resumo(HELIO, "expense", { fecha: false });
+  const semFechamento = await resumo(IGOR, "expense", { fecha: false });
   assert.equal(linhaDa(semFechamento.corpo, INTERNET).valor, 300);
 });
 
-test("Despesas da Lais: a Internet do Helio nao aparece no mes dela, e ninguem para quem pagar", async () => {
-  const r = await resumo(LAIS, "expense");
+test("Despesas da Lara: a Internet do Igor nao aparece no mes dela, e ninguem para quem pagar", async () => {
+  const r = await resumo(LARA, "expense");
   assert.equal(r.status, 200, JSON.stringify(r.corpo));
   // Ela vence depois do fechamento deste periodo: entra na estimativa do
   // fechamento SEGUINTE, no mes dele (o caso abaixo).
@@ -357,8 +357,8 @@ test("Despesas da Lais: a Internet do Helio nao aparece no mes dela, e ninguem p
   // No grupo que fecha a parte se paga ao grupo, no fechamento.
   assert.deepEqual(r.corpo.pra_quem_pagar, []);
 
-  // Controle: no grupo sem fechamento, a mesma parte manda pagar o Helio.
-  const semFechamento = await resumo(LAIS, "expense", { fecha: false });
+  // Controle: no grupo sem fechamento, a mesma parte manda pagar o Igor.
+  const semFechamento = await resumo(LARA, "expense", { fecha: false });
   assert.equal(linhaDa(semFechamento.corpo, INTERNET).valor, 90);
   assert.equal(semFechamento.corpo.pra_quem_pagar.length, 1);
 });
@@ -366,12 +366,12 @@ test("Despesas da Lais: a Internet do Helio nao aparece no mes dela, e ninguem p
 test("a conta do fechamento quitada entra no realizado, sem botao; a de outro membro nao", async () => {
   const extra = {
     group_closing_entries: [
-      quitada(LAIS, "expense", 100),
-      // A do Helio esta na view para a Lais nao a ver: a rota filtra por dono.
-      quitada(HELIO, "income", 500),
+      quitada(LARA, "expense", 100),
+      // A do Igor esta na view para a Lara nao a ver: a rota filtra por dono.
+      quitada(IGOR, "income", 500),
     ],
   };
-  const r = await resumo(LAIS, "expense", { extra });
+  const r = await resumo(LARA, "expense", { extra });
   const conta = r.corpo.linhas.find((l) =>
     l.id.startsWith(LIB.PREFIXO_DA_CONTA_DO_FECHAMENTO)
   );
@@ -379,60 +379,60 @@ test("a conta do fechamento quitada entra no realizado, sem botao; a de outro me
   assert.equal(conta.valor, 100);
   assert.equal(conta.origem, "realizado");
   assert.equal(conta.posso_editar, false);
-  // Mercado 500 + Pagamento ao grupo 100: o realizado da Lais no exemplo.
+  // Mercado 500 + Pagamento ao grupo 100: o realizado da Lara no exemplo.
   assert.equal(r.corpo.resumo.realizado, 600);
 
-  const helio = await resumo(HELIO, "income", { extra });
-  const recebe = helio.corpo.linhas.find((l) =>
+  const igor = await resumo(IGOR, "income", { extra });
+  const recebe = igor.corpo.linhas.find((l) =>
     l.id.startsWith(LIB.PREFIXO_DA_CONTA_DO_FECHAMENTO)
   );
   assert.equal(recebe.valor, 500);
-  assert.equal(helio.corpo.resumo.realizado, 500);
+  assert.equal(igor.corpo.resumo.realizado, 500);
 
   // Controle: sem a linha na view, o realizado e so o Mercado.
-  const sem = await resumo(LAIS, "expense");
+  const sem = await resumo(LARA, "expense");
   assert.equal(sem.corpo.resumo.realizado, 500);
 });
 
 test("a view que falta (069 ainda nao colada) segue sem a conta; erro de verdade e 500", async () => {
-  const ausente = await resumo(LAIS, "expense", {
+  const ausente = await resumo(LARA, "expense", {
     erros: { group_closing_entries: { code: "42P01", message: "relation does not exist" } },
   });
   assert.equal(ausente.status, 200);
   assert.equal(ausente.corpo.resumo.realizado, 500);
 
-  const quebrada = await resumo(LAIS, "expense", {
+  const quebrada = await resumo(LARA, "expense", {
     erros: { group_closing_entries: { code: "57014", message: "timeout" } },
   });
   assert.equal(quebrada.status, 500);
 });
 
 test("a estimativa do periodo aberto entra no previsto, no dia do fechamento", async () => {
-  // Helio pagou 1.500 e deve 1.000: tem 500 a receber.
-  const helio = await resumo(HELIO, "income");
-  const estimativa = helio.corpo.linhas.find(
+  // Igor pagou 1.500 e deve 1.000: tem 500 a receber.
+  const igor = await resumo(IGOR, "income");
+  const estimativa = igor.corpo.linhas.find(
     (l) => l.descricao === "A receber do Grupo Casa"
   );
-  assert.ok(estimativa, "a estimativa do Helio nao apareceu em Receitas");
+  assert.ok(estimativa, "a estimativa do Igor nao apareceu em Receitas");
   assert.equal(estimativa.valor, 500);
   assert.equal(estimativa.data, VENCIMENTO);
   assert.equal(estimativa.gravada, false);
-  assert.equal(helio.corpo.resumo.previsto, 500);
+  assert.equal(igor.corpo.resumo.previsto, 500);
 
-  // Lais pagou 500 e deve 600: 100 a pagar. Leticia: 400 a pagar.
-  const lais = await resumo(LAIS, "expense");
-  const daLais = lais.corpo.linhas.find(
+  // Lara pagou 500 e deve 600: 100 a pagar. Luciana: 400 a pagar.
+  const lara = await resumo(LARA, "expense");
+  const daLara = lara.corpo.linhas.find(
     (l) => l.descricao === "Despesas do Grupo Casa"
   );
-  assert.equal(daLais.valor, 100);
-  const leticia = await resumo(LETICIA, "expense");
+  assert.equal(daLara.valor, 100);
+  const luciana = await resumo(LUCIANA, "expense");
   assert.equal(
-    leticia.corpo.linhas.find((l) => l.descricao === "Despesas do Grupo Casa").valor,
+    luciana.corpo.linhas.find((l) => l.descricao === "Despesas do Grupo Casa").valor,
     400
   );
 
   // Controle: grupo sem dia de fechamento nao tem estimativa.
-  const semFechamento = await resumo(HELIO, "income", { fecha: false });
+  const semFechamento = await resumo(IGOR, "income", { fecha: false });
   assert.ok(
     !semFechamento.corpo.linhas.some((l) => l.descricao?.includes("Grupo Casa"))
   );
@@ -454,42 +454,42 @@ const somaDosAbatimentos = (g) =>
 test("a conta prevista em aberto entra na estimativa como paga por quem a lancou", async () => {
   const extra = { scheduled_transactions_effective: [internet, luz] };
 
-  // Leticia: 20% de 1.500 + 500 + 200 = 440, e nada pago. A Luz nao aparece
+  // Luciana: 20% de 1.500 + 500 + 200 = 440, e nada pago. A Luz nao aparece
   // solta no mes dela: so dentro da estimativa.
-  const leticia = await resumo(LETICIA, "expense", { extra });
-  assert.equal(leticia.status, 200, JSON.stringify(leticia.corpo));
-  assert.equal(linhaDa(leticia.corpo, LUZ), undefined);
-  const estimativa = leticia.corpo.linhas.find((l) => l.descricao === "Despesas do Grupo Casa");
+  const luciana = await resumo(LUCIANA, "expense", { extra });
+  assert.equal(luciana.status, 200, JSON.stringify(luciana.corpo));
+  assert.equal(linhaDa(luciana.corpo, LUZ), undefined);
+  const estimativa = luciana.corpo.linhas.find((l) => l.descricao === "Despesas do Grupo Casa");
   assert.equal(estimativa.valor, 440);
   assert.equal(estimativa.data, VENCIMENTO);
 
-  // Lais: 30% de 2.200 = 660, menos os 500 do Mercado = 160.
-  const lais = await resumo(LAIS, "expense", { extra });
+  // Lara: 30% de 2.200 = 660, menos os 500 do Mercado = 160.
+  const lara = await resumo(LARA, "expense", { extra });
   assert.equal(
-    lais.corpo.linhas.find((l) => l.descricao === "Despesas do Grupo Casa").valor,
+    lara.corpo.linhas.find((l) => l.descricao === "Despesas do Grupo Casa").valor,
     160
   );
 
-  // Helio: a Luz e dele, cheia, no mes dela; e a parte dos outros volta como
+  // Igor: a Luz e dele, cheia, no mes dela; e a parte dos outros volta como
   // estimativa a receber -- 1.500 + 200 - 1.100 = 600.
-  const helio = await resumo(HELIO, "expense", { extra });
-  assert.equal(linhaDa(helio.corpo, LUZ).valor, 200);
-  const receitas = await resumo(HELIO, "income", { extra });
+  const igor = await resumo(IGOR, "expense", { extra });
+  assert.equal(linhaDa(igor.corpo, LUZ).valor, 200);
+  const receitas = await resumo(IGOR, "income", { extra });
   assert.equal(
     receitas.corpo.linhas.find((l) => l.descricao === "A receber do Grupo Casa").valor,
     600
   );
 
   // Controle: sem a Luz, os numeros do exemplo da PRD.
-  const sem = await resumo(LETICIA, "expense");
+  const sem = await resumo(LUCIANA, "expense");
   assert.equal(sem.corpo.linhas.find((l) => l.descricao === "Despesas do Grupo Casa").valor, 400);
 });
 
 test("a estimativa vira a linha do grupo: previsto ate o fechamento, detalhe que soma o total", async () => {
   const extra = { scheduled_transactions_effective: [internet, luz] };
-  const lais = await resumo(LAIS, "expense", { extra });
-  const [g] = grupoDa(lais.corpo, "estimativa");
-  assert.ok(g, JSON.stringify(lais.corpo.grupos_na_lista));
+  const lara = await resumo(LARA, "expense", { extra });
+  const [g] = grupoDa(lara.corpo, "estimativa");
+  assert.ok(g, JSON.stringify(lara.corpo.grupos_na_lista));
   assert.equal(g.nome, "Casa");
   assert.equal(g.group_id, CASA);
   assert.equal(g.fechamento, VENCIMENTO);
@@ -499,13 +499,13 @@ test("a estimativa vira a linha do grupo: previsto ate o fechamento, detalhe que
   // Sem Pix antes do fechamento: a transferencia so existe depois dele.
   assert.deepEqual(g.transferencias, []);
 
-  // Cada despesa com a parte da Lais, e quem lancou; a Luz marcada prevista.
+  // Cada despesa com a parte da Lara, e quem lancou; a Luz marcada prevista.
   const porNome = Object.fromEntries(g.itens.map((i) => [i.descricao, i]));
   assert.equal(porNome.Aluguel.minha_parte, 450);
   assert.equal(porNome.Aluguel.valor_cheio, 1500);
-  assert.equal(porNome.Aluguel.nome_de_quem_lancou, "Helio");
+  assert.equal(porNome.Aluguel.nome_de_quem_lancou, "Igor");
   assert.equal(porNome.Mercado.minha_parte, 150);
-  assert.equal(porNome.Mercado.nome_de_quem_lancou, "Lais");
+  assert.equal(porNome.Mercado.nome_de_quem_lancou, "Lara");
   assert.equal(porNome.Luz.minha_parte, 60);
   assert.equal(porNome.Luz.prevista, true);
   assert.equal(porNome.Aluguel.prevista, false);
@@ -513,43 +513,43 @@ test("a estimativa vira a linha do grupo: previsto ate o fechamento, detalhe que
   // O detalhe fecha com a linha: 660 - 500 = 160.
   assert.equal(somaDasPartes(g) - somaDosAbatimentos(g), 160);
 
-  // Do lado do Helio, a Luz e conta que ELE lancou: abate separada do que ja pagou.
-  const helio = await resumo(HELIO, "income", { extra });
-  const [doHelio] = grupoDa(helio.corpo, "estimativa");
-  assert.equal(doHelio.direcao, "income");
-  assert.deepEqual(doHelio.abatimentos, [
+  // Do lado do Igor, a Luz e conta que ELE lancou: abate separada do que ja pagou.
+  const igor = await resumo(IGOR, "income", { extra });
+  const [doIgor] = grupoDa(igor.corpo, "estimativa");
+  assert.equal(doIgor.direcao, "income");
+  assert.deepEqual(doIgor.abatimentos, [
     { rotulo: GRUPO.ROTULO_JA_PAGUEI, valor: 1500 },
     { rotulo: GRUPO.ROTULO_VOU_PAGAR, valor: 200 },
   ]);
-  assert.equal(somaDosAbatimentos(doHelio) - somaDasPartes(doHelio), 600);
+  assert.equal(somaDosAbatimentos(doIgor) - somaDasPartes(doIgor), 600);
 
   // A linha de grupo e apresentacao: os numeros da aba sao os mesmos.
-  assert.equal(lais.corpo.resumo.previsto, 160);
+  assert.equal(lara.corpo.resumo.previsto, 160);
 });
 
 test("a conta que vence depois do fechamento entra na estimativa do fechamento seguinte, no mes dele", async () => {
   const opcoes = { de: DE_SEGUINTE, ate: ATE_SEGUINTE };
-  const lais = await resumo(LAIS, "expense", opcoes);
-  assert.equal(lais.status, 200, JSON.stringify(lais.corpo));
-  const estimativa = lais.corpo.linhas.find((l) => l.descricao === "Despesas do Grupo Casa");
+  const lara = await resumo(LARA, "expense", opcoes);
+  assert.equal(lara.status, 200, JSON.stringify(lara.corpo));
+  const estimativa = lara.corpo.linhas.find((l) => l.descricao === "Despesas do Grupo Casa");
   assert.ok(estimativa, "a Internet nao chegou ao fechamento seguinte");
   // So a Internet (30% de 300): o Aluguel e o Mercado sao do periodo aberto.
   assert.equal(estimativa.valor, 90);
   assert.equal(estimativa.data, FECHAMENTO_SEGUINTE);
-  const [g] = grupoDa(lais.corpo, "estimativa");
+  const [g] = grupoDa(lara.corpo, "estimativa");
   assert.deepEqual(
     g.itens.map((i) => [i.descricao, i.minha_parte, i.prevista]),
     [["Internet", 90, true]]
   );
 
-  const helio = await resumo(HELIO, "income", opcoes);
+  const igor = await resumo(IGOR, "income", opcoes);
   assert.equal(
-    helio.corpo.linhas.find((l) => l.descricao === "A receber do Grupo Casa").valor,
+    igor.corpo.linhas.find((l) => l.descricao === "A receber do Grupo Casa").valor,
     150
   );
 
   // Controle: no mes do periodo aberto a Internet nao pesa na estimativa.
-  const aberto = await resumo(LAIS, "expense");
+  const aberto = await resumo(LARA, "expense");
   assert.equal(
     aberto.corpo.linhas.find((l) => l.descricao === "Despesas do Grupo Casa").valor,
     100
@@ -568,24 +568,24 @@ test("a conta do fechamento em aberto vira linha de grupo com o detalhe e o Pix 
         period_end: NO_PERIODO,
         total: 2000,
         members: [
-          { user_id: HELIO, percentual: 50, pago: 1500, acertos: 0, responsabilidade: 1000, saldo: 500 },
-          { user_id: LAIS, percentual: 30, pago: 500, acertos: 0, responsabilidade: 600, saldo: -100 },
-          { user_id: LETICIA, percentual: 20, pago: 0, acertos: 0, responsabilidade: 400, saldo: -400 },
+          { user_id: IGOR, percentual: 50, pago: 1500, acertos: 0, responsabilidade: 1000, saldo: 500 },
+          { user_id: LARA, percentual: 30, pago: 500, acertos: 0, responsabilidade: 600, saldo: -100 },
+          { user_id: LUCIANA, percentual: 20, pago: 0, acertos: 0, responsabilidade: 400, saldo: -400 },
         ],
       },
     ],
     group_closing_items: [
-      { closing_id: FECHAMENTO, group_id: CASA, kind: "despesa", transaction_id: ALUGUEL, settlement_id: null, from_user_id: HELIO, amount: "1500.00", item_date: NO_PERIODO, description: "Aluguel" },
-      { closing_id: FECHAMENTO, group_id: CASA, kind: "despesa", transaction_id: MERCADO, settlement_id: null, from_user_id: LAIS, amount: "500.00", item_date: NO_PERIODO, description: "Mercado" },
+      { closing_id: FECHAMENTO, group_id: CASA, kind: "despesa", transaction_id: ALUGUEL, settlement_id: null, from_user_id: IGOR, amount: "1500.00", item_date: NO_PERIODO, description: "Aluguel" },
+      { closing_id: FECHAMENTO, group_id: CASA, kind: "despesa", transaction_id: MERCADO, settlement_id: null, from_user_id: LARA, amount: "500.00", item_date: NO_PERIODO, description: "Mercado" },
     ],
     scheduled_transactions: [
-      { id: CONTA, user_id: LETICIA, group_closing_id: FECHAMENTO, status: "pending", transaction_type: "expense", due_date: NO_PERIODO, amount: 400 },
+      { id: CONTA, user_id: LUCIANA, group_closing_id: FECHAMENTO, status: "pending", transaction_type: "expense", due_date: NO_PERIODO, amount: 400 },
     ],
     scheduled_transactions_effective: [
       internet,
       {
         id: CONTA,
-        user_id: LETICIA,
+        user_id: LUCIANA,
         description: "Pagamento ao grupo Casa",
         amount: 400,
         due_date: NO_PERIODO,
@@ -602,88 +602,88 @@ test("a conta do fechamento em aberto vira linha de grupo com o detalhe e o Pix 
       },
     ],
     "rpc:contas_em_aberto_do_grupo": [
-      { closing_id: FECHAMENTO, period_end: NO_PERIODO, user_id: HELIO, tipo: "income", valor: "500", quitado: "0", aberto: "500" },
-      { closing_id: FECHAMENTO, period_end: NO_PERIODO, user_id: LAIS, tipo: "expense", valor: "100", quitado: "0", aberto: "100" },
-      { closing_id: FECHAMENTO, period_end: NO_PERIODO, user_id: LETICIA, tipo: "expense", valor: "400", quitado: "0", aberto: "400" },
+      { closing_id: FECHAMENTO, period_end: NO_PERIODO, user_id: IGOR, tipo: "income", valor: "500", quitado: "0", aberto: "500" },
+      { closing_id: FECHAMENTO, period_end: NO_PERIODO, user_id: LARA, tipo: "expense", valor: "100", quitado: "0", aberto: "100" },
+      { closing_id: FECHAMENTO, period_end: NO_PERIODO, user_id: LUCIANA, tipo: "expense", valor: "400", quitado: "0", aberto: "400" },
     ],
-    user_pix_keys: [{ user_id: HELIO, pix_key: "52998224725", pix_key_type: "cpf" }],
+    user_pix_keys: [{ user_id: IGOR, pix_key: "52998224725", pix_key_type: "cpf" }],
   };
 
-  const leticia = await resumo(LETICIA, "expense", { extra });
-  assert.equal(leticia.status, 200, JSON.stringify(leticia.corpo));
-  const [g] = grupoDa(leticia.corpo, "conta_do_fechamento");
-  assert.ok(g, JSON.stringify(leticia.corpo.grupos_na_lista));
+  const luciana = await resumo(LUCIANA, "expense", { extra });
+  assert.equal(luciana.status, 200, JSON.stringify(luciana.corpo));
+  const [g] = grupoDa(luciana.corpo, "conta_do_fechamento");
+  assert.ok(g, JSON.stringify(luciana.corpo.grupos_na_lista));
   assert.deepEqual(g.linhas, [CONTA]);
   assert.equal(g.nome, "Casa");
   assert.equal(g.fechamento, NO_PERIODO);
   assert.deepEqual(
     g.itens.map((i) => [i.descricao, i.minha_parte, i.nome_de_quem_lancou]).sort(),
-    [["Aluguel", 300, "Helio"], ["Mercado", 100, "Lais"]]
+    [["Aluguel", 300, "Igor"], ["Mercado", 100, "Lara"]]
   );
-  assert.equal(somaDasPartes(g), linhaDa(leticia.corpo, CONTA).valor);
-  // "Transferir 250 reais para Helio" -- aqui, 400.
-  assert.deepEqual(g.transferencias, [{ para_user_id: HELIO, nome: "Helio", valor: 400 }]);
+  assert.equal(somaDasPartes(g), linhaDa(luciana.corpo, CONTA).valor);
+  // "Transferir 250 reais para Igor" -- aqui, 400.
+  assert.deepEqual(g.transferencias, [{ para_user_id: IGOR, nome: "Igor", valor: 400 }]);
   // O espaco depois do "R$" e o NBSP que o Intl poe: a quebra de linha nao
   // separa o simbolo do numero.
   assert.equal(
     GRUPO.textoDaTransferencia(g.transferencias[0]),
-    "Transferir R$\u00a0400,00 para Helio"
+    "Transferir R$\u00a0400,00 para Igor"
   );
-  assert.deepEqual(leticia.corpo.chaves_pix[HELIO], { chave: "52998224725", tipo: "cpf" });
+  assert.deepEqual(luciana.corpo.chaves_pix[IGOR], { chave: "52998224725", tipo: "cpf" });
 
-  // A Lais deve 100 ao mesmo Helio, e o detalhe abate o que ela ja pagou.
-  const lais = await resumo(LAIS, "expense", {
+  // A Lara deve 100 ao mesmo Igor, e o detalhe abate o que ela ja pagou.
+  const lara = await resumo(LARA, "expense", {
     extra: {
       ...extra,
-      scheduled_transactions: [{ ...extra.scheduled_transactions[0], user_id: LAIS, amount: 100 }],
+      scheduled_transactions: [{ ...extra.scheduled_transactions[0], user_id: LARA, amount: 100 }],
       scheduled_transactions_effective: [
         internet,
-        { ...extra.scheduled_transactions_effective[1], user_id: LAIS, amount: 100 },
+        { ...extra.scheduled_transactions_effective[1], user_id: LARA, amount: 100 },
       ],
     },
   });
-  const [daLais] = grupoDa(lais.corpo, "conta_do_fechamento");
-  assert.deepEqual(daLais.transferencias, [{ para_user_id: HELIO, nome: "Helio", valor: 100 }]);
-  assert.equal(somaDasPartes(daLais) - somaDosAbatimentos(daLais), 100);
+  const [daLara] = grupoDa(lara.corpo, "conta_do_fechamento");
+  assert.deepEqual(daLara.transferencias, [{ para_user_id: IGOR, nome: "Igor", valor: 100 }]);
+  assert.equal(somaDasPartes(daLara) - somaDosAbatimentos(daLara), 100);
 
   // Controle: os numeros da aba nao mudam com a linha de grupo.
-  assert.equal(leticia.corpo.resumo.previsto, 400);
+  assert.equal(luciana.corpo.resumo.previsto, 400);
 });
 
 test("no grupo sem fechamento as contas dos outros viram uma linha por grupo, com o Pix de quem frontou", async () => {
   const extra = {
     scheduled_transactions_effective: [internet, { ...luz, due_date: ATE }],
-    user_pix_keys: [{ user_id: HELIO, pix_key: "helio@exemplo.com", pix_key_type: "email" }],
+    user_pix_keys: [{ user_id: IGOR, pix_key: "igor@exemplo.com", pix_key_type: "email" }],
   };
-  const lais = await resumo(LAIS, "expense", { fecha: false, extra });
-  assert.equal(lais.status, 200, JSON.stringify(lais.corpo));
-  const [g] = grupoDa(lais.corpo, "sem_fechamento");
-  assert.ok(g, JSON.stringify(lais.corpo.grupos_na_lista));
+  const lara = await resumo(LARA, "expense", { fecha: false, extra });
+  assert.equal(lara.status, 200, JSON.stringify(lara.corpo));
+  const [g] = grupoDa(lara.corpo, "sem_fechamento");
+  assert.ok(g, JSON.stringify(lara.corpo.grupos_na_lista));
   assert.equal(g.nome, "Casa");
   assert.equal(g.fechamento, null);
   assert.deepEqual([...g.linhas].sort(), [INTERNET, LUZ].sort());
   assert.deepEqual(
     g.itens.map((i) => [i.descricao, i.valor_cheio, i.minha_parte, i.nome_de_quem_lancou]).sort(),
-    [["Internet", 300, 90, "Helio"], ["Luz", 200, 60, "Helio"]]
+    [["Internet", 300, 90, "Igor"], ["Luz", 200, 60, "Igor"]]
   );
   // As linhas continuam na lista, pela parte: a linha do grupo so as agrupa.
-  assert.equal(linhaDa(lais.corpo, INTERNET).valor, 90);
-  assert.equal(linhaDa(lais.corpo, LUZ).valor, 60);
+  assert.equal(linhaDa(lara.corpo, INTERNET).valor, 90);
+  assert.equal(linhaDa(lara.corpo, LUZ).valor, 60);
   // O Pix de quem frontou, para o painel "Pra quem pagar".
-  assert.deepEqual(lais.corpo.chaves_pix[HELIO], { chave: "helio@exemplo.com", tipo: "email" });
+  assert.deepEqual(lara.corpo.chaves_pix[IGOR], { chave: "igor@exemplo.com", tipo: "email" });
 
   // Controle: a conta que EU lancei nao e linha de grupo.
-  const helio = await resumo(HELIO, "expense", { fecha: false, extra });
-  assert.deepEqual(helio.corpo.grupos_na_lista, []);
+  const igor = await resumo(IGOR, "expense", { fecha: false, extra });
+  assert.deepEqual(igor.corpo.grupos_na_lista, []);
 });
 
 test("o grupo que fecha sai do reembolso previsto de Receitas; o que nao fecha continua", async () => {
-  // O Helio fronta a Internet: na regra do pagador os outros lhe devem a parte
+  // O Igor fronta a Internet: na regra do pagador os outros lhe devem a parte
   // deles, como reembolso. No grupo que fecha isso vem da estimativa.
-  const comFechamento = await resumo(HELIO, "income");
+  const comFechamento = await resumo(IGOR, "income");
   assert.equal(comFechamento.corpo.quem_me_paga?.linhas?.length ?? 0, 0);
 
-  const semFechamento = await resumo(HELIO, "income", { fecha: false });
+  const semFechamento = await resumo(IGOR, "income", { fecha: false });
   assert.ok(
     semFechamento.corpo.quem_me_paga.linhas.length > 0,
     "controle: no grupo sem fechamento o credito tem de aparecer"
@@ -695,8 +695,8 @@ test("o grupo que fecha sai do reembolso previsto de Receitas; o que nao fecha c
 // =====================================================
 test("a Previsao do painel soma a estimativa, e so a do grupo que fecha", async () => {
   const url = `http://t/api/dashboard/previsao?de=${DE}&ate=${ATE}`;
-  const com = await chamar(PREVISAO.GET, { quem: HELIO, tabelas: tabelas(), url });
-  const sem = await chamar(PREVISAO.GET, { quem: HELIO, tabelas: tabelas({ fecha: false }), url });
+  const com = await chamar(PREVISAO.GET, { quem: IGOR, tabelas: tabelas(), url });
+  const sem = await chamar(PREVISAO.GET, { quem: IGOR, tabelas: tabelas({ fecha: false }), url });
   assert.equal(com.status, 200, JSON.stringify(com.corpo));
   assert.equal(sem.status, 200, JSON.stringify(sem.corpo));
   assert.equal(com.corpo.previsao.receita - sem.corpo.previsao.receita, 500);
@@ -705,22 +705,22 @@ test("a Previsao do painel soma a estimativa, e so a do grupo que fecha", async 
 test("a Previsao segue a regra da aba: a conta minha cheia, a parte dos outros pela estimativa", async () => {
   const url = `http://t/api/dashboard/previsao?de=${DE}&ate=${ATE}`;
   const comLuz = (fecha) => tabelas({ fecha, extra: { scheduled_transactions_effective: [internet, luz] } });
-  const helioCom = await chamar(PREVISAO.GET, { quem: HELIO, tabelas: comLuz(true), url });
-  const helioSem = await chamar(PREVISAO.GET, { quem: HELIO, tabelas: tabelas(), url });
-  assert.equal(helioCom.status, 200, JSON.stringify(helioCom.corpo));
-  // A Luz que o Helio lancou entra cheia (200), e a parte dos outros (100)
+  const igorCom = await chamar(PREVISAO.GET, { quem: IGOR, tabelas: comLuz(true), url });
+  const igorSem = await chamar(PREVISAO.GET, { quem: IGOR, tabelas: tabelas(), url });
+  assert.equal(igorCom.status, 200, JSON.stringify(igorCom.corpo));
+  // A Luz que o Igor lancou entra cheia (200), e a parte dos outros (100)
   // volta como estimativa a receber.
-  assert.equal(helioCom.corpo.previsao.despesa - helioSem.corpo.previsao.despesa, 200);
-  assert.equal(helioCom.corpo.previsao.receita - helioSem.corpo.previsao.receita, 100);
+  assert.equal(igorCom.corpo.previsao.despesa - igorSem.corpo.previsao.despesa, 200);
+  assert.equal(igorCom.corpo.previsao.receita - igorSem.corpo.previsao.receita, 100);
 
-  // A Lais nao conta a Luz do Helio pela parte: so pela estimativa (60).
-  const laisCom = await chamar(PREVISAO.GET, { quem: LAIS, tabelas: comLuz(true), url });
-  const laisSem = await chamar(PREVISAO.GET, { quem: LAIS, tabelas: tabelas(), url });
-  assert.equal(laisCom.corpo.previsao.despesa - laisSem.corpo.previsao.despesa, 60);
+  // A Lara nao conta a Luz do Igor pela parte: so pela estimativa (60).
+  const laraCom = await chamar(PREVISAO.GET, { quem: LARA, tabelas: comLuz(true), url });
+  const laraSem = await chamar(PREVISAO.GET, { quem: LARA, tabelas: tabelas(), url });
+  assert.equal(laraCom.corpo.previsao.despesa - laraSem.corpo.previsao.despesa, 60);
 
-  // Controle: no grupo sem fechamento, a Luz entra pela parte do Helio (100).
-  const semFechaCom = await chamar(PREVISAO.GET, { quem: HELIO, tabelas: comLuz(false), url });
-  const semFechaSem = await chamar(PREVISAO.GET, { quem: HELIO, tabelas: tabelas({ fecha: false }), url });
+  // Controle: no grupo sem fechamento, a Luz entra pela parte do Igor (100).
+  const semFechaCom = await chamar(PREVISAO.GET, { quem: IGOR, tabelas: comLuz(false), url });
+  const semFechaSem = await chamar(PREVISAO.GET, { quem: IGOR, tabelas: tabelas({ fecha: false }), url });
   assert.equal(semFechaCom.corpo.previsao.despesa - semFechaSem.corpo.previsao.despesa, 100);
 });
 
@@ -732,9 +732,9 @@ test("o relatorio de fluxo de caixa soma a conta quitada no intervalo", async ()
   // `cartao=fatura`.
   const faturaAte = VM === 12 ? doMes(VA + 1, 1, 1) : doMes(VA, VM + 1, 1);
   const url = `http://t/api/reports/cash-flow?de=${DE}&ate=${ATE}&faturaAte=${faturaAte}`;
-  const extra = { group_closing_entries: [quitada(LAIS, "expense", 100)] };
-  const com = await chamar(FLUXO.GET, { quem: LAIS, tabelas: tabelas({ extra }), url });
-  const sem = await chamar(FLUXO.GET, { quem: LAIS, tabelas: tabelas(), url });
+  const extra = { group_closing_entries: [quitada(LARA, "expense", 100)] };
+  const com = await chamar(FLUXO.GET, { quem: LARA, tabelas: tabelas({ extra }), url });
+  const sem = await chamar(FLUXO.GET, { quem: LARA, tabelas: tabelas(), url });
   assert.equal(com.status, 200, JSON.stringify(com.corpo));
   assert.equal(com.corpo.summary.total_expense - sem.corpo.summary.total_expense, 100);
 });
@@ -743,9 +743,9 @@ test("o relatorio de fluxo de caixa soma a conta quitada no intervalo", async ()
 // 4. "Paguei minha parte"
 // =====================================================
 test("o aviso de 'paguei minha parte' e recusado no grupo que fecha, e passa no que nao fecha", async () => {
-  const conta = { id: INTERNET, user_id: HELIO, group_id: CASA };
+  const conta = { id: INTERNET, user_id: IGOR, group_id: CASA };
   const com = await chamar(MINHA_BAIXA.POST, {
-    quem: LAIS,
+    quem: LARA,
     tabelas: { scheduled_transactions: [conta], expense_groups: [grupo()], group_bill_payments: [] },
     params: { id: INTERNET },
   });
@@ -754,7 +754,7 @@ test("o aviso de 'paguei minha parte' e recusado no grupo que fecha, e passa no 
   assert.deepEqual(com.d.escritas, []);
 
   const sem = await chamar(MINHA_BAIXA.POST, {
-    quem: LAIS,
+    quem: LARA,
     tabelas: {
       scheduled_transactions: [conta],
       expense_groups: [grupo({ fecha: false })],

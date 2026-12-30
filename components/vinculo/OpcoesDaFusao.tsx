@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 // AS DUAS OPCOES DA FUSAO (090), IGUAIS NOS DOIS DIALOGOS DO VINCULO
 // ---------------------------------------------------------------------------
-// "Trazer nome, categoria e grupo": o lancamento importado ("Pix Tiago...",
+// "Trazer nome, categoria e grupo": o lancamento importado ("Pix Carlos...",
 // Familia, sem grupo) passa a ser o Aluguel do grupo Casa. "Reconhecer da
 // proxima vez": a conta fixa guarda o nome do lancamento como apelido, e a
 // proxima importacao ja sabe o que ele e. As duas comecam marcadas porque e

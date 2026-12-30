@@ -4,7 +4,7 @@
 //
 // Mora na tela propria /dashboard/investments/custo-de-vida (menu
 // Investimentos > Custo de vida). Era uma secao da Carteira ate o pedido do
-// Helio de separar e poder desligar o variavel.
+// Igor de separar e poder desligar o variavel.
 //
 // Um grafico de 24 barras -- os 12 ultimos meses fechados (realizado) e os 12
 // a partir do mes corrente (previsao) -- cada barra dividida em contas fixas e

@@ -3,12 +3,12 @@
 -- =====================================================
 -- Roda no db-verify com a 092 aplicada. Tudo num BEGIN com ROLLBACK.
 --
--- Personagens: Helio (admin da Casa, que fecha dia 9), Leticia (membro com
--- conta) e a Lais, que nao tem conta.
+-- Personagens: Igor (admin da Casa, que fecha dia 9), Luciana (membro com
+-- conta) e a Lara, que nao tem conta.
 --
 -- O que ele fixa:
---   (1) o admin adiciona a Lais sem conta na casa que fecha: ela nasce com o
---       Helio de responsavel e com a pessoa "Lais" da lista dele, criada na
+--   (1) o admin adiciona a Lara sem conta na casa que fecha: ela nasce com o
+--       Igor de responsavel e com a pessoa "Lara" da lista dele, criada na
 --       hora -- ou a que ja existia com o mesmo nome;
 --   (2) ninguem muda o responsavel nem a pessoa depois;
 --   (3) quem tem conta nao tem responsavel;
@@ -45,11 +45,11 @@ BEGIN
 END $$;
 
 INSERT INTO auth.users (id, email) VALUES
-  ('a0920000-0000-0000-0000-0000000000a1', 'helio@grp092.local'),
-  ('a0920000-0000-0000-0000-0000000000b1', 'leticia@grp092.local');
+  ('a0920000-0000-0000-0000-0000000000a1', 'igor@grp092.local'),
+  ('a0920000-0000-0000-0000-0000000000b1', 'luciana@grp092.local');
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
-  ('a0920000-0000-0000-0000-0000000000a1', 'Helio', FALSE),
-  ('a0920000-0000-0000-0000-0000000000b1', 'Leticia', FALSE)
+  ('a0920000-0000-0000-0000-0000000000a1', 'Igor', FALSE),
+  ('a0920000-0000-0000-0000-0000000000b1', 'Luciana', FALSE)
 ON CONFLICT (id) DO UPDATE SET full_name = EXCLUDED.full_name, is_public = EXCLUDED.is_public;
 
 INSERT INTO public.expense_groups (id, name, created_by, group_code, closing_day, group_kind) VALUES
@@ -71,37 +71,37 @@ VALUES ('a0920000-0000-0000-0000-0000000000e9', 'a0920000-0000-0000-0000-0000000
         NULL, 'Joao', 'member', 'active');
 
 -- =====================================================
--- (1) a Lais entra na casa que fecha
+-- (1) a Lara entra na casa que fecha
 -- =====================================================
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0920000-0000-0000-0000-0000000000a1';
 
 INSERT INTO public.group_members (id, group_id, user_id, display_name, role, status)
 VALUES ('a0920000-0000-0000-0000-0000000000e1', 'a0920000-0000-0000-0000-0000000000d1',
-        NULL, 'Lais', 'member', 'active');
+        NULL, 'Lara', 'member', 'active');
 
-SELECT pg_temp.expect_text('a Lais sem conta entra na casa que fecha, com o Helio de responsavel',
+SELECT pg_temp.expect_text('a Lara sem conta entra na casa que fecha, com o Igor de responsavel',
   (SELECT responsavel_user_id::text FROM public.group_members
     WHERE id = 'a0920000-0000-0000-0000-0000000000e1'),
   'a0920000-0000-0000-0000-0000000000a1');
 
-SELECT pg_temp.expect_text('e ela e a pessoa Lais da lista do Helio',
+SELECT pg_temp.expect_text('e ela e a pessoa Lara da lista do Igor',
   (SELECT p.nome || '|' || p.owner_id FROM public.group_members gm
      JOIN public.pessoas p ON p.id = gm.pessoa_id
     WHERE gm.id = 'a0920000-0000-0000-0000-0000000000e1'),
-  'Lais|a0920000-0000-0000-0000-0000000000a1');
+  'Lara|a0920000-0000-0000-0000-0000000000a1');
 
--- A mesma pessoa, se o Helio ja tinha a "Lais": nada de duas Lais.
+-- A mesma pessoa, se o Igor ja tinha a "Lara": nada de duas Lara.
 INSERT INTO public.group_members (id, group_id, user_id, display_name, role, status)
 VALUES ('a0920000-0000-0000-0000-0000000000e2', 'a0920000-0000-0000-0000-0000000000d2',
-        NULL, 'lais', 'member', 'active');
-SELECT pg_temp.expect_text('a Lais da viagem e a mesma pessoa da Lais da casa',
+        NULL, 'lara', 'member', 'active');
+SELECT pg_temp.expect_text('a Lara da viagem e a mesma pessoa da Lara da casa',
   (SELECT count(DISTINCT pessoa_id)::text FROM public.group_members
     WHERE id IN ('a0920000-0000-0000-0000-0000000000e1', 'a0920000-0000-0000-0000-0000000000e2')),
   '1');
-SELECT pg_temp.expect_text('o Helio tem uma Lais so na lista',
+SELECT pg_temp.expect_text('o Igor tem uma Lara so na lista',
   (SELECT count(*)::text FROM public.pessoas
-    WHERE owner_id = 'a0920000-0000-0000-0000-0000000000a1' AND lower(nome) = 'lais'), '1');
+    WHERE owner_id = 'a0920000-0000-0000-0000-0000000000a1' AND lower(nome) = 'lara'), '1');
 
 SELECT pg_temp.expect_erro_com('o responsavel e quem adiciona, nao outra pessoa',
   $sql$INSERT INTO public.group_members (group_id, user_id, display_name, role, status, responsavel_user_id)
@@ -171,12 +171,12 @@ SELECT 'a0920000-0000-0000-0000-0000000000a1', gm.pessoa_id, 'eu_paguei', DATE '
        'a0920000-0000-0000-0000-0000000000c1'
   FROM public.group_members gm WHERE gm.id = 'a0920000-0000-0000-0000-0000000000e1';
 
-SELECT pg_temp.expect_text('a parte da Lais no fechamento vira A receber de Lais',
+SELECT pg_temp.expect_text('a parte da Lara no fechamento vira A receber de Lara',
   (SELECT st.transaction_type || ' ' || st.amount || ' ' || st.description
      FROM public.scheduled_transactions st
      JOIN public.group_members gm ON gm.pessoa_id = st.pessoa_id
     WHERE gm.id = 'a0920000-0000-0000-0000-0000000000e1'),
-  'income 600.00 A receber de Lais — dezembro de 2026');
+  'income 600.00 A receber de Lara — dezembro de 2026');
 
 SELECT pg_temp.expect_erro_com('a mesma parte nao entra duas vezes no mesmo fechamento',
   $sql$INSERT INTO public.pessoa_lancamentos

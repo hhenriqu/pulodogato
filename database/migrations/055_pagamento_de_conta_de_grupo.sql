@@ -11,9 +11,9 @@
 --
 -- O SINTOMA, EM DUAS LINHAS
 -- -------------------------
---   1. o Helio paga a conta do grupo Casa e ela DESAPARECE do «a pagar» da
---      Lais e da Ana, que nao pagaram nada;
---   2. a Lais nao tem como dizer que pagou: `POST .../{id}/pay` filtra
+--   1. o Igor paga a conta do grupo Casa e ela DESAPARECE do «a pagar» da
+--      Lara e da Ana, que nao pagaram nada;
+--   2. a Lara nao tem como dizer que pagou: `POST .../{id}/pay` filtra
 --      `.eq("user_id", user.id)` e responde 404 para quem nao e o dono.
 --
 -- A CAUSA, PARA O CONSERTO NAO VIRAR INVENCAO
@@ -165,7 +165,7 @@ CREATE TABLE IF NOT EXISTS public.group_bill_payments (
       CHECK (status IN ('pending', 'reported', 'paid')),
     -- Os carimbos acompanham o estado, no molde do
     -- `scheduled_transactions_paid_check` do 005. Isto e o que impede
-    -- `status = 'reported'` sem `reported_at` -- a tela do grupo mostra "a Lais
+    -- `status = 'reported'` sem `reported_at` -- a tela do grupo mostra "a Lara
     -- avisou que pagou" COM a data, e uma linha sem carimbo viraria "avisou em
     -- --/--/----". `paid` nao exige `reported_at`: o dono pode dar a parte de
     -- alguem por paga sem que a pessoa tenha avisado.
@@ -212,7 +212,7 @@ ALTER TABLE public.group_bill_payments ENABLE ROW LEVEL SECURITY;
 -- Nao se escreve isto com `is_group_member(s.group_id)`: a policy de SELECT de
 -- `scheduled_transactions` usa esse OR, e copiar a forma aqui entregaria a linha
 -- de pagamento de QUALQUER membro a qualquer outro. Quem precisa ver o estado do
--- grupo inteiro e o dono da conta -- e e por isso que a tela "Helio pagou · Lais
+-- grupo inteiro e o dono da conta -- e e por isso que a tela "Igor pagou · Lara
 -- avisou que pagou · Ana pendente" e do dono.
 DROP POLICY IF EXISTS group_bill_payments_select ON public.group_bill_payments;
 CREATE POLICY group_bill_payments_select ON public.group_bill_payments

@@ -10,8 +10,8 @@
 // e a rota do resumo nao filtra por user_id, entao QUEM NAO CADASTROU NADA
 // tambem via os R$ 3.000 -- medido num Postgres local com 001 -> 025:
 //
-//   Helio (dono da regra)          1 regra   3000.00
-//   Lais  (nao tem regra nenhuma)  1 regra   3000.00
+//   Igor (dono da regra)          1 regra   3000.00
+//   Lara  (nao tem regra nenhuma)  1 regra   3000.00
 //   alguem de fora (controle)      0 regras        0
 //
 // O que este arquivo cobra sao erros que a TELA NAO MOSTRA:
@@ -206,10 +206,10 @@ test("o custo fixo do aluguel de grupo e a minha metade", () => {
 test("o custo fixo e o MESMO para quem cadastrou e para quem nao cadastrou", () => {
   // As duas leem a mesma linha, porque a policy do 005 devolve a regra de grupo
   // para os dois. Ler "a minha parte" e o que faz os dois numeros baterem.
-  const doHelio = custoFixoMensalDaMinhaParte([regraAluguel], pesos, EU, HOJE);
-  const daLais = custoFixoMensalDaMinhaParte([regraAluguel], pesos, EU, HOJE);
-  assert.equal(doHelio, daLais);
-  assert.equal(doHelio + daLais, 3000);
+  const doIgor = custoFixoMensalDaMinhaParte([regraAluguel], pesos, EU, HOJE);
+  const daLara = custoFixoMensalDaMinhaParte([regraAluguel], pesos, EU, HOJE);
+  assert.equal(doIgor, daLara);
+  assert.equal(doIgor + daLara, 3000);
 });
 
 test("regra pessoal entra inteira, regra de grupo entra pela parte", () => {

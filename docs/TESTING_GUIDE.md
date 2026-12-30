@@ -95,15 +95,15 @@ npm run dev
 ### 🎯 **Exemplo de Uso Real**
 
 ```
-Usuário: "Comprei uma bolsa, custou 100 reais, dividir com Laís 40% ela, 60% eu"
+Usuário: "Comprei uma bolsa, custou 100 reais, dividir com Lara 40% ela, 60% eu"
 
 Fluxo:
 1. Dashboard → Finanças → Novo Lançamento
 2. Descrição: "Bolsa" | Valor: 100,00 | Categoria: "Compras"
 3. ✓ Dividir este gasto
-4. Selecionar: "Laís" → 40%
+4. Selecionar: "Lara" → 40%
 5. Sistema: Você automaticamente fica com 60%
-6. Salvar → Criado: Você paga R$ 60, Laís deve R$ 40
+6. Salvar → Criado: Você paga R$ 60, Lara deve R$ 40
 
 Resultado: Transação salva + Divisão criada + Saldo atualizado
 ```
@@ -119,4 +119,4 @@ Resultado: Transação salva + Divisão criada + Saldo atualizado
 
 🎉 **Sistema 100% implementado e pronto para uso!**
 
-O exemplo que você solicitou ("comprei uma bolsa, custou 100 reais, dividir com Laís 40% ela, 60% eu") está completamente funcional na interface!
+O exemplo que você solicitou ("comprei uma bolsa, custou 100 reais, dividir com Lara 40% ela, 60% eu") está completamente funcional na interface!

@@ -13,7 +13,7 @@
 // toda de zeros. Contar linhas diria "duas moedas" num mes que teve movimento em
 // uma so, e a tela quebraria o resultado em dois blocos com um deles zerado.
 //
-// A outra metade sao as duas decisoes do Helio, que sao afirmacoes sobre
+// A outra metade sao as duas decisoes do Igor, que sao afirmacoes sobre
 // PRECEDENCIA e nao sobre formatacao -- o tipo de regra que passa pelo tsc
 // invertida:
 //

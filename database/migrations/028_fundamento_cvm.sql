@@ -299,7 +299,7 @@ GRANT SELECT ON public.cvm_indicadores  TO authenticated;
 -- entrega DFP. ROE, margem e divida nao existem para FII por esta via -- o
 -- informe mensal e outro regime e outro formato. Os tres caem em
 -- `cvm_tickers_sem_fundamento` com `candidatos = 0`, que e a resposta honesta.
--- A decisao de o que mostrar para FII esta pendente com o Helio (HMO-141).
+-- A decisao de o que mostrar para FII esta pendente com o Igor (HMO-141).
 --
 -- Valor de mercado, preco e P/L nao entram. Nao sao CVM. A mistura de fonte por
 -- indicador e o defeito que a entrega 5 tem que evitar, e ela fica mais facil de

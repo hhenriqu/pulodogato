@@ -933,7 +933,7 @@ test("o valor da empresa sai com duas casas em pt-BR", () => {
   assert.equal(formatarValorDoCrivo(null, "percentual"), "—");
 });
 
-test("os limites de fabrica sao os tres que o Helio escolheu", () => {
+test("os limites de fabrica sao os tres que o Igor escolheu", () => {
   assert.deepEqual(PADRAO, {
     roe: 15,
     "divida-liquida-sobre-patrimonio": 1,

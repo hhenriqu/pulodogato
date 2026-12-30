@@ -124,7 +124,7 @@ export async function POST(request: NextRequest) {
 
   const jar = cookies();
   if (jar.get(COOKIE_VOLTA_DO_ADMIN)) {
-    // Encadear (admin -> Lais -> Leticia) perderia a volta: o segundo POST
+    // Encadear (admin -> Lara -> Luciana) perderia a volta: o segundo POST
     // ja nao seria do admin. Na pratica o requireAdmin acima barra, mas a
     // mensagem aqui diz o que fazer.
     return NextResponse.json(

@@ -107,8 +107,8 @@ export default function AdminPage() {
       const mockUsers: UserData[] = [
         {
           id: "1",
-          email: "heliohenriquemoraes@gmail.com",
-          full_name: "Helio Henrique",
+          email: "admin@exemplo.com",
+          full_name: "Igor Silva",
           plan: "admin",
           status: "active",
           created_at: new Date().toISOString(),

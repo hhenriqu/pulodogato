@@ -7,7 +7,7 @@
 -- O QUE A 055 ENTREGA
 -- -------------------
 -- `scheduled_transactions` tem UMA coluna `status`, e ela e do DONO da linha.
--- Quando o Helio paga a conta do grupo Casa, ela sai do «a pagar» da Lais e da
+-- Quando o Igor paga a conta do grupo Casa, ela sai do «a pagar» da Lara e da
 -- Ana, que nao pagaram nada. A 055 cria `group_bill_payments` (estado por
 -- pessoa) e duas colunas novas no fim de `scheduled_transactions_effective`:
 -- `my_status` e `my_effective_status`.
@@ -846,7 +846,7 @@ DO $$ BEGIN PERFORM pg_temp.expect('SEM o filtro, o pending do E em CG1 DESAPARE
 -- =====================================================
 -- SECAO 9: O CHECK DOS CARIMBOS E O CASCADE
 -- =====================================================
--- O CHECK e o que impede "a Lais avisou que pagou em --/--/----" na tela do
+-- O CHECK e o que impede "a Lara avisou que pagou em --/--/----" na tela do
 -- grupo.
 DO $$ BEGIN PERFORM pg_temp.expect_recusa('reported sem reported_at e recusado', $sql$
   INSERT INTO public.group_bill_payments (scheduled_transaction_id, user_id, status)

@@ -311,7 +311,7 @@ SELECT pg_temp.expect_recusa(
 -- UNICA chamada dela que sobra no repositorio depois que a 037 passou. Se
 -- alguem apagar a funcao por achar que ela cumpriu o papel, a 048 para de ser
 -- colavel num banco que tenha linha nula -- e o sintoma aparece no SQL Editor
--- do Helio, em producao, e em nenhum CI.
+-- do Igor, em producao, e em nenhum CI.
 --
 -- O retorno agora e 0 por construcao: com NOT NULL na coluna nao existe mais
 -- linha para ela consertar. Um numero diferente de 0 aqui significaria que o

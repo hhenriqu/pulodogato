@@ -9,7 +9,7 @@
 //   o seletor de moeda por lancamento esta ligado?
 //   este periodo tem mais de uma moeda -- e, se tem, como mostro separado?
 //
-// As duas decisoes do Helio (interaction respondida em 2026-09-29) moram aqui:
+// As duas decisoes do Igor (interaction respondida em 2026-09-29) moram aqui:
 //
 //   "os-dois"    a CONTA sugere, o LANCAMENTO decide. `moedaSugerida` e a unica
 //                funcao que implementa essa precedencia, para que as telas nao

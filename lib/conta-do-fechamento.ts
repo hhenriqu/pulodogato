@@ -6,8 +6,8 @@
  * "Ja lancei: vincular", o mesmo editar e excluir. Nenhum deles serve para
  * elas:
  *
- *   * a baixa comum quita a conta de UM lado. A Lais que marcasse o pagamento
- *     dela como pago deixaria a conta a receber do Helio esperando um dinheiro
+ *   * a baixa comum quita a conta de UM lado. A Lara que marcasse o pagamento
+ *     dela como pago deixaria a conta a receber do Igor esperando um dinheiro
  *     que ja saiu, e o lado dele nunca saberia;
  *   * editar o valor ou apagar a conta muda uma divida que o fechamento
  *     calculou para o grupo inteiro (RN018.12).

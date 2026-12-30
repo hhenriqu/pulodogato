@@ -220,7 +220,7 @@ COMMENT ON TABLE public.group_closings IS
 --            prevista entra quando e paga, pela transacao que a baixa cria
 --            (RN018.3) -- entao ela nunca e item por si.
 --   acerto   um `group_settlements` registrado sem conta gerada, o acerto de
---            antes da fase 3 (RN018.11). Sem ele, quem ja pagou a Lais pelo
+--            antes da fase 3 (RN018.11). Sem ele, quem ja pagou a Lara pelo
 --            Pix receberia a mesma divida de novo na conta do fechamento.
 --
 -- Os ids sao ON DELETE SET NULL, e o valor, a data e as pessoas ficam gravados

@@ -6,15 +6,15 @@
 // `user_id = eu`, e isso esta certo -- mas deixa um buraco exato:
 //
 //   A Ana lanca o hotel de R$ 400 na viagem. O rateio grava R$ 200 para a Ana e
-//   R$ 200 para a Bia (`group_expense_splits`, 001/007).
+//   R$ 200 para a Bel (`group_expense_splits`, 001/007).
 //
-//   Na lista da Ana aparece "Hotel / R$ 400,00". Na lista da Bia nao aparece
+//   Na lista da Ana aparece "Hotel / R$ 400,00". Na lista da Bel nao aparece
 //   NADA -- a linha de `financial_transactions` e da Ana.
 //
-// Os R$ 200 da Bia nao sao hipotese: estao gravados, ela os deve, e o painel
+// Os R$ 200 da Bel nao sao hipotese: estao gravados, ela os deve, e o painel
 // dela JA os conta como realizado desde a HMO-202 (migration 033). O que
 // faltava era a LISTA -- o lugar onde a pessoa vai justamente para perguntar
-// "o que foi lancado?". A Bia abria a aba e via um mes mais barato do que foi.
+// "o que foi lancado?". A Bel abria a aba e via um mes mais barato do que foi.
 //
 // POR QUE A FONTE E A VIEW DO 033, E NAO UMA CONTA NOVA AQUI
 // ---------------------------------------------------------
@@ -31,7 +31,7 @@
 //    para uma despesa de -400.00). A lista da tela usa a convencao do banco --
 //    despesa e NEGATIVA --, e e por esse sinal que a linha e pintada de
 //    vermelho e que `classificarMovimentacao` desempata linha antiga. Entregar
-//    +200 para a lista mostraria a parte da Bia em VERDE, como receita.
+//    +200 para a lista mostraria a parte da Bel em VERDE, como receita.
 //
 // 2. A LINHA QUE EU MESMO PAGUEI NAO ENTRA. Para a Ana, a view tambem devolve a
 //    parte dela (R$ 200, `paguei_eu = true`) -- e a despesa inteira dela JA esta
@@ -264,8 +264,8 @@ export interface LancamentoDeTerceiro {
  * As despesas lidas de `financial_transactions`, completadas com o que a VIEW
  * ja traz para as partes cuja despesa nao veio.
  *
- * E o caminho da divisao com PESSOA (066): a despesa da Lais e linha pessoal
- * dela, a RLS nao a entrega ao Helio, e sem isto a parte dele seria DESCARTADA
+ * E o caminho da divisao com PESSOA (066): a despesa da Lara e linha pessoal
+ * dela, a RLS nao a entrega ao Igor, e sem isto a parte dele seria DESCARTADA
  * como "sem descricao" -- o defeito que a 066 existe para consertar, de volta
  * pela lista. A despesa lida continua tendo precedencia (ela traz a categoria
  * com nome e cor); a da view so preenche o buraco, sem categoria, porque a
@@ -349,7 +349,7 @@ export function partesDeTerceirosNaLista(
  * ficavam de FORA dos tres cartoes, e o motivo alegado era que "Despesas"
  * somava o valor CHEIO de uma despesa de grupo que eu paguei (R$ 400 do hotel)
  * e somar a parte dos outros misturaria dois criterios num numero so. A decisao
- * do Helio de 04/10/2026 responde a isso com um criterio UNICO, que o argumento
+ * do Igor de 04/10/2026 responde a isso com um criterio UNICO, que o argumento
  * antigo nao tinha enxergado: o cartao significa **o que me custou** -- inteiro
  * quando eu paguei, minha parte quando outro pagou. Os dois casos passam a ser
  * a mesma pergunta, e nao duas.
@@ -386,7 +386,7 @@ export function notaDasPartesDeTerceiros(
 // ---------------------------------------------------------------------------
 // OS TRES CARTOES, COM A PARTE DE GRUPO DENTRO (HMO-275)
 // ---------------------------------------------------------------------------
-// A decisao do Helio em 04/10/2026: **bruto + reembolso**. O cartao "Despesas"
+// A decisao do Igor em 04/10/2026: **bruto + reembolso**. O cartao "Despesas"
 // significa *o que me custou* -- INTEIRO quando eu paguei, MINHA PARTE quando
 // outro pagou. Os R$ 159,90 da internet no C6 continuam inteiros no mes dele; os
 // R$ 53,30 da Ana passam a contar no mes dela, onde antes ficavam escritos

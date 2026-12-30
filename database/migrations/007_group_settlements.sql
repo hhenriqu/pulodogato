@@ -42,11 +42,11 @@
 -- O BURACO QUE ELE FECHA
 -- ----------------------
 -- O app ja calculava o saldo do grupo e ja sugeria as transferencias
--- ("Helio paga R$ 120 para Ana"), em dois lugares diferentes:
+-- ("Igor paga R$ 120 para Ana"), em dois lugares diferentes:
 -- app/api/expense-groups/[groupId]/balances e .../transfers. Faltava o unico
 -- passo que fazia a sugestao valer alguma coisa: **registrar que ela foi
 -- paga**. Sem isso a sugestao nunca sumia -- depois de acertar a viagem
--- inteira, o app continuava dizendo que Helio devia R$ 120, para sempre. E o
+-- inteira, o app continuava dizendo que Igor devia R$ 120, para sempre. E o
 -- caminho de escape seria apagar as despesas do grupo, isto e, perder o
 -- historico da viagem para calar um aviso.
 --

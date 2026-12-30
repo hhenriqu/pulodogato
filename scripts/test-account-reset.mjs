@@ -523,7 +523,7 @@ function bancoFalso(tabelas, { falhaDeUmaVez = new Set(), conjuntoQueFalha = nul
 }
 
 /**
- * Uma conta como a da Leticia, mais o que o Helio tem: o pessoal que sai e o
+ * Uma conta como a da Luciana, mais o que o Igor tem: o pessoal que sai e o
  * que envolve outra pessoa, que fica.
  */
 function contaDeQuemEstaNumGrupo() {
@@ -538,16 +538,16 @@ function contaDeQuemEstaNumGrupo() {
       { id: "acerto", user_id: EU, account_id: "conta-pessoal", group_id: null, notes: "acerto:s1" },
       { id: "aluguel-do-grupo", user_id: EU, account_id: "conta-do-grupo", group_id: "casa", notes: null },
       { id: "pizza-dividida", user_id: EU, account_id: "conta-do-grupo", group_id: null, notes: null },
-      { id: "paguei-a-lais", user_id: EU, account_id: "conta-do-grupo", group_id: null, notes: null },
+      { id: "paguei-a-lara", user_id: EU, account_id: "conta-do-grupo", group_id: null, notes: null },
       { id: "parcela-mybank", user_id: EU, account_id: "conta-credora", group_id: null, notes: "mybank:p1" },
-      { id: "da-lais", user_id: "u-lais", account_id: "conta-da-lais", group_id: "casa", notes: null },
+      { id: "da-lara", user_id: "u-lara", account_id: "conta-da-lara", group_id: "casa", notes: null },
     ],
     expense_splits: [{ id: "d1", transaction_id: "pizza-dividida" }],
     scheduled_transactions: [
       { id: "luz", user_id: EU, account_id: "conta-pessoal", group_id: null, notes: null, transaction_id: null },
       { id: "luz-do-grupo", user_id: EU, account_id: "conta-do-grupo", group_id: "casa", notes: null, transaction_id: null },
       { id: "pagamento-ao-grupo", user_id: EU, account_id: null, group_id: null, group_closing_id: "f1", notes: null, transaction_id: null },
-      { id: "pagamento-a-lais", user_id: EU, account_id: "conta-do-grupo", group_id: null, expense_split_id: "d2", notes: null, transaction_id: "paguei-a-lais" },
+      { id: "pagamento-a-lara", user_id: EU, account_id: "conta-do-grupo", group_id: null, expense_split_id: "d2", notes: null, transaction_id: "paguei-a-lara" },
       { id: "parcela-prevista", user_id: EU, account_id: "conta-credora", group_id: null, notes: "mybank:p2", transaction_id: null },
     ],
     recurring_rules: [
@@ -559,7 +559,7 @@ function contaDeQuemEstaNumGrupo() {
     ],
     financial_goals: [
       { id: "viagem", user_id: EU, group_id: null },
-      { id: "reforma", user_id: "u-lais", group_id: "casa" },
+      { id: "reforma", user_id: "u-lara", group_id: "casa" },
     ],
     goal_contributions: [
       { id: "aporte-viagem", user_id: EU, goal_id: "viagem" },
@@ -583,14 +583,14 @@ test("o plano apaga o pessoal e deixa o que envolve outra pessoa", async () => {
 
   assert.deepEqual(ids_(tabelas, "financial_transactions"), [
     "aluguel-do-grupo",
-    "da-lais",
-    "paguei-a-lais",
+    "da-lara",
+    "paguei-a-lara",
     "parcela-mybank",
     "pizza-dividida",
   ]);
   assert.deepEqual(ids_(tabelas, "scheduled_transactions"), [
     "luz-do-grupo",
-    "pagamento-a-lais",
+    "pagamento-a-lara",
     "pagamento-ao-grupo",
     "parcela-prevista",
   ]);
@@ -612,7 +612,7 @@ test("o plano apaga o pessoal e deixa o que envolve outra pessoa", async () => {
   assert.equal(contas.apagadas, 1);
   assert.equal(contas.mantidas, 2);
   // contas 2, lancamentos 4, previstas 4, orcamento 1, aporte 1, comprovante 1.
-  // A meta "reforma" fica, mas e da Lais: nao conta como minha.
+  // A meta "reforma" fica, mas e da Lara: nao conta como minha.
   assert.equal(totalMantido(passos), 2 + 4 + 4 + 1 + 1 + 1);
 });
 
@@ -638,7 +638,7 @@ test("o DELETE que morre inteiro e refeito por lotes, e so a linha recusada fica
 
 test("sem o conjunto, o passo nao apaga nada", async () => {
   // Apagar os lancamentos sem saber quais pagam conta que fica reabriria
-  // "Pagamento a Lais", ja paga.
+  // "Pagamento a Lara", ja paga.
   const tabelas = contaDeQuemEstaNumGrupo();
   const passos = await executarPlano(
     bancoFalso(tabelas, { conjuntoQueFalha: "lancamentos_das_contas_que_ficam" })
@@ -657,8 +657,8 @@ test("a falha do DELETE de uma vez cai nos lotes com as mesmas exclusoes", async
   assert.ok(banco.chamadas.includes("ler:financial_transactions"));
   assert.deepEqual(ids_(tabelas, "financial_transactions"), [
     "aluguel-do-grupo",
-    "da-lais",
-    "paguei-a-lais",
+    "da-lara",
+    "paguei-a-lara",
     "parcela-mybank",
     "pizza-dividida",
   ]);

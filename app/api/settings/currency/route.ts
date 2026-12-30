@@ -4,7 +4,7 @@
 // Le e grava `profiles.preferences.moeda`. Mesma coluna jsonb que o painel
 // (HMO-159) usa, e pela mesma razao: ela ja existe em producao, e uma tabela
 // nova para guardar duas chaves custaria uma migration e um passo manual do
-// Helio no SQL Editor.
+// Igor no SQL Editor.
 //
 // Ver lib/moeda.ts para o que cada chave significa e por que a leitura e
 // tolerante enquanto a escrita recusa.

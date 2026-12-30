@@ -282,7 +282,7 @@ export async function GET(
 
     // A CONTA PREVISTA QUE A LINHA PAGA (090)
     // ---------------------------------------------
-    // "Pix Tiago Donizete de Moraes" e o Aluguel. A linha ganha a sugestao de
+    // "Pix Carlos Pereira Lima" e o Aluguel. A linha ganha a sugestao de
     // dar baixa na conta prevista em vez de virar um lancamento solto -- que e
     // como o condominio, o IPTU e o aluguel de 10/12 entraram em dobro. So
     // para a linha que NAO casou com um lancamento existente: essa ja tem o

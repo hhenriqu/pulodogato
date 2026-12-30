@@ -105,7 +105,7 @@ export default function PessoasPage() {
                 id="nome-da-pessoa"
                 value={nome}
                 maxLength={80}
-                placeholder="Ex.: Lais"
+                placeholder="Ex.: Lara"
                 onChange={(e) => setNome(e.target.value)}
               />
             </div>

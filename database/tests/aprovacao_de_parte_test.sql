@@ -80,12 +80,12 @@ END $$;
 -- nao de um INSERT escrito a mao aqui.
 INSERT INTO auth.users (id, email) VALUES
   ('aaaaaaaa-0000-0000-0000-0000000178a1', 'ana@h178.local'),
-  ('bbbbbbbb-0000-0000-0000-0000000178b1', 'bia@h178.local'),
+  ('bbbbbbbb-0000-0000-0000-0000000178b1', 'bel@h178.local'),
   ('cccccccc-0000-0000-0000-0000000178c1', 'caio@h178.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
   ('aaaaaaaa-0000-0000-0000-0000000178a1', 'Ana',  FALSE),
-  ('bbbbbbbb-0000-0000-0000-0000000178b1', 'Bia',  FALSE),
+  ('bbbbbbbb-0000-0000-0000-0000000178b1', 'Bel',  FALSE),
   ('cccccccc-0000-0000-0000-0000000178c1', 'Caio', FALSE);
 
 INSERT INTO public.expense_groups (id, name, created_by) VALUES
@@ -136,7 +136,7 @@ SELECT gm.user_id, es.id AS split_id
 GRANT SELECT ON partes TO authenticated;
 
 -- =====================================================
--- 1. A Bia aprova a PROPRIA parte
+-- 1. A Bel aprova a PROPRIA parte
 -- =====================================================
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-0000000178b1';
@@ -150,7 +150,7 @@ WITH alvo AS (
    WHERE es.id = alvo.split_id AND es.status = 'pending'
   RETURNING es.id
 )
-SELECT pg_temp.expect('a Bia aprova a propria parte (1 linha escrita)',
+SELECT pg_temp.expect('a Bel aprova a propria parte (1 linha escrita)',
   (SELECT count(*) FROM feito), 1);
 
 SELECT pg_temp.expect_text('e o status gravado e mesmo "approved"',
@@ -159,7 +159,7 @@ SELECT pg_temp.expect_text('e o status gravado e mesmo "approved"',
     WHERE p.user_id = 'bbbbbbbb-0000-0000-0000-0000000178b1'), 'approved');
 
 -- =====================================================
--- 2. A Bia NAO mexe na parte do Caio
+-- 2. A Bel NAO mexe na parte do Caio
 -- =====================================================
 -- A metade que vale dinheiro. A RLS nao levanta erro: ela some com a linha, e
 -- o UPDATE "funciona" escrevendo zero. E por isso que a rota confere o numero
@@ -173,7 +173,7 @@ WITH alvo AS (
    WHERE es.id = alvo.split_id
   RETURNING es.id
 )
-SELECT pg_temp.expect('a Bia NAO recusa a parte do Caio (0 linhas)',
+SELECT pg_temp.expect('a Bel NAO recusa a parte do Caio (0 linhas)',
   (SELECT count(*) FROM feito), 0);
 
 SELECT pg_temp.expect_text('a parte do Caio continua pendente',
@@ -212,7 +212,7 @@ SELECT pg_temp.expect_num('e ai o Caio nao deve mais nada',
 
 -- A recusa de um nao pode redistribuir a conta nos outros pelas costas deles.
 -- Se este numero mudasse, a recusa estaria cobrando de quem nao foi consultado.
-SELECT pg_temp.expect_num('e a divida da Bia continua exatamente 100',
+SELECT pg_temp.expect_num('e a divida da Bel continua exatamente 100',
   (SELECT total_owed FROM public.group_member_balances
     WHERE group_id = '99999999-0000-0000-0000-000000017801'
       AND user_id = 'bbbbbbbb-0000-0000-0000-0000000178b1'), 100.00);
@@ -221,7 +221,7 @@ SELECT pg_temp.expect_num('e a divida da Bia continua exatamente 100',
 -- 4. A trava da 024 deixa de proteger um estado inalcancavel
 -- =====================================================
 -- Ate a HMO-178, chegar em `approved` exigia o PostgREST na mao. A parte da
--- Bia foi aprovada na secao 1 pelo caminho que a rota nova usa, e a trava da
+-- Bel foi aprovada na secao 1 pelo caminho que a rota nova usa, e a trava da
 -- 024 tem que reagir a ELA.
 RESET ROLE;
 

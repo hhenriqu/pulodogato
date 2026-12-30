@@ -6,10 +6,10 @@
 -- principal de cada parcela e transferencia nos dois lados. So os juros entram
 -- no Resultado, receita de quem emprestou e despesa de quem pegou.
 --
--- Exemplo: o Helio empresta R$ 1.000 para a Lais em 2x, com 10% de juros. As
+-- Exemplo: o Igor empresta R$ 1.000 para a Lara em 2x, com 10% de juros. As
 -- parcelas sao de R$ 550. Em cada uma, R$ 500 sao principal voltando e R$ 50
--- sao juro. O Resultado do Helio ganha R$ 50 de receita por parcela, e o da
--- Lais ganha R$ 50 de despesa. Os R$ 1.000 nao entram em nenhum dos dois.
+-- sao juro. O Resultado do Igor ganha R$ 50 de receita por parcela, e o da
+-- Lara ganha R$ 50 de despesa. Os R$ 1.000 nao entram em nenhum dos dois.
 --
 -- O QUE JA ESTAVA CERTO, E O QUE FALTAVA
 -- --------------------------------------
@@ -307,7 +307,7 @@ CREATE TRIGGER mybank_installments_juro_da_baixa
 -- `amount` POSITIVO, o sinal em `transaction_type`. So a divida da propria
 -- sessao (`borrower_user_id = auth.uid()`, como a `mybank_due_entries`): a RLS
 -- das tabelas entrega a parcela tambem a quem emprestou, e sem o filtro o juro
--- da Lais entraria na leitura do Helio com o `user_id` dela.
+-- da Lara entraria na leitura do Igor com o `user_id` dela.
 --
 -- Sem filtro de status do emprestimo: a parcela paga de um emprestimo
 -- quitado, ou cancelado depois, foi dinheiro pago de verdade.

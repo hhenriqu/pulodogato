@@ -264,7 +264,7 @@ const r = {};
 // =============================================================================
 // CASO A -- DOIS MEMBROS: mexer em um muda o outro, e o R$ acompanha
 // =============================================================================
-// O pedido do Helio, literal: "se eu mexer em um, automaticamente o outro se
+// O pedido do Igor, literal: "se eu mexer em um, automaticamente o outro se
 // ajustar".
 
 const A1 = "${ID("a", 1)}";
@@ -277,7 +277,7 @@ const a = painel("raiz-a", {
   modoGravado: "percentage",
   totalDoMes: 2000,
   membros: [
-    { member_id: A1, nome: "Hélio", percentage: 50 },
+    { member_id: A1, nome: "Igor", percentage: 50 },
     { member_id: A2, nome: "Ana", percentage: 50 },
   ],
 });
@@ -337,7 +337,7 @@ const b = painel("raiz-b", {
   modoGravado: "percentage",
   totalDoMes: 2000,
   membros: [
-    { member_id: B1, nome: "Hélio", percentage: 50 },
+    { member_id: B1, nome: "Igor", percentage: 50 },
     { member_id: B2, nome: "Ana", percentage: 50 },
   ],
 });
@@ -371,7 +371,7 @@ const c = painel("raiz-c", {
   modoGravado: "equal",
   totalDoMes: 2000,
   membros: [
-    { member_id: C1, nome: "Hélio", percentage: 0 },
+    { member_id: C1, nome: "Igor", percentage: 0 },
     { member_id: C2, nome: "Ana", percentage: 0 },
     { member_id: C3, nome: null, percentage: 0 },
   ],
@@ -425,7 +425,7 @@ const d = painel("raiz-d", {
   modoGravado: "percentage",
   totalDoMes: 1000,
   membros: [
-    { member_id: D1, nome: "Hélio", percentage: 0 },
+    { member_id: D1, nome: "Igor", percentage: 0 },
     { member_id: D2, nome: "Ana", percentage: 0 },
   ],
 });
@@ -455,7 +455,7 @@ const e = painel("raiz-e", {
   modoGravado: "percentage",
   totalDoMes: 2000,
   membros: [
-    { member_id: E1, nome: "Hélio", percentage: 70 },
+    { member_id: E1, nome: "Igor", percentage: 70 },
     { member_id: E2, nome: "Ana", percentage: 30 },
   ],
 });
@@ -820,7 +820,7 @@ test("F: o botao de semear e so do admin, e a legenda diz o que ele faz", () => 
   );
 
   // As duas frases que a legenda tem de carregar, e as duas sao decisoes do
-  // Helio: o PERIODO da receita e que a divisao fica PARADA depois. Sem a
+  // Igor: o PERIODO da receita e que a divisao fica PARADA depois. Sem a
   // segunda, o botao se le como "passar a dividir pela renda" -- que e a outra
   // resposta da pergunta, a que ele recusou.
   assert.match(resultado.f.legenda, /recebida e prevista/);

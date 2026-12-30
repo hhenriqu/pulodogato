@@ -146,8 +146,8 @@ test("a tela le os campos de cada linha, e nao esquece o nome do devedor", () =>
 });
 
 test("quem preenche `ja_pago` e o teto, e e o MESMO mapa que ele usou", () => {
-  // A 2a volta da HMO-422: o print tinha "Letícia me pagou (Casa)" num bloco e
-  // "Letícia · Casa · R$ 270,62" no outro, as duas frases certas, nenhuma
+  // A 2a volta da HMO-422: o print tinha "Luciana me pagou (Casa)" num bloco e
+  // "Luciana · Casa · R$ 270,62" no outro, as duas frases certas, nenhuma
   // dizendo de que mes falava. O mapa de acertos existia -- e morria dentro do
   // `max` do teto.
   //

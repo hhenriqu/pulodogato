@@ -2,12 +2,12 @@
 -- Teste do fechamento do grupo por periodo (067)
 -- =====================================================
 -- O exemplo da RN018, em miniatura: grupo Casa, 50/30/20, periodo de 10/10 a
--- 09/11/2026, R$ 2.000 de contas (Helio pagou 1.500, Lais 500, Leticia nada).
+-- 09/11/2026, R$ 2.000 de contas (Igor pagou 1.500, Lara 500, Luciana nada).
 -- O fechamento tem de gerar:
 --
---   Helio    A receber do grupo   R$ 500
---   Lais     Pagamento ao grupo   R$ 100
---   Leticia  Pagamento ao grupo   R$ 400
+--   Igor    A receber do grupo   R$ 500
+--   Lara     Pagamento ao grupo   R$ 100
+--   Luciana  Pagamento ao grupo   R$ 400
 --
 -- Prova:
 --
@@ -99,21 +99,21 @@ END $$;
 -- =====================================================
 -- Fixture
 -- =====================================================
---   Helio a1, Lais b1, Leticia c1, Bia e1 (fora do grupo)
+--   Igor a1, Lara b1, Luciana c1, Bel e1 (fora do grupo)
 --   grupo Casa d1, grupo Outro d2
 --   servico     8730cd96-d656-4c48-863e-673e1016a832  (personal_finance)
 --   Moradia     b61d7949-2abc-430d-9bd0-02a146c1d9d8  (despesa, do seed)
 INSERT INTO auth.users (id, email) VALUES
-  ('a0670000-0000-0000-0000-0000000000a1', 'helio@fechamento.local'),
-  ('a0670000-0000-0000-0000-0000000000b1', 'lais@fechamento.local'),
-  ('a0670000-0000-0000-0000-0000000000c1', 'leticia@fechamento.local'),
-  ('a0670000-0000-0000-0000-0000000000e1', 'bia@fechamento.local');
+  ('a0670000-0000-0000-0000-0000000000a1', 'igor@fechamento.local'),
+  ('a0670000-0000-0000-0000-0000000000b1', 'lara@fechamento.local'),
+  ('a0670000-0000-0000-0000-0000000000c1', 'luciana@fechamento.local'),
+  ('a0670000-0000-0000-0000-0000000000e1', 'bel@fechamento.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
-  ('a0670000-0000-0000-0000-0000000000a1', 'Helio', FALSE),
-  ('a0670000-0000-0000-0000-0000000000b1', 'Lais', FALSE),
-  ('a0670000-0000-0000-0000-0000000000c1', 'Leticia', FALSE),
-  ('a0670000-0000-0000-0000-0000000000e1', 'Bia', FALSE);
+  ('a0670000-0000-0000-0000-0000000000a1', 'Igor', FALSE),
+  ('a0670000-0000-0000-0000-0000000000b1', 'Lara', FALSE),
+  ('a0670000-0000-0000-0000-0000000000c1', 'Luciana', FALSE),
+  ('a0670000-0000-0000-0000-0000000000e1', 'Bel', FALSE);
 
 -- O criador entra sozinho como admin (trigger do 001); as outras duas a mao.
 INSERT INTO public.expense_groups (id, name, created_by, group_code) VALUES
@@ -299,19 +299,19 @@ SELECT pg_temp.expect('tres contas geradas',
   (SELECT count(*) FROM public.scheduled_transactions
     WHERE group_closing_id = (SELECT id FROM ids WHERE nome = 'p1')), 3);
 
-SELECT pg_temp.expect_text('o Helio tem a receber R$ 500, receita',
+SELECT pg_temp.expect_text('o Igor tem a receber R$ 500, receita',
   (SELECT description || ' | ' || amount || ' | ' || transaction_type
      FROM public.scheduled_transactions
     WHERE group_closing_id = (SELECT id FROM ids WHERE nome = 'p1')
       AND user_id = 'a0670000-0000-0000-0000-0000000000a1'),
   'A receber do grupo Casa | 500.00 | income');
-SELECT pg_temp.expect_text('a Lais tem pagamento de R$ 100, despesa',
+SELECT pg_temp.expect_text('a Lara tem pagamento de R$ 100, despesa',
   (SELECT description || ' | ' || amount || ' | ' || transaction_type
      FROM public.scheduled_transactions
     WHERE group_closing_id = (SELECT id FROM ids WHERE nome = 'p1')
       AND user_id = 'a0670000-0000-0000-0000-0000000000b1'),
   'Pagamento ao grupo Casa | 100.00 | expense');
-SELECT pg_temp.expect_text('a Leticia tem pagamento de R$ 400, despesa',
+SELECT pg_temp.expect_text('a Luciana tem pagamento de R$ 400, despesa',
   (SELECT description || ' | ' || amount || ' | ' || transaction_type
      FROM public.scheduled_transactions
     WHERE group_closing_id = (SELECT id FROM ids WHERE nome = 'p1')
@@ -334,7 +334,7 @@ SELECT pg_temp.expect('as categorias sao as reservadas',
             ELSE 'f17cbc31-ce0d-4ee8-aa0c-1541736e4ad5'::uuid END), 3);
 
 -- A foto do fechamento guarda o que valeu.
-SELECT pg_temp.expect_num('a foto guarda o % da Lais',
+SELECT pg_temp.expect_num('a foto guarda o % da Lara',
   (SELECT (m->>'percentual')::numeric
      FROM public.group_closings c, jsonb_array_elements(c.members) m
     WHERE c.id = (SELECT id FROM ids WHERE nome = 'p1')
@@ -393,9 +393,9 @@ SELECT pg_temp.expect('o periodo 2 nao ficou gravado pela metade',
 -- =====================================================
 -- SECAO 7: o periodo 2, com despesa atrasada e acerto antigo
 -- =====================================================
--- A Leticia paga R$ 300 em 20/11. A Lais lanca, DEPOIS do fechamento 1, uma
+-- A Luciana paga R$ 300 em 20/11. A Lara lanca, DEPOIS do fechamento 1, uma
 -- despesa de R$ 100 com data de 25/10 -- periodo ja fechado, entao ela entra no
--- proximo (RN018.3). E a Lais manda R$ 50 ao Helio pelo acerto antigo, que entra
+-- proximo (RN018.3). E a Lara manda R$ 50 ao Igor pelo acerto antigo, que entra
 -- como acerto (RN018.11).
 --
 --   total 400; responsabilidade H 200, L 120, T 80
@@ -447,7 +447,7 @@ SELECT pg_temp.expect('o acerto antigo entrou no periodo 2',
   (SELECT count(*) FROM public.group_closing_items
     WHERE closing_id = (SELECT id FROM ids WHERE nome = 'p2')
       AND settlement_id = 'a0670000-0000-0000-0000-0000000000a9'), 1);
-SELECT pg_temp.expect_num('o Helio deve R$ 250 no periodo 2',
+SELECT pg_temp.expect_num('o Igor deve R$ 250 no periodo 2',
   (SELECT amount FROM public.scheduled_transactions
     WHERE group_closing_id = (SELECT id FROM ids WHERE nome = 'p2')
       AND user_id = 'a0670000-0000-0000-0000-0000000000a1'
@@ -480,23 +480,23 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0670000-0000-0000-0000-0000000000b1';
 
-SELECT pg_temp.expect('a Lais, membro, le os dois fechamentos',
+SELECT pg_temp.expect('a Lara, membro, le os dois fechamentos',
   (SELECT count(*) FROM public.group_closings
     WHERE group_id = 'a0670000-0000-0000-0000-0000000000d1'), 2);
-SELECT pg_temp.expect('a Lais le os seis itens',
+SELECT pg_temp.expect('a Lara le os seis itens',
   (SELECT count(*) FROM public.group_closing_items
     WHERE group_id = 'a0670000-0000-0000-0000-0000000000d1'), 6);
-SELECT pg_temp.expect('a Lais le so as contas DELA',
+SELECT pg_temp.expect('a Lara le so as contas DELA',
   (SELECT count(*) FROM public.scheduled_transactions WHERE group_closing_id IS NOT NULL), 2);
-SELECT pg_temp.expect('a Lais le a categoria reservada da conta dela',
+SELECT pg_temp.expect('a Lara le a categoria reservada da conta dela',
   (SELECT count(*) FROM public.transaction_categories
     WHERE id IN ('2d0cd129-b5a6-400f-b3b4-702c72ced10e', 'f17cbc31-ce0d-4ee8-aa0c-1541736e4ad5')), 2);
 
-SELECT pg_temp.expect_erro_com('a Lais nao escreve fechamento',
+SELECT pg_temp.expect_erro_com('a Lara nao escreve fechamento',
   $$INSERT INTO public.group_closings (group_id, period_start, period_end, total)
     VALUES ('a0670000-0000-0000-0000-0000000000d1', DATE '2027-01-10', DATE '2027-02-09', 0)$$,
   'permission denied');
-SELECT pg_temp.expect_erro_com('a Lais nao apaga item',
+SELECT pg_temp.expect_erro_com('a Lara nao apaga item',
   $$DELETE FROM public.group_closing_items WHERE group_id = 'a0670000-0000-0000-0000-0000000000d1'$$,
   'permission denied');
 
@@ -505,10 +505,10 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0670000-0000-0000-0000-0000000000e1';
 
-SELECT pg_temp.expect('a Bia, de fora, nao le fechamento da Casa',
+SELECT pg_temp.expect('a Bel, de fora, nao le fechamento da Casa',
   (SELECT count(*) FROM public.group_closings
     WHERE group_id = 'a0670000-0000-0000-0000-0000000000d1'), 0);
-SELECT pg_temp.expect('a Bia nao le item da Casa',
+SELECT pg_temp.expect('a Bel nao le item da Casa',
   (SELECT count(*) FROM public.group_closing_items
     WHERE group_id = 'a0670000-0000-0000-0000-0000000000d1'), 0);
 
@@ -520,13 +520,13 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0670000-0000-0000-0000-0000000000c1';
 
--- Uma conta comum da Leticia, sem elo, para os casos que precisam de uma.
+-- Uma conta comum da Luciana, sem elo, para os casos que precisam de uma.
 INSERT INTO public.scheduled_transactions
   (id, user_id, category_id, description, amount, due_date, transaction_type)
 VALUES ('a0670000-0000-0000-0000-0000000000a8', 'a0670000-0000-0000-0000-0000000000c1',
         'b61d7949-2abc-430d-9bd0-02a146c1d9d8', 'Internet', 100.00, DATE '2026-11-15', 'expense');
 
-SELECT pg_temp.expect_erro_com('a Leticia nao baixa a propria divida para R$ 0,01',
+SELECT pg_temp.expect_erro_com('a Luciana nao baixa a propria divida para R$ 0,01',
   $$UPDATE public.scheduled_transactions SET amount = 0.01
      WHERE user_id = 'a0670000-0000-0000-0000-0000000000c1'
        AND group_closing_id = (SELECT id FROM ids WHERE nome = 'p1')$$,
@@ -571,7 +571,7 @@ UPDATE public.scheduled_transactions
  WHERE user_id = 'a0670000-0000-0000-0000-0000000000c1'
    AND group_closing_id = (SELECT id FROM ids WHERE nome = 'p1');
 
-SELECT pg_temp.expect('a baixa da Leticia passou pela trava',
+SELECT pg_temp.expect('a baixa da Luciana passou pela trava',
   (SELECT count(*) FROM public.scheduled_transactions
     WHERE user_id = 'a0670000-0000-0000-0000-0000000000c1'
       AND group_closing_id = (SELECT id FROM ids WHERE nome = 'p1')

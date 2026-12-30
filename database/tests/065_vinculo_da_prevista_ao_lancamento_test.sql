@@ -1,13 +1,13 @@
 -- =====================================================
 -- Teste do vinculo da prevista a um lancamento existente (065)
 -- =====================================================
--- O caso de producao, em miniatura: o Helio lanca o aluguel do grupo Casa A MAO
+-- O caso de producao, em miniatura: o Igor lanca o aluguel do grupo Casa A MAO
 -- e depois vincula a conta prevista do mesmo aluguel a esse lancamento (o que a
 -- rota `POST /api/scheduled-transactions/{id}/vincular` grava). Prova:
 --
 --   1. o vinculo e o UPDATE que a rota faz, pela RLS do dono, e o check do 005
 --      aceita (`paid` + `paid_date` + `transaction_id`);
---   2. a Lais, membro do grupo, le a linha com `status = 'paid'` -- a coluna que
+--   2. a Lara, membro do grupo, le a linha com `status = 'paid'` -- a coluna que
 --      /api/dashboard/previsao passou a filtrar para a prevista de grupo de
 --      outro dono sair do previsto dela -- e com `my_status` ainda `pending`,
 --      que e o motivo de o filtro por `my_status` sozinho nao bastar;
@@ -63,25 +63,25 @@ END $$;
 --   servico     8730cd96-d656-4c48-863e-673e1016a832  (personal_finance)
 --   Moradia     b9db286c-ce4f-4fbe-b0bf-f3133185f90f  (despesa, do seed)
 INSERT INTO auth.users (id, email) VALUES
-  ('a0650000-0000-0000-0000-0000000000a1', 'helio@vinculo.local'),
-  ('a0650000-0000-0000-0000-0000000000b1', 'lais@vinculo.local');
+  ('a0650000-0000-0000-0000-0000000000a1', 'igor@vinculo.local'),
+  ('a0650000-0000-0000-0000-0000000000b1', 'lara@vinculo.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
-  ('a0650000-0000-0000-0000-0000000000a1', 'Helio', FALSE),
-  ('a0650000-0000-0000-0000-0000000000b1', 'Lais', FALSE);
+  ('a0650000-0000-0000-0000-0000000000a1', 'Igor', FALSE),
+  ('a0650000-0000-0000-0000-0000000000b1', 'Lara', FALSE);
 
 INSERT INTO public.financial_accounts (id, user_id, name, account_type, current_balance) VALUES
-  ('a0650000-0000-0000-0000-0000000000c1', 'a0650000-0000-0000-0000-0000000000a1', 'Corrente Helio', 'checking', 0),
-  ('a0650000-0000-0000-0000-0000000000c2', 'a0650000-0000-0000-0000-0000000000a1', 'Poupanca Helio', 'savings', 0);
+  ('a0650000-0000-0000-0000-0000000000c1', 'a0650000-0000-0000-0000-0000000000a1', 'Corrente Igor', 'checking', 0),
+  ('a0650000-0000-0000-0000-0000000000c2', 'a0650000-0000-0000-0000-0000000000a1', 'Poupanca Igor', 'savings', 0);
 
--- O criador entra sozinho como admin (trigger do 001); a Lais entra a mao.
+-- O criador entra sozinho como admin (trigger do 001); a Lara entra a mao.
 INSERT INTO public.expense_groups (id, name, created_by, group_code) VALUES
   ('a0650000-0000-0000-0000-0000000000d1', 'Casa', 'a0650000-0000-0000-0000-0000000000a1', 'VINC65');
 
 INSERT INTO public.group_members (group_id, user_id, role, status) VALUES
   ('a0650000-0000-0000-0000-0000000000d1', 'a0650000-0000-0000-0000-0000000000b1', 'member', 'active');
 
--- A prevista do aluguel do grupo, do Helio, vencendo 10/10.
+-- A prevista do aluguel do grupo, do Igor, vencendo 10/10.
 INSERT INTO public.scheduled_transactions
   (id, user_id, group_id, category_id, description, amount, due_date)
 VALUES
@@ -120,39 +120,39 @@ DO $$ BEGIN PERFORM pg_temp.expect_text('o dono le my_status paga',
     WHERE id = 'a0650000-0000-0000-0000-0000000000e1'), 'paid'); END $$;
 
 -- =====================================================
--- SECAO 2: o que a Lais le da mesma linha
+-- SECAO 2: o que a Lara le da mesma linha
 -- =====================================================
 RESET ROLE;
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'a0650000-0000-0000-0000-0000000000b1';
 
--- `status` e o do dono: e por ele que o previsto da Lais deixa de contar a
+-- `status` e o do dono: e por ele que o previsto da Lara deixa de contar a
 -- linha, porque a parte dela ja entrou no realizado pelo rateio do lancamento.
-DO $$ BEGIN PERFORM pg_temp.expect_text('a Lais le o status do dono: paga',
+DO $$ BEGIN PERFORM pg_temp.expect_text('a Lara le o status do dono: paga',
   (SELECT status::text FROM public.scheduled_transactions_effective
     WHERE id = 'a0650000-0000-0000-0000-0000000000e1'), 'paid'); END $$;
 
 -- `my_status` continua pendente (055: linha ausente em group_bill_payments vale
--- pending). Filtrar SO por ele manteria a prevista no previsto da Lais -- a
+-- pending). Filtrar SO por ele manteria a prevista no previsto da Lara -- a
 -- despesa contada duas vezes.
-DO $$ BEGIN PERFORM pg_temp.expect_text('a Lais le my_status ainda pendente',
+DO $$ BEGIN PERFORM pg_temp.expect_text('a Lara le my_status ainda pendente',
   (SELECT my_status FROM public.scheduled_transactions_effective
     WHERE id = 'a0650000-0000-0000-0000-0000000000e1'), 'pending'); END $$;
 
 -- A parte dela no realizado existe: e o outro lado da conta que nao pode somar
 -- de novo no previsto.
-DO $$ BEGIN PERFORM pg_temp.expect('a parte da Lais esta no realizado',
+DO $$ BEGIN PERFORM pg_temp.expect('a parte da Lara esta no realizado',
   (SELECT COUNT(*) FROM public.group_share_entries
     WHERE transaction_id = 'a0650000-0000-0000-0000-0000000000f1'
       AND user_id = 'a0650000-0000-0000-0000-0000000000b1'), 1); END $$;
 
--- A Lais nao apaga o lancamento do Helio (a RLS filtra, 0 linha) e a prevista
+-- A Lara nao apaga o lancamento do Igor (a RLS filtra, 0 linha) e a prevista
 -- dele continua paga.
 DELETE FROM public.financial_transactions WHERE id = 'a0650000-0000-0000-0000-0000000000f1';
 
 RESET ROLE;
 
-DO $$ BEGIN PERFORM pg_temp.expect_text('o DELETE da Lais nao solta a prevista do Helio',
+DO $$ BEGIN PERFORM pg_temp.expect_text('o DELETE da Lara nao solta a prevista do Igor',
   (SELECT status::text FROM public.scheduled_transactions
     WHERE id = 'a0650000-0000-0000-0000-0000000000e1'), 'paid'); END $$;
 

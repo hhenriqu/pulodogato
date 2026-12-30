@@ -58,7 +58,7 @@ const ROTA_RENDA_FIXA = await import(
   "../.tmp-conta-do-ativo/app/api/investments/renda-fixa/route.js"
 );
 
-const DONO = "helio";
+const DONO = "igor";
 const OUTRO = "estranho";
 
 // Os uuids sao de forma VALIDA de proposito: a rota recusa `account_id`

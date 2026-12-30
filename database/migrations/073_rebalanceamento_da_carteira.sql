@@ -1,7 +1,7 @@
 -- 073_rebalanceamento_da_carteira.sql
 --
 -- O rebalanceamento da carteira, no mesmo desenho da planilha "Rebalanceamento
--- de Carteira" que o Helio usa hoje (aba Controle + aba Setores).
+-- de Carteira" que o Igor usa hoje (aba Controle + aba Setores).
 --
 -- A CONTA DA PLANILHA, QUE O APP PASSA A FAZER
 -- --------------------------------------------
@@ -28,7 +28,7 @@
 --
 -- Setor e texto livre, e nao catalogo, pelo mesmo motivo de `investment_assets`
 -- ser por usuario (ver o cabecalho da 021): a lista de setores da planilha e a
--- do Helio, e um catalogo fechado deixaria o primeiro setor que faltasse sem
+-- do Igor, e um catalogo fechado deixaria o primeiro setor que faltasse sem
 -- jeito de ser escrito.
 --
 -- RLS: nada a fazer. As quatro policies de `investment_assets` (021) ja prendem

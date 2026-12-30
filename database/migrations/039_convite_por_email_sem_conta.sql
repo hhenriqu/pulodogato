@@ -234,7 +234,7 @@ CREATE TRIGGER hmo197_reclamar_convites_trg
 -- SECAO 3: BACKFILL DOS CONVITES JA ORFAOS
 -- =====================================================
 -- O trigger da SECAO 2 so vale para conta criada DEPOIS dele. Em producao
--- (projeto odxqjvtxsioksguuevqm) `group_invitations` tinha 5 INSERTs medidos em
+-- (projeto <ref-de-producao>) `group_invitations` tinha 5 INSERTs medidos em
 -- 2026-09-30, feitos quando a rota ainda gravava `invited_user_id` NULO. Para
 -- cada um desses onde a pessoa se cadastrou no meio do caminho, a linha existe,
 -- esta pendente, e nenhuma tela do produto consegue mostra-la.

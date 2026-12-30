@@ -16,7 +16,7 @@
 --
 -- POR QUE ELA EXISTE -- A DECISAO B DA HMO-443
 -- --------------------------------------------
--- O plano `plan` da HMO-443 fez quatro perguntas ao Helio, e a B era: "despesa
+-- O plano `plan` da HMO-443 fez quatro perguntas ao Igor, e a B era: "despesa
 -- fora dos totais consome o orcamento da categoria?". A recomendacao era NAO, e
 -- foi aceita em 2026-10-20 junto com o plano (revisao 1, secao 6):
 --

@@ -1,7 +1,7 @@
 // =====================================================
 // CONTAS FIXAS MARCADAS COMO ASSINATURA (migration 084)
 // =====================================================
-// O pedido (Helio, 07/11/2026): marcar uma conta fixa do cartao como assinatura
+// O pedido (Igor, 07/11/2026): marcar uma conta fixa do cartao como assinatura
 // e ve-la na tela de Assinaturas, com o total gasto.
 //
 // A tela de Assinaturas ja existia (HMO-145) e so conhecia o que o DETECTOR

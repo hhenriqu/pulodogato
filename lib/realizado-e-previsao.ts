@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 // REALIZADO, PREVISAO E TOTAL ESPERADO (HMO-174)
 // -----------------------------------------------------------------------------
-// A moldura que o Helio pediu em HMO-145: "uma previsao de quanto ainda vou
+// A moldura que o Igor pediu em HMO-145: "uma previsao de quanto ainda vou
 // gastar ou ganhar esse mes e o quanto ja ganhei e ja gastei". Para o periodo
 // escolhido, cada lado -- receita e despesa -- vira TRES numeros:
 //
@@ -69,7 +69,7 @@
 // -----------------------------------------------------------------------------
 // O GASTO VARIAVEL FICA FORA DOS SEIS NUMEROS
 // -----------------------------------------------------------------------------
-// Decisao de produto do Helio em 2026-09-29 (interaction em HMO-145, opcao
+// Decisao de produto do Igor em 2026-09-29 (interaction em HMO-145, opcao
 // "separado"): Previsao leva SOMENTE o comprometido -- conta prevista pendente
 // e recorrencia detectada, ja deduplicadas. A media de gasto variavel do
 // lib/variable-spend.ts entra como LINHA SEPARADA, visivel e editavel, e nunca

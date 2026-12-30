@@ -1471,9 +1471,9 @@ const { DetalheDoGrupo } = await import(
 );
 
 const CASA = "cccccccc-cccc-cccc-cccc-cccccccccccc";
-const HELIO = "11111111-1111-1111-1111-111111111111";
+const IGOR = "11111111-1111-1111-1111-111111111111";
 
-/** A estimativa da Leticia: tres despesas, nada pago, fecha dia 01/11. */
+/** A estimativa da Luciana: tres despesas, nada pago, fecha dia 01/11. */
 const ESTIMATIVA = {
   chave: `estimativa-do-fechamento:${CASA}:2026-11-01`,
   tipo: "estimativa",
@@ -1483,8 +1483,8 @@ const ESTIMATIVA = {
   linhas: [`estimativa-do-fechamento:${CASA}:2026-11-01`],
   fechamento: "2026-11-01",
   itens: [
-    { descricao: "Aluguel", data: "2026-10-05", quem_lancou: HELIO, nome_de_quem_lancou: "Helio", valor_cheio: 2000, minha_parte: 155, prevista: true },
-    { descricao: "Internet", data: "2026-10-10", quem_lancou: HELIO, nome_de_quem_lancou: "Helio", valor_cheio: 159.9, minha_parte: 12.39, prevista: false },
+    { descricao: "Aluguel", data: "2026-10-05", quem_lancou: IGOR, nome_de_quem_lancou: "Igor", valor_cheio: 2000, minha_parte: 155, prevista: true },
+    { descricao: "Internet", data: "2026-10-10", quem_lancou: IGOR, nome_de_quem_lancou: "Igor", valor_cheio: 159.9, minha_parte: 12.39, prevista: false },
   ],
   abatimentos: [],
   transferencias: [],
@@ -1551,21 +1551,21 @@ test("debaixo do 'Pagamento ao grupo' vem o Pix a fazer, com o copia e cola de v
     chave: "fechamento:conta",
     tipo: "conta_do_fechamento",
     linhas: ["conta"],
-    transferencias: [{ para_user_id: HELIO, nome: "Helio", valor: 250 }],
+    transferencias: [{ para_user_id: IGOR, nome: "Igor", valor: 250 }],
   };
   const pagamento = linha({ id: "conta", descricao: "Pagamento ao grupo Casa", valor: 250 });
 
   const comChave = render({
     linhas: [pagamento],
     grupos: [CONTA],
-    chavesPix: { [HELIO]: { chave: "52998224725", tipo: "cpf" } },
+    chavesPix: { [IGOR]: { chave: "52998224725", tipo: "cpf" } },
   });
   const t = texto(comChave);
   // O nome da linha e o da conta, e o selo diz de qual fechamento.
   assert.match(t, /Pagamento ao grupo Casa/);
   assert.match(t, /fechamento de 01\/11/);
-  assert.match(t, /Transferir R\$ 250,00 para Helio/);
-  assert.match(comChave, /aria-label="Copiar o Pix copia e cola para Helio"/);
+  assert.match(t, /Transferir R\$ 250,00 para Igor/);
+  assert.match(comChave, /aria-label="Copiar o Pix copia e cola para Igor"/);
   // O que o botao copia e o BR Code: a chave crua e o valor no campo 54.
   const codigo = /data-copia-e-cola="([^"]*)"/.exec(comChave)?.[1] ?? "";
   assert.match(codigo, /^000201/);
@@ -1577,12 +1577,12 @@ test("debaixo do 'Pagamento ao grupo' vem o Pix a fazer, com o copia e cola de v
   // so o chevron e o copia e cola.
   assert.deepEqual(rotulosDeAcao(comChave), [
     "Ver as despesas de Pagamento ao grupo Casa",
-    "Copiar o Pix copia e cola para Helio",
+    "Copiar o Pix copia e cola para Igor",
   ]);
 
   // Sem chave: o botao copia so o valor, e a linha diz por que.
   const semChave = render({ linhas: [pagamento], grupos: [CONTA] });
-  assert.match(texto(semChave), /Helio não cadastrou chave Pix/);
+  assert.match(texto(semChave), /Igor não cadastrou chave Pix/);
   assert.match(semChave, /data-copia-e-cola="250,00"/);
 });
 
@@ -1594,8 +1594,8 @@ test("o detalhe do chevron: cada despesa com a minha parte, o abatido e o total"
     })
   );
   const t = texto(html);
-  assert.match(t, /Aluguel 05\/10 · lançada por Helio · prevista · total R\$ 2\.000,00 R\$ 155,00/);
-  assert.match(t, /Internet 10\/10 · lançada por Helio · total R\$ 159,90 R\$ 12,39/);
+  assert.match(t, /Aluguel 05\/10 · lançada por Igor · prevista · total R\$ 2\.000,00 R\$ 155,00/);
+  assert.match(t, /Internet 10\/10 · lançada por Igor · total R\$ 159,90 R\$ 12,39/);
   assert.match(t, /Você já pagou − R\$ 50,00/);
   assert.match(t, /Sua parte R\$ 117,39/);
 

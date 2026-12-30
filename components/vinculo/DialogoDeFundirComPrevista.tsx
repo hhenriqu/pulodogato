@@ -4,7 +4,7 @@
 // "FUNDIR COM CONTA PREVISTA", NA LINHA DE UM LANCAMENTO (090)
 // ---------------------------------------------------------------------------
 // O caminho inverso do "Já lancei" da agenda: a pessoa esta olhando a lista de
-// Despesas, ve "Pix Tiago Donizete de Moraes R$ 2.000" e sabe que e o aluguel.
+// Despesas, ve "Pix Carlos Pereira Lima R$ 2.000" e sabe que e o aluguel.
 // Escolhe a conta prevista e as duas viram uma so: a prevista fica paga por
 // este lancamento, e (com as opcoes) o lancamento vira o Aluguel do grupo Casa
 // e a conta fixa aprende o nome.

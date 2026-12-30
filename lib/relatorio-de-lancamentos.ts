@@ -2,7 +2,7 @@
 // O RELATORIO DE LANCAMENTOS, COM DATA DE REFERENCIA (comparacao com o
 // Minhas Financas)
 // ---------------------------------------------------------------------------
-// O pedido (Helio, 06/11/2026): o relatorio do Minhas Financas filtra por um
+// O pedido (Igor, 06/11/2026): o relatorio do Minhas Financas filtra por um
 // periodo e deixa escolher a DATA DE REFERENCIA -- Lancamento, Vencimento ou
 // Efetivacao -- e a SITUACAO -- Todas, Efetivadas ou Pendentes --, alem de
 // categoria, tag e conta. Os relatorios do Pulo do Gato so recortavam pela data

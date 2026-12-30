@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
     // nunca aparece no sino de ninguem e nunca poderia ser aceito.
     //
     // Reproduzido em producao em 2026-09-30: convite
-    // 15a4b3c5-6eee-4007-bd64-9409229a85d7 criado com 201, sino da convidada
+    // 44444444-4444-4444-8444-444444444444 criado com 201, sino da convidada
     // vazio. E a mesma classe de bug que a HMO-196 fechou ("a rota dizia enviado
     // e nada saia"), reaberta por outro caminho.
     //
@@ -167,7 +167,7 @@ export async function POST(request: NextRequest) {
     // quando ainda nao existe.
     //
     // Casando por `invite_target` cru o mesmo convidado passava duas vezes so por
-    // escrever "Leticia@..." na segunda -- `get_user_by_email` compara em LOWER,
+    // escrever "Luciana@..." na segunda -- `get_user_by_email` compara em LOWER,
     // o filtro antigo comparava byte a byte. Duas linhas pendentes para a mesma
     // pessoa dao dois cartoes iguais no sino dela.
     //

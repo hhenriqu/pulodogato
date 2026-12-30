@@ -1,6 +1,6 @@
 -- 029_pedido_de_entrada_visivel.sql
 --
--- HMO-190, segunda volta: "Usuario leticia.macoliver esta dizendo que ja faz
+-- HMO-190, segunda volta: "Usuario luciana.macoliver esta dizendo que ja faz
 -- parte do grupo mas o grupo nao esta aparecendo para ela."
 --
 -- Ela nao estava enganada, nem confusa: o app disse isso pra ela, com todas as
@@ -22,7 +22,7 @@
 --
 -- Para quem esta `active` isso e verdade e nao machuca: o grupo aparece na
 -- lista dela. Para quem esta `pending` e falso em cima de invisivel. O
--- caminho que a Leticia percorreu foi exatamente esse:
+-- caminho que a Luciana percorreu foi exatamente esse:
 --
 --   1. digitou o codigo   -> virou `pending`, viu "aguardando aprovacao";
 --   2. o grupo nao apareceu (nem podia: veja o buraco 2);

@@ -35,13 +35,13 @@ const {
   problemaDoVinculo,
 } = await import("../.tmp-vinculo-da-prevista/vinculo-da-prevista.js");
 
-const HELIO = "2a1107d1-81fe-45d3-bd16-ed5dad884285";
-const LAIS = "241dda5c-22c6-44f6-91e8-69d5e1fea3a2";
+const IGOR = "11111111-1111-4111-8111-111111111111";
+const LARA = "22222222-2222-4222-8222-222222222222";
 const MORADIA = "cat-moradia";
 
 const aluguelPrevisto = {
   id: "7b2f5b47",
-  user_id: HELIO,
+  user_id: IGOR,
   status: "pending",
   amount: "2000.00",
   due_date: "2026-10-10",
@@ -53,7 +53,7 @@ const aluguelPrevisto = {
 
 const aluguelLancado = {
   id: "c1697eb6",
-  user_id: HELIO,
+  user_id: IGOR,
   amount: "-2000.00",
   transaction_date: "2026-10-09",
   transaction_type: "expense",
@@ -150,7 +150,7 @@ test("so valor e data NAO bastam: o mercado de R$ 295 nao e o condominio", () =>
   );
 });
 
-test("valor igual ao centavo a ate 1 dia do vencimento corresponde (Helio, 17/12)", () => {
+test("valor igual ao centavo a ate 1 dia do vencimento corresponde (Igor, 17/12)", () => {
   const condominio = { ...aluguelPrevisto, id: "b68b44a3", amount: "295.00", description: "Condominio" };
   const pix = { ...aluguelLancado, id: "m1", amount: "-295.00", category_id: "outra", description: "Pix Fulano" };
   assert.equal(previstaCorresponde(condominio, { ...pix, transaction_date: "2026-10-10" }), true);
@@ -192,7 +192,7 @@ test("lancamento de OUTRO membro do grupo e recusado", () => {
   assert.equal(
     problemaDoVinculo({
       prevista: aluguelPrevisto,
-      lancamento: { ...aluguelLancado, user_id: LAIS },
+      lancamento: { ...aluguelLancado, user_id: LARA },
       ...semVinculo,
     }),
     "lancamento_de_outro"
@@ -312,7 +312,7 @@ test("todo problema tem mensagem", () => {
 
 test("nada que a sugestao reconhece e recusado pelo vinculo", () => {
   const variacoes = [];
-  for (const user_id of [HELIO, LAIS]) {
+  for (const user_id of [IGOR, LARA]) {
     for (const transaction_type of ["expense", "income", "transfer", null]) {
       for (const transaction_date of ["2026-10-01", "2026-10-09", "2026-10-17", "2026-11-30"]) {
         for (const amount of ["-2000.00", "2000.00", "-2010.00", "-2500.00"]) {
@@ -398,7 +398,7 @@ test("o seletor da agenda: sugeridos primeiro, recusados fora, ja vinculados for
 // 5. Os apelidos da conta fixa (090) -- o caso de 10/12/2026
 // ---------------------------------------------------------------------------
 // O Mercado Pago trouxe "Associacao de Proprietarios" R$ 325, "Pref. Braganca
-// Paulista" R$ 183,22 e "Pix Tiago Donizete de Moraes" R$ 2.000, com categoria
+// Paulista" R$ 183,22 e "Pix Carlos Pereira Lima" R$ 2.000, com categoria
 // Moradia/Familia, para o condominio (R$ 295), o IPTU (R$ 185,41) e o aluguel.
 
 const FAMILIA = "cat-familia";
@@ -407,15 +407,15 @@ const aluguelDez = dezembro({ ...aluguelPrevisto, id: "alu-12" });
 const condominioDez = dezembro({ ...aluguelPrevisto, id: "con-12", amount: "295.00", description: "Condomínio" });
 const iptuDez = dezembro({ ...aluguelPrevisto, id: "ipt-12", amount: "185.41", description: "IPTU", category_id: "cat-impostos" });
 
-const pixTiago = {
-  id: "pix", user_id: HELIO, amount: "-2000.00", transaction_date: "2026-12-10",
-  transaction_type: "expense", category_id: FAMILIA, description: "Pix Tiago Donizete de Moraes",
+const pixCarlos = {
+  id: "pix", user_id: IGOR, amount: "-2000.00", transaction_date: "2026-12-10",
+  transaction_type: "expense", category_id: FAMILIA, description: "Pix Carlos Pereira Lima",
 };
 const associacao = {
-  ...pixTiago, id: "assoc", amount: "-325.00", category_id: "cat-outros", description: "Associação de Proprietários",
+  ...pixCarlos, id: "assoc", amount: "-325.00", category_id: "cat-outros", description: "Associação de Proprietários",
 };
 const prefeitura = {
-  ...pixTiago, id: "pref", amount: "-183.22", category_id: "cat-outros", description: "Pref. Bragança Paulista",
+  ...pixCarlos, id: "pref", amount: "-183.22", category_id: "cat-outros", description: "Pref. Bragança Paulista",
 };
 
 test("sem apelido, o condominio de R$ 325 e o IPTU de R$ 183,22 nao sao reconhecidos", () => {
@@ -433,19 +433,19 @@ test("com apelido, os tres sao reconhecidos, mesmo com o valor diferente", () =>
     true
   );
   assert.equal(
-    previstaCorresponde({ ...aluguelDez, category_id: MORADIA, apelidos: ["Tiago Donizete"] }, pixTiago),
+    previstaCorresponde({ ...aluguelDez, category_id: MORADIA, apelidos: ["Carlos Pereira"] }, pixCarlos),
     true
   );
 });
 
 test("o apelido reconhece por palavras inteiras, sem acento e sem caixa", () => {
-  assert.equal(apelidoReconhece(["Tiago Donizete"], "PIX ENVIADO TIAGO DONIZETE DE MORAES"), true);
+  assert.equal(apelidoReconhece(["Carlos Pereira"], "PIX ENVIADO CARLOS PEREIRA LIMA"), true);
   assert.equal(apelidoReconhece(["Pref Braganca Paulista"], "Pref. Bragança Paulista"), true);
-  assert.equal(apelidoReconhece(["Tiago"], "Santiago Imoveis"), false);
+  assert.equal(apelidoReconhece(["Carlos"], "Santiago Imoveis"), false);
   // curto demais nao reconhece nada
   assert.equal(apelidoReconhece(["pix"], "pix qualquer coisa"), false);
-  assert.equal(apelidoReconhece([], "Pix Tiago"), false);
-  assert.equal(apelidoReconhece(null, "Pix Tiago"), false);
+  assert.equal(apelidoReconhece([], "Pix Carlos"), false);
+  assert.equal(apelidoReconhece(null, "Pix Carlos"), false);
 });
 
 test("o apelido abre a tolerancia de valor para 25%, nao mais", () => {
@@ -468,12 +468,12 @@ test("o apelido nao vence a direcao nem a janela", () => {
 });
 
 test("a fusao aprende o nome do banco, e so quando ele e novo", () => {
-  assert.equal(apelidoParaAprender(aluguelDez, "Pix Tiago Donizete de Moraes"), "Pix Tiago Donizete de Moraes");
+  assert.equal(apelidoParaAprender(aluguelDez, "Pix Carlos Pereira Lima"), "Pix Carlos Pereira Lima");
   // ja e o nome da prevista
   assert.equal(apelidoParaAprender(aluguelDez, " ALUGUEL "), null);
   // ja reconhecido por um apelido
   assert.equal(
-    apelidoParaAprender({ ...aluguelDez, apelidos: ["Tiago Donizete"] }, "Pix Tiago Donizete de Moraes"),
+    apelidoParaAprender({ ...aluguelDez, apelidos: ["Carlos Pereira"] }, "Pix Carlos Pereira Lima"),
     null
   );
   // curto demais
@@ -481,7 +481,7 @@ test("a fusao aprende o nome do banco, e so quando ele e novo", () => {
 });
 
 test("a lista de apelidos nao repete chave e guarda no maximo 20", () => {
-  assert.deepEqual(apelidosComONovo(["Tiago Donizete"], "Associação"), ["Tiago Donizete", "Associação"]);
+  assert.deepEqual(apelidosComONovo(["Carlos Pereira"], "Associação"), ["Carlos Pereira", "Associação"]);
   assert.equal(apelidosComONovo(["Associacao"], "ASSOCIAÇÃO"), null);
   const vinte = Array.from({ length: 20 }, (_, i) => `Nome numero ${String.fromCharCode(97 + i)}x`);
   const nova = apelidosComONovo(vinte, "Mais um nome");
@@ -492,15 +492,15 @@ test("a lista de apelidos nao repete chave e guarda no maximo 20", () => {
 
 test("apelidosLimpos apara, tira vazio, curto, repetido e o que nao e texto", () => {
   assert.deepEqual(
-    apelidosLimpos(["  Pix  Tiago ", "", "pix", "PIX TIAGO", 42, "Associação"]),
-    ["Pix Tiago", "Associação"]
+    apelidosLimpos(["  Pix  Carlos ", "", "pix", "PIX CARLOS", 42, "Associação"]),
+    ["Pix Carlos", "Associação"]
   );
 });
 
 test("o seletor da linha do lancamento traz as previstas aceitas, reconhecidas primeiro", () => {
   const condominio = { ...condominioDez, apelidos: ["Associação de Proprietários"] };
   const outraConta = { ...condominioDez, id: "luz", description: "Luz", category_id: "cat-luz", due_date: "2026-12-05" };
-  const deOutro = { ...condominioDez, id: "lais", user_id: LAIS };
+  const deOutro = { ...condominioDez, id: "lara", user_id: LARA };
   const lista = previstasParaEscolher(associacao, [outraConta, condominio, deOutro]);
   assert.deepEqual(lista.map((p) => p.id), ["con-12", "luz"]);
   assert.equal(lista[0].sugerido, true);
@@ -509,32 +509,32 @@ test("o seletor da linha do lancamento traz as previstas aceitas, reconhecidas p
 
 test("no extrato, cada linha ganha no maximo uma prevista e cada prevista uma linha", () => {
   const condominio = { ...condominioDez, apelidos: ["Associação de Proprietários"] };
-  const aluguel = { ...aluguelDez, apelidos: ["Tiago Donizete"] };
+  const aluguel = { ...aluguelDez, apelidos: ["Carlos Pereira"] };
   const iptu = { ...iptuDez, apelidos: ["Pref. Bragança Paulista"] };
-  const porLinha = previstasDasLinhas([pixTiago, associacao, prefeitura], [aluguel, condominio, iptu]);
+  const porLinha = previstasDasLinhas([pixCarlos, associacao, prefeitura], [aluguel, condominio, iptu]);
   assert.equal(porLinha.get("pix").id, "alu-12");
   assert.equal(porLinha.get("assoc").id, "con-12");
   assert.equal(porLinha.get("pref").id, "ipt-12");
 
   // Dois Pix de R$ 2.000 no mesmo dia: so um leva o aluguel, e o reconhecido
   // pelo nome ganha do que so tem o mesmo valor.
-  const outroPix = { ...pixTiago, id: "pix2", description: "Pix Fulano", category_id: "cat-x" };
-  const dois = previstasDasLinhas([outroPix, pixTiago], [aluguel]);
+  const outroPix = { ...pixCarlos, id: "pix2", description: "Pix Fulano", category_id: "cat-x" };
+  const dois = previstasDasLinhas([outroPix, pixCarlos], [aluguel]);
   assert.equal(dois.get("pix").id, "alu-12");
   assert.equal(dois.has("pix2"), false);
 });
 
 test("o conector so baixa sozinho a prevista unica e reconhecida pelo nome", () => {
-  const aluguel = { ...aluguelDez, apelidos: ["Tiago Donizete"] };
-  assert.equal(previstaParaBaixaAutomatica([aluguel], pixTiago).id, "alu-12");
+  const aluguel = { ...aluguelDez, apelidos: ["Carlos Pereira"] };
+  assert.equal(previstaParaBaixaAutomatica([aluguel], pixCarlos).id, "alu-12");
   // sem apelido: so o valor e a data batem -- vira pergunta, nao baixa
-  assert.equal(previstaParaBaixaAutomatica([aluguelDez], pixTiago), null);
+  assert.equal(previstaParaBaixaAutomatica([aluguelDez], pixCarlos), null);
   // mesma descricao tambem e prova de nome
   assert.equal(
-    previstaParaBaixaAutomatica([aluguelDez], { ...pixTiago, description: "Aluguel" }).id,
+    previstaParaBaixaAutomatica([aluguelDez], { ...pixCarlos, description: "Aluguel" }).id,
     "alu-12"
   );
   // duas previstas reconhecidas: pergunta
   const outra = { ...aluguel, id: "alu-12b" };
-  assert.equal(previstaParaBaixaAutomatica([aluguel, outra], pixTiago), null);
+  assert.equal(previstaParaBaixaAutomatica([aluguel, outra], pixCarlos), null);
 });

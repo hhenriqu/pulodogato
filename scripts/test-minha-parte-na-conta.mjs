@@ -39,14 +39,14 @@ test("paguei so para mim: nao participa de divida nenhuma", () => {
 
 test("outro pagou e eu estou na divisao: devo a minha parte", () => {
   const r = minhaPosicaoNaConta(
-    conta("ana", [["eu", 33.33], ["ana", 33.33], ["bia", 33.34]]),
+    conta("ana", [["eu", 33.33], ["ana", 33.33], ["bel", 33.34]]),
     "eu"
   );
   assert.deepEqual(r, { tipo: "deve", valor: 33.33 });
 });
 
 test("outro pagou e eu nao estou na divisao: fora", () => {
-  const r = minhaPosicaoNaConta(conta("ana", [["ana", 50], ["bia", 50]]), "eu");
+  const r = minhaPosicaoNaConta(conta("ana", [["ana", 50], ["bel", 50]]), "eu");
   assert.equal(r.tipo, "fora");
 });
 

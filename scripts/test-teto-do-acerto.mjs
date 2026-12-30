@@ -58,7 +58,7 @@ const EU = "11111111-1111-1111-1111-111111111111";
 const C = "22222222-2222-2222-2222-222222222222";
 const D = "33333333-3333-3333-3333-333333333333";
 
-const NOME = { [EU]: "Hélio", [C]: "Camila", [D]: "Dani" };
+const NOME = { [EU]: "Igor", [C]: "Camila", [D]: "Dani" };
 
 const CASA = { id: "g-casa", nome: "Casa" };
 const VIAGEM = { id: "g-viagem", nome: "Viagem" };
@@ -467,8 +467,8 @@ test("o devedor que nao aparece no acumulado nao inventa credito", () => {
 // =============================================================================
 // O print que reabriu a issue, na MESMA aba Receitas:
 //
-//   «Letícia me pagou (Casa 🏠)» 01/10/2026   -- ja esta na sua conta
-//   «Letícia · Casa 🏠 · R$ 270,62»           -- ainda nao entrou na sua conta
+//   «Luciana me pagou (Casa 🏠)» 01/10/2026   -- ja esta na sua conta
+//   «Luciana · Casa 🏠 · R$ 270,62»           -- ainda nao entrou na sua conta
 //
 // As duas frases estavam CERTAS (o acerto dela quitou um mes anterior), e a
 // tela nao tinha como dizer isso: o mapa de acertos morria dentro do `max` do
@@ -508,7 +508,7 @@ test("`ja_pago` e por PAR: o acerto do C nao aparece na linha do D", () => {
   assert.equal(algumJaPagou(presas), true);
 });
 
-test("O CASO DO HELIO: ela pagou, o valor do mes NAO mudou, e a linha diz os dois", () => {
+test("O CASO DO IGOR: ela pagou, o valor do mes NAO mudou, e a linha diz os dois", () => {
   // O caso 2 da medicao da issue, com os numeros do limite declarado: o C deve
   // 40 (realizado, setembro) + 100 (previsto, outubro) e paga 40, quitando
   // setembro. Olhando SETEMBRO SOZINHO o teto e no-op -- 140 - 40 = 100, e
@@ -535,7 +535,7 @@ test("O CASO DO HELIO: ela pagou, o valor do mes NAO mudou, e a linha diz os doi
   assert.equal(valorDe(soSetembro, C), 40);
   // E A TELA AGORA TEM O QUE DIZER. Sem esta linha a aba Receitas repete
   // "R$ 40,00 a receber" dois blocos abaixo de "o C te pagou R$ 40,00", que foi
-  // exatamente o que o Helio reportou.
+  // exatamente o que o Igor reportou.
   assert.equal(jaPagoDe(soSetembro, C), 40);
 });
 

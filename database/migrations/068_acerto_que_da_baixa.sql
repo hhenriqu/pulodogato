@@ -25,22 +25,22 @@
 --
 -- A BAIXA E SIMETRICA, E E ISSO QUE MANTEM AS CONTAS SOMANDO ZERO
 -- --------------------------------------------------------------
--- Um acerto de Lais para Helio quita a conta a pagar da Lais E a conta a
--- receber do Helio, pelo MESMO valor:
+-- Um acerto de Lara para Igor quita a conta a pagar da Lara E a conta a
+-- receber do Igor, pelo MESMO valor:
 --
 --     baixa = menor de (valor do acerto,
---                       o que a Lais ainda deve ao grupo,
---                       o que o Helio ainda tem a receber do grupo)
+--                       o que a Lara ainda deve ao grupo,
+--                       o que o Igor ainda tem a receber do grupo)
 --
 -- As contas de um fechamento somam zero (a 067 confere). Dar baixa do mesmo
 -- valor dos dois lados mantem a soma do que esta EM ABERTO em zero. Uma baixa
 -- diferente em cada lado -- quitar os R$ 150 inteiros da conta de R$ 500 do
--- Helio quando a Lais so devia R$ 100 -- deixaria o grupo devendo R$ 50 a
+-- Igor quando a Lara so devia R$ 100 -- deixaria o grupo devendo R$ 50 a
 -- alguem que ninguem mais cobra.
 --
--- O que passa da baixa (a Lais mandou R$ 150 e devia R$ 100) continua sendo um
+-- O que passa da baixa (a Lara mandou R$ 150 e devia R$ 100) continua sendo um
 -- acerto como os de antes da 068: entra no PROXIMO fechamento como acerto, e
--- o saldo da Lais naquele periodo sobe R$ 50. A SECAO 7 garante que o
+-- o saldo da Lara naquele periodo sobe R$ 50. A SECAO 7 garante que o
 -- fechamento leva so essa sobra, nunca o valor cheio.
 --
 -- POR QUE A CONTA FICA PAGA SEM `transaction_id` (SECAO 3)
@@ -188,8 +188,8 @@ ALTER TABLE public.scheduled_transactions
 -- ===========================================================================
 -- A 067 deixava o dono dar baixa na conta gerada como em qualquer conta
 -- prevista: status, paid_date, transaction_id e account_id livres. Com a fase
--- 3 isso vira um furo. A Lais que marcasse "Pagamento ao grupo" como paga pelo
--- botao comum quitaria a conta DELA e deixaria a do Helio esperando um
+-- 3 isso vira um furo. A Lara que marcasse "Pagamento ao grupo" como paga pelo
+-- botao comum quitaria a conta DELA e deixaria a do Igor esperando um
 -- dinheiro que ja saiu -- o lado de la nunca saberia. Agora a conta gerada so
 -- muda de status pela baixa do acerto, e nao se apaga.
 --
@@ -450,10 +450,10 @@ CREATE TRIGGER group_settlements_da_baixa
 
 -- A COMPENSACAO: QUEM DEVE AO GRUPO E TEM A RECEBER DO MESMO GRUPO
 -- ----------------------------------------------------------------
--- O Helio ficou com "A receber" de R$ 500 em dezembro, ninguem pagou, e em
+-- O Igor ficou com "A receber" de R$ 500 em dezembro, ninguem pagou, e em
 -- janeiro o fechamento gera para ele "Pagamento ao grupo" de R$ 300. As duas
 -- contas em aberto ao mesmo tempo nao fecham nunca: nenhum acerto quita uma
--- conta do Helio contra outra do Helio (`group_settlements_parties_differ`), e
+-- conta do Igor contra outra do Igor (`group_settlements_parties_differ`), e
 -- a tela sugeriria ele pagar a si mesmo. O grupo deve R$ 500 a ele e ele deve
 -- R$ 300 ao grupo: o certo e compensar, e ficar so R$ 200 a receber.
 --

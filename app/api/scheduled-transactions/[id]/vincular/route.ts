@@ -21,7 +21,7 @@
 // A regra de quem pode vincular com quem esta em lib/vinculo-da-prevista.ts.
 //
 // A FUSAO (090). Com `adotar_dados_da_prevista: true` o lancamento ganha a
-// descricao, a categoria e o grupo da prevista (o "Pix Tiago..." importado
+// descricao, a categoria e o grupo da prevista (o "Pix Carlos..." importado
 // vira o Aluguel do grupo Casa), e com `lembrar_apelido: true` a conta fixa
 // guarda o nome dele para a proxima importacao. A escrita mora em
 // lib/services/fusao-com-a-prevista.ts, a mesma do extrato e do conector.

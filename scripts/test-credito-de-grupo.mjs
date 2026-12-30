@@ -54,11 +54,11 @@ const { resumoComPartesDeGrupo } = await import(
   "../.tmp-credito-de-grupo/parte-de-grupo-na-lista.js"
 );
 
-const HELIO = "11111111-1111-1111-1111-111111111111";
-const LAIS = "22222222-2222-2222-2222-222222222222";
-const BIA = "33333333-3333-3333-3333-333333333333";
+const IGOR = "11111111-1111-1111-1111-111111111111";
+const LARA = "22222222-2222-2222-2222-222222222222";
+const BEL = "33333333-3333-3333-3333-333333333333";
 
-const NOME = { [HELIO]: "Hélio", [LAIS]: "Laís", [BIA]: "Bia" };
+const NOME = { [IGOR]: "Igor", [LARA]: "Lara", [BEL]: "Bel" };
 
 const CASA = { id: "g-casa", nome: "Casa" };
 const VIAGEM = { id: "g-viagem", nome: "Viagem" };
@@ -72,7 +72,7 @@ const membros = (...ids) =>
  * A conta de internet da issue: R$ 159,90 no cartao C6, vencendo 15/10, lancada
  * no grupo. PREVISTA -- nao existe transacao nenhuma dela ainda.
  */
-const internetDeOutubro = (pagador = HELIO) =>
+const internetDeOutubro = (pagador = IGOR) =>
   linhaDoPrevisto({
     id: "s-internet",
     description: "Internet",
@@ -108,11 +108,11 @@ const UM_SALARIO = [{ amount: 5000, transaction_type: "income" }];
 // -----------------------------------------------------------------------------
 // O CASO DA ISSUE, NUMERO POR NUMERO
 // -----------------------------------------------------------------------------
-test("o Helio tem R$ 106,60 a receber da Lais e da Bia, e o credito diz de quem", () => {
+test("o Igor tem R$ 106,60 a receber da Lara e da Bel, e o credito diz de quem", () => {
   const outubro = mesDe(
     CASA,
     [internetDeOutubro()],
-    membros(HELIO, LAIS, BIA),
+    membros(IGOR, LARA, BEL),
     "2026-10"
   );
 
@@ -122,12 +122,12 @@ test("o Helio tem R$ 106,60 a receber da Lais e da Bia, e o credito diz de quem"
   assert.equal(outubro.fechamento.total_previsto, 159.9);
   assert.equal(outubro.fechamento.total_realizado, 0);
 
-  const credito = creditoAReceber([outubro], HELIO);
+  const credito = creditoAReceber([outubro], IGOR);
 
-  // 159,90 / 3 = 53,30 exatos. O Helio pagou 159,90 e deve 53,30: 106,60.
+  // 159,90 / 3 = 53,30 exatos. O Igor pagou 159,90 e deve 53,30: 106,60.
   assert.equal(credito.total, 106.6);
   // CONTROLE: 159,90 e o numero de quem esquece de descontar a PROPRIA parte --
-  // o valor cheio da conta, que o Helio nao tem a receber de ninguem.
+  // o valor cheio da conta, que o Igor nao tem a receber de ninguem.
   assert.notEqual(credito.total, 159.9);
 
   assert.equal(credito.linhas.length, 2);
@@ -142,11 +142,11 @@ test("o Helio tem R$ 106,60 a receber da Lais e da Bia, e o credito diz de quem"
 
   assert.deepEqual(
     credito.linhas.map((l) => l.devedor).sort(),
-    ["Bia", "Laís"]
+    ["Bel", "Lara"]
   );
   assert.deepEqual(
     credito.linhas.map((l) => l.devedor_user_id).sort(),
-    [LAIS, BIA].sort()
+    [LARA, BEL].sort()
   );
 });
 
@@ -154,11 +154,11 @@ test("o total do cartao e a SOMA DAS LINHAS, e nao o meu saldo", () => {
   const outubro = mesDe(
     CASA,
     [internetDeOutubro()],
-    membros(HELIO, LAIS, BIA),
+    membros(IGOR, LARA, BEL),
     "2026-10"
   );
 
-  const credito = creditoAReceber([outubro], HELIO);
+  const credito = creditoAReceber([outubro], IGOR);
   const soma = credito.linhas.reduce((acc, l) => acc + l.valor, 0);
 
   // O criterio da HMO-275: o numero grande tem de bater com a soma das linhas
@@ -169,7 +169,7 @@ test("o total do cartao e a SOMA DAS LINHAS, e nao o meu saldo", () => {
   // concordam em todo mes que fecha, e e por isso que escolher a errada seria
   // invisivel aqui. O bloco do centavo, mais abaixo, e onde elas divergem.
   const meuSaldo = outubro.fechamento.por_membro.find(
-    (p) => p.user_id === HELIO
+    (p) => p.user_id === IGOR
   ).saldo;
   assert.equal(meuSaldo, 106.6);
   assert.equal(outubro.fechamento.fecha, true);
@@ -189,10 +189,10 @@ test("Receitas fica em R$ 5.000 com R$ 106,60 de credito na tela", () => {
   const outubro = mesDe(
     CASA,
     [internetDeOutubro()],
-    membros(HELIO, LAIS, BIA),
+    membros(IGOR, LARA, BEL),
     "2026-10"
   );
-  const credito = creditoAReceber([outubro], HELIO);
+  const credito = creditoAReceber([outubro], IGOR);
 
   // A minha parte da despesa de grupo que OUTRA pessoa pagou, que a HMO-275 pos
   // dentro de "Despesas". Esta aqui para o cenario ter os dois lados do
@@ -210,8 +210,8 @@ test("Receitas fica em R$ 5.000 com R$ 106,60 de credito na tela", () => {
       categoria: null,
       splitStatus: "approved",
       currency: "BRL",
-      pagadorId: LAIS,
-      pagador: "Laís",
+      pagadorId: LARA,
+      pagador: "Lara",
     },
   ];
 
@@ -242,11 +242,11 @@ test("Receitas fica em R$ 5.000 com R$ 106,60 de credito na tela", () => {
 // O CONTROLE: O MESMO MES, SEM DESPESA DE GRUPO
 // -----------------------------------------------------------------------------
 test("mesmo mes sem despesa de grupo: credito vazio, nota nula, Receitas igual", () => {
-  const outubro = mesDe(CASA, [], membros(HELIO, LAIS, BIA), "2026-10");
+  const outubro = mesDe(CASA, [], membros(IGOR, LARA, BEL), "2026-10");
 
   assert.equal(outubro.fechamento.total, 0);
 
-  const credito = creditoAReceber([outubro], HELIO);
+  const credito = creditoAReceber([outubro], IGOR);
 
   assert.deepEqual(credito.linhas, []);
   assert.equal(credito.total, 0);
@@ -263,7 +263,7 @@ test("mesmo mes sem despesa de grupo: credito vazio, nota nula, Receitas igual",
 });
 
 test("sem grupo nenhum: a lista vazia nao inventa nota nem total", () => {
-  const credito = creditoAReceber([], HELIO);
+  const credito = creditoAReceber([], IGOR);
   assert.deepEqual(credito.linhas, []);
   assert.equal(credito.total, 0);
   assert.equal(notaDoCreditoAReceber(credito), null);
@@ -273,23 +273,23 @@ test("sem grupo nenhum: a lista vazia nao inventa nota nem total", () => {
 // SO O MEU SALDO POSITIVO: O MES EM QUE EU DEVO NAO E RECEITA
 // -----------------------------------------------------------------------------
 test("o grupo em que eu DEVO nao entra no credito, e nao reduz o do outro", () => {
-  // Viagem: a Lais pagou o hotel de R$ 400; o Helio deve R$ 200 e pagou zero.
+  // Viagem: a Lara pagou o hotel de R$ 400; o Igor deve R$ 200 e pagou zero.
   const viagem = mesDe(
     VIAGEM,
-    [realizada("hotel", 400, "2026-10-10", LAIS)],
-    membros(HELIO, LAIS),
+    [realizada("hotel", 400, "2026-10-10", LARA)],
+    membros(IGOR, LARA),
     "2026-10"
   );
 
   const meuSaldoNaViagem = viagem.fechamento.por_membro.find(
-    (p) => p.user_id === HELIO
+    (p) => p.user_id === IGOR
   ).saldo;
   assert.equal(meuSaldoNaViagem, -200);
 
   // Sozinho: nada a receber. O `amount` de uma transferencia sugerida e sempre
   // POSITIVO nos dois sentidos, entao um filtro por sinal devolveria R$ 200
   // aqui -- o numero certo com o sentido invertido, na tela de receita.
-  const soViagem = creditoAReceber([viagem], HELIO);
+  const soViagem = creditoAReceber([viagem], IGOR);
   assert.deepEqual(soViagem.linhas, []);
   assert.equal(soViagem.total, 0);
 
@@ -297,10 +297,10 @@ test("o grupo em que eu DEVO nao entra no credito, e nao reduz o do outro", () =
   const casa = mesDe(
     CASA,
     [internetDeOutubro()],
-    membros(HELIO, LAIS, BIA),
+    membros(IGOR, LARA, BEL),
     "2026-10"
   );
-  const credito = creditoAReceber([casa, viagem], HELIO);
+  const credito = creditoAReceber([casa, viagem], IGOR);
 
   assert.equal(credito.total, 106.6);
   // CONTROLE: 306,60 e o filtro ausente (as duas pontas somadas); 200 e o
@@ -319,14 +319,14 @@ test("creditoDoFechamento olha `to_user_id`, e cada membro ve o seu lado", () =>
   const casa = mesDe(
     CASA,
     [internetDeOutubro()],
-    membros(HELIO, LAIS, BIA),
+    membros(IGOR, LARA, BEL),
     "2026-10"
   );
 
-  // O Helio recebe das duas; a Lais e a Bia nao recebem de ninguem.
-  assert.equal(creditoDoFechamento(casa, HELIO).length, 2);
-  assert.deepEqual(creditoDoFechamento(casa, LAIS), []);
-  assert.deepEqual(creditoDoFechamento(casa, BIA), []);
+  // O Igor recebe das duas; a Lara e a Bel nao recebem de ninguem.
+  assert.equal(creditoDoFechamento(casa, IGOR).length, 2);
+  assert.deepEqual(creditoDoFechamento(casa, LARA), []);
+  assert.deepEqual(creditoDoFechamento(casa, BEL), []);
 });
 
 // -----------------------------------------------------------------------------
@@ -336,36 +336,36 @@ test("o mesmo devedor em dois grupos sao DUAS linhas, cada uma com o seu grupo",
   const casa = mesDe(
     CASA,
     [internetDeOutubro()],
-    membros(HELIO, LAIS, BIA),
+    membros(IGOR, LARA, BEL),
     "2026-10"
   );
-  // Praia: so o Helio e a Lais; o Helio pagou R$ 100, a Lais deve R$ 50.
+  // Praia: so o Igor e a Lara; o Igor pagou R$ 100, a Lara deve R$ 50.
   const praia = mesDe(
     PRAIA,
-    [realizada("quiosque", 100, "2026-10-20", HELIO)],
-    membros(HELIO, LAIS),
+    [realizada("quiosque", 100, "2026-10-20", IGOR)],
+    membros(IGOR, LARA),
     "2026-10"
   );
 
-  const credito = creditoAReceber([casa, praia], HELIO);
+  const credito = creditoAReceber([casa, praia], IGOR);
 
   assert.equal(credito.total, 156.6);
   assert.equal(credito.linhas.length, 3);
 
-  const daLais = credito.linhas.filter((l) => l.devedor_user_id === LAIS);
+  const daLara = credito.linhas.filter((l) => l.devedor_user_id === LARA);
   // CONTROLE: uma chave de agregacao que ignore o grupo junta as duas numa
   // linha de R$ 103,30, e o nome de um dos dois grupos desaparece da tela.
-  assert.equal(daLais.length, 2);
-  assert.deepEqual(daLais.map((l) => l.grupo).sort(), ["Casa", "Praia"]);
-  assert.deepEqual(daLais.map((l) => l.valor).sort((a, b) => a - b), [50, 53.3]);
+  assert.equal(daLara.length, 2);
+  assert.deepEqual(daLara.map((l) => l.grupo).sort(), ["Casa", "Praia"]);
+  assert.deepEqual(daLara.map((l) => l.valor).sort((a, b) => a - b), [50, 53.3]);
 });
 
 test("o mesmo devedor no mesmo grupo, em dois meses, e UMA linha somada", () => {
-  const membrosDaCasa = membros(HELIO, LAIS, BIA);
+  const membrosDaCasa = membros(IGOR, LARA, BEL);
   const linhas = [
     internetDeOutubro(),
-    // Setembro: R$ 90 que o Helio pagou. 90 / 3 = 30 para cada.
-    realizada("mercado", 90, "2026-09-12", HELIO),
+    // Setembro: R$ 90 que o Igor pagou. 90 / 3 = 30 para cada.
+    realizada("mercado", 90, "2026-09-12", IGOR),
   ];
 
   const credito = creditoAReceber(
@@ -373,7 +373,7 @@ test("o mesmo devedor no mesmo grupo, em dois meses, e UMA linha somada", () => 
       mesDe(CASA, linhas, membrosDaCasa, "2026-09"),
       mesDe(CASA, linhas, membrosDaCasa, "2026-10"),
     ],
-    HELIO
+    IGOR
   );
 
   // 53,30 + 30,00 por devedor, duas devedoras.
@@ -387,20 +387,20 @@ test("o mesmo devedor no mesmo grupo, em dois meses, e UMA linha somada", () => 
 });
 
 test("o recorte do mes e por prefixo de string, e vale nos dois fusos", () => {
-  const membrosDaCasa = membros(HELIO, LAIS, BIA);
+  const membrosDaCasa = membros(IGOR, LARA, BEL);
   // A primeira conta do mes: `new Date("2026-10-01")` e 21:00 de 30/09 em
   // America/Sao_Paulo, e um recorte por Date a jogaria no mes anterior.
-  const linhas = [realizada("dia 1", 300, "2026-10-01", HELIO)];
+  const linhas = [realizada("dia 1", 300, "2026-10-01", IGOR)];
 
   const outubro = creditoAReceber(
     [mesDe(CASA, linhas, membrosDaCasa, "2026-10")],
-    HELIO
+    IGOR
   );
   assert.equal(outubro.total, 200);
 
   const setembro = creditoAReceber(
     [mesDe(CASA, linhas, membrosDaCasa, "2026-09")],
-    HELIO
+    IGOR
   );
   assert.equal(setembro.total, 0);
   assert.deepEqual(setembro.linhas, []);
@@ -410,18 +410,18 @@ test("a ordem das linhas e estavel: maior primeiro, e o desempate nao sorteia", 
   const casa = mesDe(
     CASA,
     [internetDeOutubro()],
-    membros(HELIO, LAIS, BIA),
+    membros(IGOR, LARA, BEL),
     "2026-10"
   );
   const praia = mesDe(
     PRAIA,
-    [realizada("quiosque", 100, "2026-10-20", HELIO)],
-    membros(HELIO, LAIS),
+    [realizada("quiosque", 100, "2026-10-20", IGOR)],
+    membros(IGOR, LARA),
     "2026-10"
   );
 
-  const uma = creditoAReceber([casa, praia], HELIO);
-  const outra = creditoAReceber([praia, casa], HELIO);
+  const uma = creditoAReceber([casa, praia], IGOR);
+  const outra = creditoAReceber([praia, casa], IGOR);
 
   // Maior primeiro.
   assert.deepEqual(uma.linhas.map((l) => l.valor), [53.3, 53.3, 50]);
@@ -443,21 +443,21 @@ test("a ordem das linhas e estavel: maior primeiro, e o desempate nao sorteia", 
   // Dois grupos com UM devedor cada, no mesmo valor, e o caso que distingue:
   // aqui a ordem de insercao MUDA entre as duas chamadas, e a unica coisa capaz
   // de devolver a mesma lista nas duas e o desempate por nome de grupo.
-  const soLais = mesDe(
+  const soLara = mesDe(
     CASA,
-    [realizada("mercado", 100, "2026-10-11", HELIO)],
-    membros(HELIO, LAIS),
+    [realizada("mercado", 100, "2026-10-11", IGOR)],
+    membros(IGOR, LARA),
     "2026-10"
   );
-  const soBia = mesDe(
+  const soBel = mesDe(
     PRAIA,
-    [realizada("quiosque", 100, "2026-10-20", HELIO)],
-    membros(HELIO, BIA),
+    [realizada("quiosque", 100, "2026-10-20", IGOR)],
+    membros(IGOR, BEL),
     "2026-10"
   );
 
-  const ordemA = creditoAReceber([soLais, soBia], HELIO);
-  const ordemB = creditoAReceber([soBia, soLais], HELIO);
+  const ordemA = creditoAReceber([soLara, soBel], IGOR);
+  const ordemB = creditoAReceber([soBel, soLara], IGOR);
 
   // Empate de verdade: as duas valem 50,00.
   assert.deepEqual(ordemA.linhas.map((l) => l.valor), [50, 50]);
@@ -470,23 +470,23 @@ test("a ordem das linhas e estavel: maior primeiro, e o desempate nao sorteia", 
 // O CREDITO SEM DEVEDOR: ONDE AS DUAS FONTES DIVERGEM
 // -----------------------------------------------------------------------------
 test("o centavo de tolerancia deixa credito meu sem devedor, e ele nao desaparece", () => {
-  // R$ 0,03 entre tres: 1 centavo cada. O Helio pagou os tres centavos, logo
+  // R$ 0,03 entre tres: 1 centavo cada. O Igor pagou os tres centavos, logo
   // tem 2 a receber; cada uma das outras deve 1. `simplifySettlements` descarta
   // saldo de ate um centavo (`Math.abs(cents) > 1`), entao as duas dividas
-  // somem do acerto e o credito do Helio fica sem a quem cobrar.
+  // somem do acerto e o credito do Igor fica sem a quem cobrar.
   const centavos = mesDe(
     CASA,
-    [realizada("cafe", 0.03, "2026-10-08", HELIO)],
-    membros(HELIO, LAIS, BIA),
+    [realizada("cafe", 0.03, "2026-10-08", IGOR)],
+    membros(IGOR, LARA, BEL),
     "2026-10"
   );
 
   const meuSaldo = centavos.fechamento.por_membro.find(
-    (p) => p.user_id === HELIO
+    (p) => p.user_id === IGOR
   ).saldo;
   assert.equal(meuSaldo, 0.02);
 
-  const credito = creditoAReceber([centavos], HELIO);
+  const credito = creditoAReceber([centavos], IGOR);
 
   // As linhas sao vazias -- nao ha devedor nomeado --, e o total e a soma delas.
   assert.deepEqual(credito.linhas, []);
@@ -501,12 +501,12 @@ test("o centavo de tolerancia deixa credito meu sem devedor, e ele nao desaparec
 test("o mes em que eu devo nao produz `sem_devedor` negativo", () => {
   const viagem = mesDe(
     VIAGEM,
-    [realizada("hotel", 400, "2026-10-10", LAIS)],
-    membros(HELIO, LAIS),
+    [realizada("hotel", 400, "2026-10-10", LARA)],
+    membros(IGOR, LARA),
     "2026-10"
   );
 
-  const credito = creditoAReceber([viagem], HELIO);
+  const credito = creditoAReceber([viagem], IGOR);
   // CONTROLE: -200 e o que um `saldoCents` sem o piso em zero produziria -- e
   // ele viraria DESCONTO no credito de outro grupo do mesmo periodo.
   assert.equal(credito.sem_devedor, 0);
@@ -523,17 +523,17 @@ test("o devedor sem perfil legivel ganha rotulo, e o rotulo nao sai em branco", 
   const semPerfil = mesDe(
     CASA,
     [internetDeOutubro()],
-    // `full_name` nulo na Lais e espaco em branco na Bia -- os dois existem no
+    // `full_name` nulo na Lara e espaco em branco na Bel -- os dois existem no
     // banco, e `"   " || fallback` devolveria os espacos.
     [
-      { user_id: HELIO, full_name: "Hélio" },
-      { user_id: LAIS, full_name: null },
-      { user_id: BIA, full_name: "   " },
+      { user_id: IGOR, full_name: "Igor" },
+      { user_id: LARA, full_name: null },
+      { user_id: BEL, full_name: "   " },
     ],
     "2026-10"
   );
 
-  const credito = creditoAReceber([semPerfil], HELIO);
+  const credito = creditoAReceber([semPerfil], IGOR);
   assert.equal(credito.linhas.length, 2);
 
   for (const linha of credito.linhas) {
@@ -550,15 +550,15 @@ test("o devedor sem perfil legivel ganha rotulo, e o rotulo nao sai em branco", 
 });
 
 test("o nome que aparece num mes e falta no outro nao e apagado na agregacao", () => {
-  const membrosComNome = membros(HELIO, LAIS, BIA);
+  const membrosComNome = membros(IGOR, LARA, BEL);
   const membrosSemNome = [
-    { user_id: HELIO, full_name: "Hélio" },
-    { user_id: LAIS, full_name: null },
-    { user_id: BIA, full_name: null },
+    { user_id: IGOR, full_name: "Igor" },
+    { user_id: LARA, full_name: null },
+    { user_id: BEL, full_name: null },
   ];
   const linhas = [
     internetDeOutubro(),
-    realizada("mercado", 90, "2026-09-12", HELIO),
+    realizada("mercado", 90, "2026-09-12", IGOR),
   ];
 
   const credito = creditoAReceber(
@@ -566,14 +566,14 @@ test("o nome que aparece num mes e falta no outro nao e apagado na agregacao", (
       mesDe(CASA, linhas, membrosSemNome, "2026-09"),
       mesDe(CASA, linhas, membrosComNome, "2026-10"),
     ],
-    HELIO
+    IGOR
   );
 
   assert.equal(credito.linhas.length, 2);
   // O primeiro nome que chega fica. Sobrescrever com o nulo do outro mes
   // apagaria informacao que a tela ja tinha, e o valor somado continuaria
   // certo -- um defeito que nenhum numero denuncia.
-  assert.deepEqual(credito.linhas.map((l) => l.devedor).sort(), ["Bia", "Laís"]);
+  assert.deepEqual(credito.linhas.map((l) => l.devedor).sort(), ["Bel", "Lara"]);
 
   // A ORDEM DOS DOIS MESES E O QUE DISTINGUE O DEFEITO
   // --------------------------------------------------
@@ -591,13 +591,13 @@ test("o nome que aparece num mes e falta no outro nao e apagado na agregacao", (
       mesDe(CASA, linhas, membrosComNome, "2026-09"),
       mesDe(CASA, linhas, membrosSemNome, "2026-10"),
     ],
-    HELIO
+    IGOR
   );
 
   assert.equal(inversa.linhas.length, 2);
   assert.deepEqual(inversa.linhas.map((l) => l.devedor).sort(), [
-    "Bia",
-    "Laís",
+    "Bel",
+    "Lara",
   ]);
   // CONTROLE: `[null, null]` e o que a implementacao sem guarda produz aqui --
   // duas linhas de credito sem mencao a ninguem, que se leem como receita
@@ -612,23 +612,23 @@ test("a nota conta pessoas e grupos, e concorda em numero", () => {
   const casa = mesDe(
     CASA,
     [internetDeOutubro()],
-    membros(HELIO, LAIS, BIA),
+    membros(IGOR, LARA, BEL),
     "2026-10"
   );
   const praia = mesDe(
     PRAIA,
-    [realizada("quiosque", 100, "2026-10-20", HELIO)],
-    membros(HELIO, LAIS),
+    [realizada("quiosque", 100, "2026-10-20", IGOR)],
+    membros(IGOR, LARA),
     "2026-10"
   );
 
   const duasPessoasUmGrupo = notaDoCreditoAReceber(
-    creditoAReceber([casa], HELIO)
+    creditoAReceber([casa], IGOR)
   );
   assert.deepEqual(duasPessoasUmGrupo, { total: 106.6, quantos: 2, grupos: 1 });
 
   const doisGrupos = notaDoCreditoAReceber(
-    creditoAReceber([casa, praia], HELIO)
+    creditoAReceber([casa, praia], IGOR)
   );
   assert.deepEqual(doisGrupos, { total: 156.6, quantos: 3, grupos: 2 });
 
@@ -638,24 +638,24 @@ test("a nota conta pessoas e grupos, e concorda em numero", () => {
 
   // O total da nota e o total do credito -- dois numeros na mesma frase que
   // divergem e o defeito que a HMO-275 fechou no cartao de Despesas.
-  assert.equal(doisGrupos.total, creditoAReceber([casa, praia], HELIO).total);
+  assert.equal(doisGrupos.total, creditoAReceber([casa, praia], IGOR).total);
 });
 
 test("um grupo onde eu nao sou membro ativo nao credita nada a mim", () => {
-  // O Helio nao esta na lista de membros: a despesa que ele pagou conta no
+  // O Igor nao esta na lista de membros: a despesa que ele pagou conta no
   // total e no `devido` de todos, e nao ha a quem creditar
   // (`pago_por_nao_membro`). O credito dele tem de ser zero -- e nao a sobra.
   const semMim = mesDe(
     CASA,
-    [realizada("mercado", 90, "2026-10-12", HELIO)],
-    membros(LAIS, BIA),
+    [realizada("mercado", 90, "2026-10-12", IGOR)],
+    membros(LARA, BEL),
     "2026-10"
   );
 
   assert.equal(semMim.fechamento.pago_por_nao_membro, 90);
   assert.equal(semMim.fechamento.fecha, false);
 
-  const credito = creditoAReceber([semMim], HELIO);
+  const credito = creditoAReceber([semMim], IGOR);
   assert.deepEqual(credito.linhas, []);
   assert.equal(credito.total, 0);
   // CONTROLE: 90 e o que um credito lido do pagador em vez do saldo daria.
@@ -678,18 +678,18 @@ test("quem sai de `creditoAReceber` tem `ja_pago` NULO -- 'nao perguntei'", () =
   const outubro = mesDe(
     CASA,
     [internetDeOutubro()],
-    membros(HELIO, LAIS, BIA),
+    membros(IGOR, LARA, BEL),
     "2026-10"
   );
 
-  const credito = creditoAReceber([outubro], HELIO);
+  const credito = creditoAReceber([outubro], IGOR);
   assert.equal(credito.linhas.length, 2);
   assert.deepEqual(
     credito.linhas.map((l) => l.ja_pago),
     [null, null]
   );
   // E o mesmo vale na funcao de uma linha so.
-  for (const linha of creditoDoFechamento(outubro, HELIO)) {
+  for (const linha of creditoDoFechamento(outubro, IGOR)) {
     assert.equal(linha.ja_pago, null);
   }
 });
@@ -698,8 +698,8 @@ test("`jaPagouNaLinha` cala em nulo, em zero e em negativo -- e so fala em posit
   const base = {
     group_id: "g-casa",
     grupo: "Casa",
-    devedor_user_id: LAIS,
-    devedor: "Laís",
+    devedor_user_id: LARA,
+    devedor: "Lara",
     valor: 300,
   };
 
@@ -720,8 +720,8 @@ test("`algumJaPagou` segue o MESMO criterio das linhas", () => {
   const linha = (ja_pago) => ({
     group_id: "g-casa",
     grupo: "Casa",
-    devedor_user_id: LAIS,
-    devedor: "Laís",
+    devedor_user_id: LARA,
+    devedor: "Lara",
     valor: 300,
     ja_pago,
   });

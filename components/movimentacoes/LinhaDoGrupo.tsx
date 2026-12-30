@@ -3,7 +3,7 @@
 /**
  * A LINHA "DESPESAS DO GRUPO {NOME}" DA LISTA (24/10/2026).
  *
- * O pedido do Helio: "deve ser exibido o total nomeado Despesas do Grupo
+ * O pedido do Igor: "deve ser exibido o total nomeado Despesas do Grupo
  * {nome}, e um chevron que voce pode clicar e ele mostra os custos detalhados
  * por despesa, ou clica em cima e te leva ao grupo. Abaixo, onde tem os
  * Pagamentos ao grupo, exibe as transferencias que devem ser realizadas, e um
@@ -165,9 +165,9 @@ export const RECEBI_REGISTRA_O_ACERTO =
 
 /**
  * Quem me paga a conta "A receber do grupo" -- o espelho de
- * `TransferenciasDoGrupo` na aba Receitas (07/11/2026). O pedido: a Lais nao
- * tinha onde confirmar que recebeu o Pix da Leticia. "Recebi" registra o
- * acerto pela MESMA rota da tela do grupo, com a Lais como quem recebeu
+ * `TransferenciasDoGrupo` na aba Receitas (07/11/2026). O pedido: a Lara nao
+ * tinha onde confirmar que recebeu o Pix da Luciana. "Recebi" registra o
+ * acerto pela MESMA rota da tela do grupo, com a Lara como quem recebeu
  * (RN019.3: registrado por um lado, da baixa nos dois).
  */
 export function RecebimentosDoGrupo({

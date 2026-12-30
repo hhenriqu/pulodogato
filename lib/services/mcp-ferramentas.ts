@@ -1033,7 +1033,7 @@ export const FERRAMENTAS: Ferramenta[] = [
     name: "fundir_com_conta_prevista",
     title: "Fundir lançamento com conta prevista",
     description:
-      "Quando um lançamento já gravado é o pagamento de uma conta prevista (ex.: 'Pix Tiago...' é o Aluguel): a conta prevista fica paga por ele, o lançamento passa a ter nome, categoria e grupo da conta prevista (mantendo valor, data e conta), e a conta fixa guarda o nome do lançamento para reconhecer da próxima vez. Confirme com a pessoa antes.",
+      "Quando um lançamento já gravado é o pagamento de uma conta prevista (ex.: 'Pix Carlos...' é o Aluguel): a conta prevista fica paga por ele, o lançamento passa a ter nome, categoria e grupo da conta prevista (mantendo valor, data e conta), e a conta fixa guarda o nome do lançamento para reconhecer da próxima vez. Confirme com a pessoa antes.",
     inputSchema: {
       type: "object",
       properties: {

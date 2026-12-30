@@ -261,7 +261,7 @@ test("indiceVazio nao quebra: a linha solta ainda tem frase", () => {
 /** A Ana, que pagou o hotel. */
 const ANA = "u-ana";
 
-/** O hotel de R$ 400 que a Ana pagou, rateado 200/200 com a Bia. */
+/** O hotel de R$ 400 que a Ana pagou, rateado 200/200 com a Bel. */
 const HOTEL = {
   id: "tx-hotel",
   user_id: ANA,
@@ -270,8 +270,8 @@ const HOTEL = {
   category: { id: "cat-lazer", name: "Lazer", color_hex: "#06B6D4" },
 };
 
-const parteDaBia = (over = {}) => ({
-  id: "split-bia",
+const parteDaBel = (over = {}) => ({
+  id: "split-bel",
   transaction_id: HOTEL.id,
   group_id: "g-viagem",
   transaction_date: "2026-09-18",
@@ -298,7 +298,7 @@ const nomesLidos = () => new Map([[ANA, "Ana Souza"]]);
 
 test("a parte de quem NAO pagou entra na lista, com a descricao da despesa", () => {
   const { linhas, semDescricao } = partesDeTerceirosNaLista(
-    [parteDaBia()],
+    [parteDaBel()],
     despesasLidas(),
     nomesLidos()
   );
@@ -312,7 +312,7 @@ test("a parte de quem NAO pagou entra na lista, com a descricao da despesa", () 
 });
 
 test("a parte entra NEGATIVA -- a view devolve positivo e a lista pinta pelo sinal", () => {
-  const { linhas } = partesDeTerceirosNaLista([parteDaBia()], despesasLidas(), nomesLidos());
+  const { linhas } = partesDeTerceirosNaLista([parteDaBel()], despesasLidas(), nomesLidos());
   assert.equal(linhas[0].amount, -200);
   assert.ok(linhas[0].amount < 0, "parte positiva apareceria em verde, como receita");
   assert.equal(linhas[0].totalDaDespesa, -400);
@@ -320,7 +320,7 @@ test("a parte entra NEGATIVA -- a view devolve positivo e a lista pinta pelo sin
 
 test("a view mudando de sinal nao transforma a parte em receita", () => {
   const { linhas } = partesDeTerceirosNaLista(
-    [parteDaBia({ amount: -200 })],
+    [parteDaBel({ amount: -200 })],
     despesasLidas(),
     nomesLidos()
   );
@@ -332,26 +332,26 @@ test("a parte da despesa que EU paguei nao entra: a linha cheia ja esta na lista
   // os R$ 400 inteiros ja estao na lista como transacao dela. Somar a parte
   // mostraria o hotel duas vezes, totalizando R$ 600 de um gasto de R$ 400.
   const { linhas } = partesDeTerceirosNaLista(
-    [parteDaBia({ id: "split-ana", paguei_eu: true }), parteDaBia()],
+    [parteDaBel({ id: "split-ana", paguei_eu: true }), parteDaBel()],
     despesasLidas(),
     nomesLidos()
   );
 
   assert.equal(linhas.length, 1);
-  assert.equal(linhas[0].id, "parte:split-bia");
+  assert.equal(linhas[0].id, "parte:split-bel");
   assert.equal(totalDasPartesDeTerceiros(linhas), 200);
 });
 
 test("o id da linha e prefixado: ele nao pode cair numa rota de transacao", () => {
-  const { linhas } = partesDeTerceirosNaLista([parteDaBia()], despesasLidas(), nomesLidos());
-  assert.equal(linhas[0].id, "parte:split-bia");
-  assert.notEqual(linhas[0].id, "split-bia");
+  const { linhas } = partesDeTerceirosNaLista([parteDaBel()], despesasLidas(), nomesLidos());
+  assert.equal(linhas[0].id, "parte:split-bel");
+  assert.notEqual(linhas[0].id, "split-bel");
   assert.notEqual(linhas[0].id, HOTEL.id);
 });
 
 test("parte sem a despesa correspondente e descartada e CONTADA", () => {
   const { linhas, semDescricao } = partesDeTerceirosNaLista(
-    [parteDaBia(), parteDaBia({ id: "split-x", transaction_id: "tx-sumida" })],
+    [parteDaBel(), parteDaBel({ id: "split-x", transaction_id: "tx-sumida" })],
     despesasLidas(),
     nomesLidos()
   );
@@ -362,7 +362,7 @@ test("parte sem a despesa correspondente e descartada e CONTADA", () => {
 
 test("o rateio pendente aparece, com o status para a tela rotular", () => {
   const { linhas } = partesDeTerceirosNaLista(
-    [parteDaBia({ split_status: "pending" })],
+    [parteDaBel({ split_status: "pending" })],
     despesasLidas(),
     nomesLidos()
   );
@@ -373,7 +373,7 @@ test("o rateio pendente aparece, com o status para a tela rotular", () => {
 test("sem parte nenhuma a nota e null, e nao uma frase com zero", () => {
   assert.equal(notaDasPartesDeTerceiros([]), null);
 
-  const { linhas } = partesDeTerceirosNaLista([parteDaBia()], despesasLidas(), nomesLidos());
+  const { linhas } = partesDeTerceirosNaLista([parteDaBel()], despesasLidas(), nomesLidos());
   assert.deepEqual(notaDasPartesDeTerceiros(linhas), { quantas: 1, total: 200 });
 });
 
@@ -383,7 +383,7 @@ test("sem parte nenhuma a nota e null, e nao uma frase com zero", () => {
 
 test("as partes aparecem em Lançamentos e em Despesas, e em mais nenhuma aba", () => {
   const { linhas: partes } = partesDeTerceirosNaLista(
-    [parteDaBia()],
+    [parteDaBel()],
     despesasLidas(),
     nomesLidos()
   );
@@ -409,7 +409,7 @@ test("a lista sai em ordem de data decrescente, misturando as duas fontes", () =
   // Sem reordenar, as partes ficariam todas no fim -- as de setembro abaixo das
   // minhas de marco, como se fossem de outro periodo.
   const { linhas: partes } = partesDeTerceirosNaLista(
-    [parteDaBia({ transaction_date: "2026-09-18" })],
+    [parteDaBel({ transaction_date: "2026-09-18" })],
     despesasLidas(),
     nomesLidos()
   );
@@ -437,7 +437,7 @@ test("no mesmo dia a ordem das minhas linhas e preservada", () => {
 
 test("a contagem da barra casa com a lista, nas quatro abas", () => {
   const { linhas: partes } = partesDeTerceirosNaLista(
-    [parteDaBia()],
+    [parteDaBel()],
     despesasLidas(),
     nomesLidos()
   );
@@ -455,7 +455,7 @@ test("a contagem da barra casa com a lista, nas quatro abas", () => {
   }
 
   assert.equal(contagem.todos, 5);
-  assert.equal(contagem.expense, 2); // a minha despesa + a parte da Bia
+  assert.equal(contagem.expense, 2); // a minha despesa + a parte da Bel
   assert.equal(contagem.income, 1);
   assert.equal(contagem.transfer, 2); // as duas pernas
 });
@@ -479,10 +479,10 @@ test("sem partes, a contagem e a mesma de antes desta issue", () => {
 // verificada dos dois (que e a legenda escrita no cartao: "Receitas -
 // Despesas").
 
-/** O mes da Bia: um salario, uma despesa dela, e a parte dela do hotel da Ana. */
-function mesDaBia() {
+/** O mes da Bel: um salario, uma despesa dela, e a parte dela do hotel da Ana. */
+function mesDaBel() {
   const { linhas: partes } = partesDeTerceirosNaLista(
-    [parteDaBia()],
+    [parteDaBel()],
     despesasLidas(),
     nomesLidos()
   );
@@ -490,7 +490,7 @@ function mesDaBia() {
 }
 
 test("a parte de grupo SOMA em Despesas, e Receitas nao se mexe", () => {
-  const { minhas, partes } = mesDaBia();
+  const { minhas, partes } = mesDaBel();
   const r = resumoComPartesDeGrupo(minhas, partes);
 
   // Duas assercoes separadas, nunca uma sobre o saldo. 180 da despesa dela +
@@ -502,7 +502,7 @@ test("a parte de grupo SOMA em Despesas, e Receitas nao se mexe", () => {
 test("CONTROLE NEGATIVO: o criterio ANTIGO nao ve a parte -- a janela enxerga", () => {
   // Se este numero fosse igual ao de cima, o teste acima estaria passando sem
   // que nada tivesse mudado. A diferenca E a entrega desta issue.
-  const { minhas, partes } = mesDaBia();
+  const { minhas, partes } = mesDaBel();
 
   const antigo = resumoDoPeriodo(minhas);
   const novo = resumoComPartesDeGrupo(minhas, partes);
@@ -522,7 +522,7 @@ test("CONTROLE NEGATIVO: o criterio ANTIGO nao ve a parte -- a janela enxerga", 
 test("CONTROLE: o mesmo mes SEM despesa de grupo da o numero de antes desta issue", () => {
   // Prova que a soma nova nao vaza para quem nao participa de grupo, e que a
   // assercao de cima podia falhar.
-  const { minhas } = mesDaBia();
+  const { minhas } = mesDaBel();
   const r = resumoComPartesDeGrupo(minhas, []);
 
   assert.equal(r.despesas, 180);
@@ -534,7 +534,7 @@ test("o saldo e RECALCULADO: ele nao pode ser o saldo de antes da parte entrar",
   // O erro de uma linha: somar em `despesas` e repassar o `saldo` que
   // `resumoDoPeriodo` devolveu. Os tres cartoes ficariam se contradizendo na
   // mesma tela, embaixo da legenda "Receitas - Despesas".
-  const { minhas, partes } = mesDaBia();
+  const { minhas, partes } = mesDaBel();
   const r = resumoComPartesDeGrupo(minhas, partes);
 
   assert.equal(r.saldo, r.receitas - r.despesas, "o saldo nao fecha com os dois cartoes");
@@ -552,7 +552,7 @@ test("a parte de quem EU paguei nao infla o cartao: R$ 400 continuam R$ 400", ()
   // R$ 400 virariam R$ 600 -- e o numero continuaria plausivel.
   const hotelDaAna = { ...despesa(), id: "tx-hotel", amount: -400 };
   const { linhas: partes } = partesDeTerceirosNaLista(
-    [parteDaBia({ id: "split-ana", paguei_eu: true })],
+    [parteDaBel({ id: "split-ana", paguei_eu: true })],
     despesasLidas(),
     nomesLidos()
   );
@@ -568,7 +568,7 @@ test("a parte PENDENTE soma: o dinheiro e devido antes de eu aprovar o rateio", 
   // `expired`, e `pending` e o criterio que a 033 usa no painel. O selo
   // "a aprovar" continua na linha -- ele nao muda o total.
   const { linhas: partes } = partesDeTerceirosNaLista(
-    [parteDaBia({ split_status: "pending" })],
+    [parteDaBel({ split_status: "pending" })],
     despesasLidas(),
     nomesLidos()
   );
@@ -588,8 +588,8 @@ test("duas partes de grupos diferentes somam as duas", () => {
   };
   const { linhas: partes } = partesDeTerceirosNaLista(
     [
-      parteDaBia(),
-      parteDaBia({
+      parteDaBel(),
+      parteDaBel({
         id: "split-jantar",
         transaction_id: JANTAR.id,
         group_id: "g-casa",
@@ -613,7 +613,7 @@ test("a parte descartada por falta de descricao nao entra no cartao", () => {
   // CONTA o descarte (a tela avisa). O cartao tem que concordar com a lista:
   // somar uma linha que a lista nao mostra deixaria a pessoa sem como conferir.
   const { linhas: partes, semDescricao } = partesDeTerceirosNaLista(
-    [parteDaBia(), parteDaBia({ id: "split-x", transaction_id: "tx-sumida" })],
+    [parteDaBel(), parteDaBel({ id: "split-x", transaction_id: "tx-sumida" })],
     despesasLidas(),
     nomesLidos()
   );
@@ -624,7 +624,7 @@ test("a parte descartada por falta de descricao nao entra no cartao", () => {
 
 test("transferido e transferencias passam inteiros: a parte nao e transferencia", () => {
   const { saida, entrada } = pernas();
-  const { partes } = mesDaBia();
+  const { partes } = mesDaBel();
   const minhas = [receita(), despesa(), saida, entrada];
 
   const r = resumoComPartesDeGrupo(minhas, partes);
@@ -641,7 +641,7 @@ test("a nota do cartao de Despesas casa com o que foi somado nele", () => {
   // unico jeito de a pessoa conferir a diferenca entre o cartao e a soma das
   // linhas que ela reconhece como suas. Se ela discordar do que entrou, a
   // conferencia aponta para o lugar errado.
-  const { minhas, partes } = mesDaBia();
+  const { minhas, partes } = mesDaBel();
   const nota = notaDasPartesDeTerceiros(partes);
   const r = resumoComPartesDeGrupo(minhas, partes);
 

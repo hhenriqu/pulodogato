@@ -15,7 +15,7 @@
 --   (b) o `security_invoker` de volta na view recolada.
 --
 -- E O QUE ELA DE PROPOSITO **NAO** ENTREGA: o filtro. O total da fatura soma a
--- linha desmarcada -- Opcao A da HMO-455, decidida pelo Helio (interaction
+-- linha desmarcada -- Opcao A da HMO-455, decidida pelo Igor (interaction
 -- `1a40529a`, 2026-10-21), porque a fatura do app tem de bater com a do banco.
 -- A SECAO 3 e a que fixa isso em numero, e ela e a diferenca entre esta
 -- migration e a 060: lendo so o diff, acrescentar `AND t.include_in_total` ao
@@ -54,7 +54,7 @@
 --       fatura. Sao duas assercoes porque uma so nao distingue: o `true`
 --       cravado passa na segunda, e o `NOT` invertido passa nas duas se elas
 --       estiverem no mesmo sentido;
---   (3) O TOTAL DA FATURA CONTINUA INTEIRO. A feature, e a decisao do Helio.
+--   (3) O TOTAL DA FATURA CONTINUA INTEIRO. A feature, e a decisao do Igor.
 --       A linha desmarcada APARECE na view e SOMA no total. Medido pelo
 --       `SUM(invoice_amount)` do cartao e pela contagem de linhas -- as duas,
 --       porque um filtro no FILTER em vez de no WHERE erra o total sem errar a
@@ -312,7 +312,7 @@ SELECT pg_temp.expect_bool('o notebook DESMARCADO chega false na view',
 -- =====================================================
 -- SECAO 3: O TOTAL DA FATURA CONTINUA INTEIRO (a Opcao A)
 -- =====================================================
--- A decisao do Helio, em numero. A fatura de outubro do cartao da Cris tem as
+-- A decisao do Igor, em numero. A fatura de outubro do cartao da Cris tem as
 -- DUAS linhas e soma as DUAS: R$ 1.200 + R$ 500 = R$ 1.700, que e o que o banco
 -- vai cobrar. `invoice_amount` e `-amount` (a 006 inverte o sinal para a compra
 -- somar e o estorno abater), entao o total e positivo.

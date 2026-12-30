@@ -2,7 +2,7 @@
 //
 // Tira um lancamento do razao com a pessoa (091). O acerto leva junto o
 // dinheiro que ele lancou na minha conta -- apagar so a linha deixaria a
-// receita "Lais me pagou" sem abater saldo nenhum. A parte de uma despesa sai
+// receita "Lara me pagou" sem abater saldo nenhum. A parte de uma despesa sai
 // so do razao: a despesa continua minha, inteira.
 
 import { createClient } from "@/utils/supabase/server";

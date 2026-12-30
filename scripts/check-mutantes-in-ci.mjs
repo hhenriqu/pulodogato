@@ -340,7 +340,7 @@ if (orfaos.length > 0) {
       `         subida -- la o custo e tempo de step e nao partida de maquina.\n` +
       `      2. vale e nao passa -> issue propria, e entrada \`nao-triado\` na declaracao\n` +
       `      3. nao vale mais -> \`git rm\`, dizendo no commit por que.\n` +
-      `         Decisao do Helio em 2026-10-07: para o que esta sem veredito, o 3 e o\n` +
+      `         Decisao do Igor em 2026-10-07: para o que esta sem veredito, o 3 e o\n` +
       `         DEFAULT. O 1 e a excecao, e quem o escolhe defende a afirmacao medida.`,
   );
 }

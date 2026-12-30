@@ -1597,7 +1597,7 @@ export default function GroupDetailPage() {
   ];
 
   /*
-    UMA CONTA NA LISTA, NO JEITO DIRETO (pedido do Helio, 07/11/2026).
+    UMA CONTA NA LISTA, NO JEITO DIRETO (pedido do Igor, 07/11/2026).
 
     Tres colunas e nada mais: a data, o que foi e quem pagou quanto, e o que
     isso significa PARA MIM ("você emprestou" / "você deve"). A divisao inteira,
@@ -1762,7 +1762,7 @@ export default function GroupDetailPage() {
   return (
     <div className="container mx-auto py-6 space-y-6">
       {/*
-        A TELA DO GRUPO, SIMPLIFICADA (pedido do Helio, 07/11/2026).
+        A TELA DO GRUPO, SIMPLIFICADA (pedido do Igor, 07/11/2026).
 
         Antes: quatro cartoes de numeros, o orcamento, quatro abas e, na
         primeira delas, o fechamento do mes inteiro antes da primeira despesa.
@@ -1892,7 +1892,7 @@ export default function GroupDetailPage() {
             </CardHeader>
             <CardContent className="space-y-4">
             {/*
-              AS PREVISTAS, ENXUTAS (pedido do Helio, 07/11/2026): o cartao
+              AS PREVISTAS, ENXUTAS (pedido do Igor, 07/11/2026): o cartao
               grande, com avatar, cracha e o quadro de quem pagou aberto em toda
               conta, ocupava mais altura que a lista de contas logo abaixo.
               Agora e UMA linha de resumo (quantas, total, minha parte), e as

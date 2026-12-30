@@ -21,7 +21,7 @@
 //      e exige o par. E o enunciado que uma sessao sozinha nao falsifica.
 //
 //   2. O ACERTO ENTRE OUTRAS DUAS PESSOAS NAO APARECE. A policy da 007 e
-//      `USING (is_group_member(group_id))`: a quitacao do Caio com a Bia E
+//      `USING (is_group_member(group_id))`: a quitacao do Caio com a Bel E
 //      legivel para mim, e nao e minha. Listada, ela poria na minha aba
 //      Receitas um valor que nunca vai entrar na minha conta, com um botao que
 //      a rota recusa com 403.
@@ -79,19 +79,19 @@ import {
 } from "../.tmp-acerto-na-aba-receitas/acerto-em-lancamento.js";
 
 const EU = "aaaaaaaa-0000-0000-0000-00000000a001";
-const LETICIA = "bbbbbbbb-0000-0000-0000-00000000b001";
+const LUCIANA = "bbbbbbbb-0000-0000-0000-00000000b001";
 const CAIO = "cccccccc-0000-0000-0000-00000000c001";
 
 const GRUPO = "9f000000-0000-0000-0000-00000000c0a1";
 const ID = "5e111111-0000-0000-0000-000000000001";
 
-/** Leticia pagou R$ 300 para mim, e ela registrou. */
+/** Luciana pagou R$ 300 para mim, e ela registrou. */
 const ACERTO = {
   id: ID,
   group_id: GRUPO,
-  from_user_id: LETICIA,
+  from_user_id: LUCIANA,
   to_user_id: EU,
-  created_by: LETICIA,
+  created_by: LUCIANA,
   // STRING de proposito: `numeric` chega assim no JSON do PostgREST, e e o
   // formato que a rota passa adiante.
   amount: "300.00",
@@ -101,7 +101,7 @@ const ACERTO = {
 };
 
 const NOMES = new Map([
-  [LETICIA, "Letícia"],
+  [LUCIANA, "Luciana"],
   [CAIO, "Caio"],
 ]);
 const GRUPOS = new Map([[GRUPO, "Casa"]]);
@@ -128,12 +128,12 @@ const ler = ({
 
 test("quem RECEBE ve o acerto a confirmar; quem PAGOU nao o ve nesta aba", () => {
   const meu = ler({ userId: EU });
-  const dela = ler({ userId: LETICIA });
+  const dela = ler({ userId: LUCIANA });
 
   assert.equal(meu.a_confirmar.length, 1, "eu sou to_user_id: a linha e minha");
   assert.equal(meu.a_confirmar[0].settlementId, ID);
 
-  // O PAR e a assercao. Para a Leticia este acerto tambem esta `a_lancar` (ela
+  // O PAR e a assercao. Para a Luciana este acerto tambem esta `a_lancar` (ela
   // registrou e pode nao ter lancado), e ele e uma SAIDA de dinheiro: listado
   // aqui, ele poria um debito na aba Receitas dela.
   assert.equal(
@@ -148,7 +148,7 @@ test("o acerto entre outras duas pessoas nao entra na minha aba", () => {
   const entreOutros = {
     ...ACERTO,
     from_user_id: CAIO,
-    to_user_id: LETICIA,
+    to_user_id: LUCIANA,
     created_by: CAIO,
   };
 
@@ -203,12 +203,12 @@ test("a descricao da linha e a MESMA que o POST grava na perna", () => {
   // Atravessa as duas funcoes, e nao compara com uma string escrita aqui.
   const comoAPernaGrava = descricaoDoAcerto({
     direcao: "recebi",
-    nomeDaContraparte: "Letícia",
+    nomeDaContraparte: "Luciana",
     nomeDoGrupo: "Casa",
   });
 
   assert.equal(linha.descricao, comoAPernaGrava);
-  assert.match(linha.descricao, /Letícia/, "o nome de quem pagou esta na frase");
+  assert.match(linha.descricao, /Luciana/, "o nome de quem pagou esta na frase");
 });
 
 test("perfil invisivel pela RLS nao derruba a linha -- a frase tem fallback", () => {

@@ -25,7 +25,7 @@
 -- ESTA MIGRATION **NAO** ACRESCENTA `AND t.include_in_total` AO `WHERE` DA
 -- VIEW. Quem ler o diff ao lado do da 060 vai estranhar: la a mesma coluna
 -- entrou como FILTRO em `category_monthly_totals`, aqui ela entra so como
--- COLUNA. A diferenca e deliberada e foi decidida pelo Helio -- Opcao A do
+-- COLUNA. A diferenca e deliberada e foi decidida pelo Igor -- Opcao A do
 -- cartao de decisao da HMO-455 (interaction `1a40529a`, respondida em
 -- 2026-10-21):
 --

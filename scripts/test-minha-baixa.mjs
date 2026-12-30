@@ -8,7 +8,7 @@
 // -----------------------------------
 //   * `POST/DELETE /api/scheduled-transactions/{id}/minha-baixa` -- o gesto que
 //     faltava. A rota de baixa (`../pay`) filtra `.eq("user_id", user.id)` e
-//     responde 404 para quem nao e o dono: a Lais ve a conta do grupo, aperta o
+//     responde 404 para quem nao e o dono: a Lara ve a conta do grupo, aperta o
 //     botao e leva "Conta prevista nao encontrada";
 //   * `GET /api/expense-groups/{groupId}/scheduled` -- o LEITOR do que o gesto
 //     grava. Sem ele o `reported` e dado sem leitor, que nesta base e o mesmo
@@ -20,7 +20,7 @@
 // duble, e nao por inspecao do fonte: um `insert` em `financial_transactions`
 // aqui contaria a parte do membro DUAS vezes -- quando o dono da baixa, a
 // trigger `auto_create_group_transaction` ja rateia a despesa e a parte da
-// Lais ja fica realizada nos relatorios dela, via `group_share_entries`.
+// Lara ja fica realizada nos relatorios dela, via `group_share_entries`.
 //
 // O caso "ela ve o dobro do que gastou" nao produz erro nenhum: so um numero
 // maior, plausivel. Por isso a assercao e sobre o CONJUNTO de tabelas tocadas,
@@ -68,18 +68,18 @@ const PREVISTAS_DO_GRUPO = await import(
 // faz a suite reprovar quando a rota passa a devolver outra coisa.
 const FRASES = await import(`${RAIZ}/lib/conta-de-grupo-na-agenda.js`);
 
-const O_HELIO = "11111111-1111-1111-1111-111111111111";
-const A_LAIS = "22222222-2222-2222-2222-222222222222";
+const O_IGOR = "11111111-1111-1111-1111-111111111111";
+const A_LARA = "22222222-2222-2222-2222-222222222222";
 const A_ANA = "33333333-3333-3333-3333-333333333333";
 const GRUPO_CASA = "99999999-9999-9999-9999-999999999999";
 const O_ALUGUEL = "aaaaaaaa-0000-0000-0000-000000000001";
-/** Uma conta individual da Lais -- o controle de "nao e de grupo". */
-const A_LUZ_DA_LAIS = "aaaaaaaa-0000-0000-0000-000000000002";
+/** Uma conta individual da Lara -- o controle de "nao e de grupo". */
+const A_LUZ_DA_LARA = "aaaaaaaa-0000-0000-0000-000000000002";
 
-/** O aluguel do grupo Casa: do Helio, R$ 3.000, vence dia 10. */
+/** O aluguel do grupo Casa: do Igor, R$ 3.000, vence dia 10. */
 const ALUGUEL = {
   id: O_ALUGUEL,
-  user_id: O_HELIO,
+  user_id: O_IGOR,
   group_id: GRUPO_CASA,
   description: "Aluguel",
   amount: 3000,
@@ -92,14 +92,14 @@ const ALUGUEL = {
 };
 
 const MEMBROS = [
-  { id: "m1", group_id: GRUPO_CASA, user_id: O_HELIO, percentage: 40, status: "active" },
-  { id: "m2", group_id: GRUPO_CASA, user_id: A_LAIS, percentage: 35, status: "active" },
+  { id: "m1", group_id: GRUPO_CASA, user_id: O_IGOR, percentage: 40, status: "active" },
+  { id: "m2", group_id: GRUPO_CASA, user_id: A_LARA, percentage: 35, status: "active" },
   { id: "m3", group_id: GRUPO_CASA, user_id: A_ANA, percentage: 25, status: "active" },
 ];
 
 const PERFIS = [
-  { id: O_HELIO, full_name: "Hélio" },
-  { id: A_LAIS, full_name: "Laís" },
+  { id: O_IGOR, full_name: "Igor" },
+  { id: A_LARA, full_name: "Lara" },
   { id: A_ANA, full_name: "Ana" },
 ];
 
@@ -110,7 +110,7 @@ const PERFIS = [
  * policy de SELECT da 055 faz um recorte que o leitor do grupo depende: uma
  * linha de pagamento e visivel para a dona DELA e para o dono da CONTA
  * PREVISTA, e para mais ninguem. Entao quem monta o fixture ja entrega o que a
- * policy entregaria -- e e por isso que o caso "a Lais nao ve a Ana" consegue
+ * policy entregaria -- e e por isso que o caso "a Lara nao ve a Ana" consegue
  * ser escrito aqui.
  */
 function duble(quemOlha, { pagamentos = [], previstas = [ALUGUEL] } = {}) {
@@ -149,7 +149,7 @@ async function chamar(handler, d, { params, url } = {}) {
 // ---------------------------------------------------------------------------
 
 test("o aviso grava a linha de pagamento em `reported`, com carimbo", async () => {
-  const d = duble(A_LAIS);
+  const d = duble(A_LARA);
   const { status, corpo } = await chamar(MINHA_BAIXA.POST, d, {
     params: { id: O_ALUGUEL },
   });
@@ -161,7 +161,7 @@ test("o aviso grava a linha de pagamento em `reported`, com carimbo", async () =
   assert.equal(escritas.length, 1, "o aviso devia escrever UMA vez");
 
   const [linha] = escritas[0].linhas;
-  assert.equal(linha.user_id, A_LAIS);
+  assert.equal(linha.user_id, A_LARA);
   assert.equal(linha.scheduled_transaction_id, O_ALUGUEL);
   assert.equal(linha.status, "reported");
   // O CARIMBO NAO E ENFEITE: o CHECK `group_bill_payments_carimbos_check`
@@ -176,7 +176,7 @@ test("o aviso grava a linha de pagamento em `reported`, com carimbo", async () =
 });
 
 test("DECISAO D1: o aviso NAO grava lancamento nenhum", async () => {
-  const d = duble(A_LAIS);
+  const d = duble(A_LARA);
   await chamar(MINHA_BAIXA.POST, d, { params: { id: O_ALUGUEL } });
 
   // A LISTA E FECHADA, e nao um `assert(!tocou("financial_transactions"))`.
@@ -199,7 +199,7 @@ test("CONTROLE POSITIVO da assercao acima: ela ve uma escrita a mais", async () 
   // nao registrasse escrita nenhuma -- `suite-vermelha-faz-todo-controle-
   // negativo-passar-vacuo` aplicado a uma lista vazia. Aqui a MESMA leitura
   // de `d.escritas` ve duas tabelas, e isso prova que ela enxerga.
-  const d = duble(A_LAIS);
+  const d = duble(A_LARA);
   await chamar(MINHA_BAIXA.POST, d, { params: { id: O_ALUGUEL } });
   await d.client.from("financial_transactions").insert({ amount: 1 });
 
@@ -215,7 +215,7 @@ test("CONTROLE POSITIVO da assercao acima: ela ve uma escrita a mais", async () 
 // ---------------------------------------------------------------------------
 
 test("o segundo toque nao cria linha nova -- e responde 'voce ja avisou'", async () => {
-  const d = duble(A_LAIS);
+  const d = duble(A_LARA);
   await chamar(MINHA_BAIXA.POST, d, { params: { id: O_ALUGUEL } });
 
   const depoisDoPrimeiro = d.escritas.length;
@@ -245,12 +245,12 @@ test("o arbitro do upsert e a UNIQUE da 055, e nao outra coluna", async () => {
   // Medido pelo COMPORTAMENTO, com uma linha ja semeada: se o arbitro
   // estivesse errado, o duble nao a acharia e gravaria uma SEGUNDA linha para
   // a mesma pessoa na mesma conta.
-  const d = duble(A_LAIS, {
+  const d = duble(A_LARA, {
     pagamentos: [
       {
         id: "p-velha",
         scheduled_transaction_id: O_ALUGUEL,
-        user_id: A_LAIS,
+        user_id: A_LARA,
         status: "pending",
         reported_at: null,
       },
@@ -272,12 +272,12 @@ test("o arbitro do upsert e a UNIQUE da 055, e nao outra coluna", async () => {
 // ---------------------------------------------------------------------------
 
 test("o DONO da conta e mandado para o botao de dar baixa, e nada e gravado", async () => {
-  // A RLS NAO RECUSA ESTE CASO -- o Helio e membro do grupo e dono da conta,
+  // A RLS NAO RECUSA ESTE CASO -- o Igor e membro do grupo e dono da conta,
   // e a policy de INSERT da 055 aprovaria. O que ele criaria e uma linha de
   // pagamento que a view NUNCA le: para linha propria `my_status` sai de
   // `s.status::text` e ignora `group_bill_payments`. Estado gravado sem
   // leitor, que nesta base e o mesmo que nao existir.
-  const d = duble(O_HELIO);
+  const d = duble(O_IGOR);
   const { status, corpo } = await chamar(MINHA_BAIXA.POST, d, {
     params: { id: O_ALUGUEL },
   });
@@ -291,11 +291,11 @@ test("o DONO da conta e mandado para o botao de dar baixa, e nada e gravado", as
 });
 
 test("conta que NAO e de grupo responde 404, e nada e gravado", async () => {
-  const d = duble(A_LAIS, {
+  const d = duble(A_LARA, {
     previstas: [
       {
         ...ALUGUEL,
-        id: A_LUZ_DA_LAIS,
+        id: A_LUZ_DA_LARA,
         user_id: A_ANA,
         group_id: null,
         description: "Luz da Ana",
@@ -304,7 +304,7 @@ test("conta que NAO e de grupo responde 404, e nada e gravado", async () => {
   });
 
   const { status } = await chamar(MINHA_BAIXA.POST, d, {
-    params: { id: A_LUZ_DA_LAIS },
+    params: { id: A_LUZ_DA_LARA },
   });
 
   assert.equal(status, 404);
@@ -312,7 +312,7 @@ test("conta que NAO e de grupo responde 404, e nada e gravado", async () => {
 });
 
 test("conta inexistente responde 404 com a MESMA frase da ../pay", async () => {
-  const d = duble(A_LAIS);
+  const d = duble(A_LARA);
   const { status, corpo } = await chamar(MINHA_BAIXA.POST, d, {
     params: { id: "00000000-0000-0000-0000-000000000000" },
   });
@@ -328,7 +328,7 @@ test("depois de o dono confirmar, o membro nao desfaz nem reavisa", async () => 
     {
       id: "p-paga",
       scheduled_transaction_id: O_ALUGUEL,
-      user_id: A_LAIS,
+      user_id: A_LARA,
       status: "paid",
       reported_at: "2026-03-04T10:00:00.000Z",
       confirmed_at: "2026-03-05T10:00:00.000Z",
@@ -336,7 +336,7 @@ test("depois de o dono confirmar, o membro nao desfaz nem reavisa", async () => 
   ];
 
   for (const verbo of ["POST", "DELETE"]) {
-    const d = duble(A_LAIS, { pagamentos: confirmada });
+    const d = duble(A_LARA, { pagamentos: confirmada });
     const { status, corpo } = await chamar(MINHA_BAIXA[verbo], d, {
       params: { id: O_ALUGUEL },
     });
@@ -355,12 +355,12 @@ test("desfazer apaga a MINHA linha -- e linha ausente e `pending` de novo", asyn
   // O DESFAZER EXISTE POR CAUSA DO COALESCE DA VIEW: apagar a linha e voltar
   // ao estado inicial. Sem ele quem tocou por engano fica em `reported` para
   // sempre -- o `USING` da policy de UPDATE exige `pending` e nao ha volta.
-  const d = duble(A_LAIS, {
+  const d = duble(A_LARA, {
     pagamentos: [
       {
         id: "p-avisada",
         scheduled_transaction_id: O_ALUGUEL,
-        user_id: A_LAIS,
+        user_id: A_LARA,
         status: "reported",
         reported_at: "2026-03-04T10:00:00.000Z",
       },
@@ -385,7 +385,7 @@ test("desfazer apaga a MINHA linha -- e linha ausente e `pending` de novo", asyn
 test("desfazer sem linha nenhuma e 200, e nao 404", async () => {
   // "Desfazer o que nao existe" ja E o resultado pedido. Um erro aqui
   // transformaria o duplo toque num alarme.
-  const d = duble(A_LAIS);
+  const d = duble(A_LARA);
   const { status, corpo } = await chamar(MINHA_BAIXA.DELETE, d, {
     params: { id: O_ALUGUEL },
   });
@@ -414,16 +414,16 @@ async function quadro(quemOlha, pagamentos) {
   }
 }
 
-const AVISO_DA_LAIS = {
-  id: "p-lais",
+const AVISO_DA_LARA = {
+  id: "p-lara",
   scheduled_transaction_id: O_ALUGUEL,
-  user_id: A_LAIS,
+  user_id: A_LARA,
   status: "reported",
   reported_at: "2026-03-04T10:00:00.000Z",
 };
 
-test("o DONO ve o quadro inteiro: Helio pendente · Laís avisou · Ana pendente", async () => {
-  const linha = await quadro(O_HELIO, [AVISO_DA_LAIS]);
+test("o DONO ve o quadro inteiro: Igor pendente · Lara avisou · Ana pendente", async () => {
+  const linha = await quadro(O_IGOR, [AVISO_DA_LARA]);
 
   assert.ok(linha, "a previsao do grupo sumiu da resposta");
   assert.equal(linha.estado_parcial, false);
@@ -436,9 +436,9 @@ test("o DONO ve o quadro inteiro: Helio pendente · Laís avisou · Ana pendente
     // O DONO SAI DO `status` DA CONTA, e nao de `group_bill_payments`: ele
     // nunca tem linha la. A conta so chega aqui com `status <> 'paid'`, logo
     // ele esta pendente -- e a linha dele existe porque um quadro que comeca
-    // na Lais faz parecer que o Helio nao deve nada.
-    "Hélio": "pendente",
-    "Laís": "avisou",
+    // na Lara faz parecer que o Igor nao deve nada.
+    "Igor": "pendente",
+    "Lara": "avisou",
     Ana: "pendente",
   });
 });
@@ -446,52 +446,52 @@ test("o DONO ve o quadro inteiro: Helio pendente · Laís avisou · Ana pendente
 test("o leitor VE a diferenca que o gesto faz -- sem aviso, ninguem avisou", async () => {
   // O CONTROLE NEGATIVO do caso acima. Sem ele, um `estado` cravado em
   // "avisou" passaria verde: `sonda-que-se-mede-a-si-mesma`.
-  const linha = await quadro(O_HELIO, []);
+  const linha = await quadro(O_IGOR, []);
   const estados = [...new Set(linha.estado_por_membro.map((m) => m.estado))];
   assert.deepEqual(estados, ["pendente"]);
 });
 
 test("a confirmacao do dono aparece como `pago` no quadro", async () => {
-  const linha = await quadro(O_HELIO, [
-    { ...AVISO_DA_LAIS, status: "paid", confirmed_at: "2026-03-05T11:00:00.000Z" },
+  const linha = await quadro(O_IGOR, [
+    { ...AVISO_DA_LARA, status: "paid", confirmed_at: "2026-03-05T11:00:00.000Z" },
   ]);
 
-  const lais = linha.estado_por_membro.find((m) => m.full_name === "Laís");
-  assert.equal(lais.estado, "pago");
+  const lara = linha.estado_por_membro.find((m) => m.full_name === "Lara");
+  assert.equal(lara.estado, "pago");
 });
 
 test("quem NAO criou a conta nao recebe 'Ana pendente' inventada", async () => {
   // A ARMADILHA DESTA ROTA, E ELA E DE HONESTIDADE E NAO DE SEGURANCA.
   //
-  // A policy de SELECT da 055 esconde da Lais a linha da Ana. Linha ausente
+  // A policy de SELECT da 055 esconde da Lara a linha da Ana. Linha ausente
   // vale `pending` pelo COALESCE da view -- mas "a Ana nao tem linha" e "a RLS
   // escondeu a linha da Ana" chegam aqui IDENTICOS, e a Ana pode ter avisado
   // ha uma semana. Imprimir "Ana pendente" seria inventar.
-  const linha = await quadro(A_LAIS, [AVISO_DA_LAIS]);
+  const linha = await quadro(A_LARA, [AVISO_DA_LARA]);
 
   const nomes = linha.estado_por_membro.map((m) => m.full_name).sort();
   assert.deepEqual(
     nomes,
-    ["Hélio", "Laís"],
-    "a Lais recebeu o estado de quem a RLS esconde dela"
+    ["Igor", "Lara"],
+    "a Lara recebeu o estado de quem a RLS esconde dela"
   );
 
   // E A TELA TEM DE SABER POR QUE A LISTA ESTA CURTA: sem esta flag, "so nos
   // dois no grupo" e "nao posso ver os outros" sao a mesma lista.
   assert.equal(linha.estado_parcial, true);
 
-  const lais = linha.estado_por_membro.find((m) => m.full_name === "Laís");
-  assert.equal(lais.estado, "avisou", "a Lais nao ve o proprio aviso");
+  const lara = linha.estado_por_membro.find((m) => m.full_name === "Lara");
+  assert.equal(lara.estado, "avisou", "a Lara nao ve o proprio aviso");
 });
 
 test("o grupo continua SEM status de pago: a conta paga nao volta as previstas", async () => {
-  // Pedido do Helio, e esta certo: quando o dono da baixa, a despesa vira real,
+  // Pedido do Igor, e esta certo: quando o dono da baixa, a despesa vira real,
   // o rateio nasce e a linha passa para a aba de DESPESAS. O `.neq("status",
   // "paid")` da rota continua lendo o status do DONO de proposito -- a
   // pergunta aqui e sobre a CONTA, nao sobre a pessoa.
-  const d = duble(O_HELIO, {
+  const d = duble(O_IGOR, {
     previstas: [{ ...ALUGUEL, status: "paid", effective_status: "paid" }],
-    pagamentos: [AVISO_DA_LAIS],
+    pagamentos: [AVISO_DA_LARA],
   });
 
   globalThis.__dubleDeSupabase = { sessao: () => d.client, servico: () => d.client };

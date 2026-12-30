@@ -17,18 +17,18 @@
 -- taxi, mais abaixo):
 --
 --   jantar    US$ 180,00  pago por Ana, PTAX 5,35  ->  R$    963,00
---   mercado   R$ 1.000,00 pago por Bia, PTAX 1     ->  R$  1.000,00
+--   mercado   R$ 1.000,00 pago por Bel, PTAX 1     ->  R$  1.000,00
 --   taxi      R$   200,00 pago por Ana, PTAX 1     ->  R$    200,00
 --
 -- Dividido igualmente, em BRL:
 --
 --   Ana:  pagou 1.163,00  deve 481,50 + 500 + 100 = 1.081,50  ->  net  +81,50
---   Bia:  pagou 1.000,00  deve 481,50 + 500 + 100 = 1.081,50  ->  net  -81,50
+--   Bel:  pagou 1.000,00  deve 481,50 + 500 + 100 = 1.081,50  ->  net  -81,50
 --
 -- Com a soma cega de moedas -- a versao do 007 -- sai outra coisa inteira:
 --
 --   Ana:  pagou 380       deve  90 + 500 + 100 = 690          ->  net -310,00
---   Bia:  pagou 1.000     deve  90 + 500 + 100 = 690          ->  net +310,00
+--   Bel:  pagou 1.000     deve  90 + 500 + 100 = 690          ->  net +310,00
 --
 -- A soma cega nao erra so o tamanho: ela erra o SINAL. Ana, que e credora de
 -- R$ 81,50, apareceria devendo R$ 310 -- a tela de acerto mandaria o dinheiro
@@ -101,12 +101,12 @@ END $$;
 
 INSERT INTO auth.users (id, email) VALUES
   ('a6000000-0000-0000-0000-0000000000a1', 'ana-cambio@teste.local'),
-  ('a6000000-0000-0000-0000-0000000000b1', 'bia-cambio@teste.local')
+  ('a6000000-0000-0000-0000-0000000000b1', 'bel-cambio@teste.local')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.profiles (id, email, full_name) VALUES
   ('a6000000-0000-0000-0000-0000000000a1', 'ana-cambio@teste.local', 'Ana Cambio'),
-  ('a6000000-0000-0000-0000-0000000000b1', 'bia-cambio@teste.local', 'Bia Cambio')
+  ('a6000000-0000-0000-0000-0000000000b1', 'bel-cambio@teste.local', 'Bel Cambio')
 ON CONFLICT (id) DO NOTHING;
 
 -- A viagem, em dolar. E um segundo grupo em real, sem movimento nenhum, que
@@ -137,7 +137,7 @@ SELECT pg_temp.expect('e o grupo Casa tem 1',
 
 INSERT INTO public.financial_accounts (id, user_id, name, account_type, current_balance, currency) VALUES
   ('f6000000-0000-0000-0000-0000000000a1', 'a6000000-0000-0000-0000-0000000000a1', 'Conta Ana', 'checking', 5000, 'BRL'),
-  ('f6000000-0000-0000-0000-0000000000b1', 'a6000000-0000-0000-0000-0000000000b1', 'Conta Bia', 'checking', 5000, 'BRL');
+  ('f6000000-0000-0000-0000-0000000000b1', 'a6000000-0000-0000-0000-0000000000b1', 'Conta Bel', 'checking', 5000, 'BRL');
 
 -- Duas categorias DIFERENTES, e nao uma: a SECAO 4 poe um teto de grupo na
 -- categoria do jantar. Com as duas despesas na mesma categoria o teto somaria
@@ -161,7 +161,7 @@ SELECT '76000000-0000-0000-0000-0000000000a1',
        'Jantar em NY', -180.00, CURRENT_DATE, 'expense', 'USD', 5.35
   FROM cat_do_teste c WHERE c.n = 1;
 
--- Mercado de R$ 1.000 pago pela Bia, na mesma viagem. BRL, cotacao 1.
+-- Mercado de R$ 1.000 pago pela Bel, na mesma viagem. BRL, cotacao 1.
 INSERT INTO public.financial_transactions
   (id, user_id, account_id, service_id, category_id, group_id, description,
    amount, transaction_date, transaction_type, currency, exchange_rate)
@@ -292,7 +292,7 @@ SELECT pg_temp.refute_num('e nao -310,00, que poria a credora Ana pagando',
     WHERE group_id = '96000000-0000-0000-0000-000000000001'
       AND user_id = 'a6000000-0000-0000-0000-0000000000a1'), -310.00);
 
-SELECT pg_temp.expect_num('o saldo da Bia e -81,50',
+SELECT pg_temp.expect_num('o saldo da Bel e -81,50',
   (SELECT net_balance FROM public.group_member_balances
     WHERE group_id = '96000000-0000-0000-0000-000000000001'
       AND user_id = 'a6000000-0000-0000-0000-0000000000b1'), -81.50);
@@ -497,7 +497,7 @@ SELECT pg_temp.expect('o lancamento legitimo em dolar existe',
 -- continuaria pedindo o resto DEPOIS de o dinheiro ter sido pago, que e a pior
 -- cara possivel deste defeito.
 --
--- Bia devia 81,50. Pagando US$ 10 (R$ 53,50) ela vai para -28,00.
+-- Bel devia 81,50. Pagando US$ 10 (R$ 53,50) ela vai para -28,00.
 
 INSERT INTO public.group_settlements
   (group_id, from_user_id, to_user_id, amount, settled_on, created_by, currency, exchange_rate)
@@ -512,7 +512,7 @@ SELECT pg_temp.expect_num('o acerto de US$ 10 abateu R$ 53,50',
     WHERE group_id = '96000000-0000-0000-0000-000000000001'
       AND user_id = 'a6000000-0000-0000-0000-0000000000b1'), 53.50);
 
-SELECT pg_temp.expect_num('e o saldo da Bia virou -28,00',
+SELECT pg_temp.expect_num('e o saldo da Bel virou -28,00',
   (SELECT net_balance FROM public.group_member_balances
     WHERE group_id = '96000000-0000-0000-0000-000000000001'
       AND user_id = 'a6000000-0000-0000-0000-0000000000b1'), -28.00);

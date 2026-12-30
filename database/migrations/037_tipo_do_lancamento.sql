@@ -177,7 +177,7 @@ REVOKE ALL ON FUNCTION public.backfill_tipo_do_lancamento() FROM PUBLIC;
 --                                   grupo com parte JA APROVADA passa por este
 --                                   backfill sem recusar. (Se disparassem, a
 --                                   migration morreria no meio, no banco do
---                                   Helio e em nenhum outro.)
+--                                   Igor e em nenhum outro.)
 --   release_statement_entry         so em DELETE.
 DO $$
 DECLARE

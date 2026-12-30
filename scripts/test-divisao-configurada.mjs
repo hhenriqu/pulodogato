@@ -115,8 +115,8 @@ function config(pares) {
 // ---------------------------------------------------------------------------
 
 test("dois membros: mexer em um da o resto exato para o outro", () => {
-  const r = rebalancear(config({ ana: 5000, bia: 5000 }), "ana", 7000);
-  assert.deepEqual(porMembro(r), { ana: 7000, bia: 3000 });
+  const r = rebalancear(config({ ana: 5000, bel: 5000 }), "ana", 7000);
+  assert.deepEqual(porMembro(r), { ana: 7000, bel: 3000 });
   somaFecha(r, "dois membros");
 });
 
@@ -125,8 +125,8 @@ test("dois membros: a sobra vai para o outro mesmo partindo de uma config torta"
   // fora (cada membro pode escrever a PROPRIA linha no PostgREST). Rebalancear
   // tem que NORMALIZAR, nao propagar o erro: a tela precisa de um numero para
   // mostrar, e 100% e o unico total que a divisao da despesa aceita depois.
-  const r = rebalancear(config({ ana: 7000, bia: 2000 }), "ana", 4000);
-  assert.deepEqual(porMembro(r), { ana: 4000, bia: 6000 });
+  const r = rebalancear(config({ ana: 7000, bel: 2000 }), "ana", 4000);
+  assert.deepEqual(porMembro(r), { ana: 4000, bel: 6000 });
   somaFecha(r, "config torta");
 });
 
@@ -146,24 +146,24 @@ test("dois membros: a ordem da lista e preservada", () => {
 // ---------------------------------------------------------------------------
 
 test("a sobra respeita a PROPORCAO entre os outros, nao divide igual", () => {
-  // ana cai para 10%; bia e cid estavam 3000 e 2000, ou seja 3:2. A sobra de
+  // ana cai para 10%; bel e cid estavam 3000 e 2000, ou seja 3:2. A sobra de
   // 9000 tem que sair 5400/3600, que continua 3:2. Dividir 4500/4500 seria
   // inventar uma preferencia que ninguem expressou -- e seria indistinguivel
   // do degrau da divisao igual, que existe para OUTRO caso.
-  const r = rebalancear(config({ ana: 5000, bia: 3000, cid: 2000 }), "ana", 1000);
-  assert.deepEqual(porMembro(r), { ana: 1000, bia: 5400, cid: 3600 });
+  const r = rebalancear(config({ ana: 5000, bel: 3000, cid: 2000 }), "ana", 1000);
+  assert.deepEqual(porMembro(r), { ana: 1000, bel: 5400, cid: 3600 });
   somaFecha(r, "proporcao 3:2");
 });
 
 test("a proporcao se mantem com quatro membros e sobra que nao divide redondo", () => {
-  // bia:cid:dan = 3:2:1 em cima de uma sobra de 3500, que nao e divisivel por
+  // bel:cid:dan = 3:2:1 em cima de uma sobra de 3500, que nao e divisivel por
   // 6. 1750/1167/583 mantem o 3:2:1 e soma 3500 cravado.
   const r = rebalancear(
-    config({ ana: 4000, bia: 3000, cid: 2000, dan: 1000 }),
+    config({ ana: 4000, bel: 3000, cid: 2000, dan: 1000 }),
     "ana",
     6500
   );
-  assert.deepEqual(porMembro(r), { ana: 6500, bia: 1750, cid: 1167, dan: 583 });
+  assert.deepEqual(porMembro(r), { ana: 6500, bel: 1750, cid: 1167, dan: 583 });
   somaFecha(r, "proporcao 3:2:1");
 });
 
@@ -173,11 +173,11 @@ test("o caso obrigatorio 70/3: tres membros dividindo 70% nao perdem centesimo",
   // divisao do mes passa a fechar 99,99% da conta. Em centesimos com maior
   // resto: 2334 + 2333 + 2333 = 7000, exato.
   const r = rebalancear(
-    config({ ana: 2500, bia: 0, cid: 0, dan: 0 }),
+    config({ ana: 2500, bel: 0, cid: 0, dan: 0 }),
     "ana",
     3000
   );
-  assert.deepEqual(porMembro(r), { ana: 3000, bia: 2334, cid: 2333, dan: 2333 });
+  assert.deepEqual(porMembro(r), { ana: 3000, bel: 2334, cid: 2333, dan: 2333 });
   somaFecha(r, "70/3");
 
   // E o que o banco guarda: 23,33% tres vezes e 23,34% uma, e nao 23,33 quatro
@@ -200,23 +200,23 @@ test("o caso obrigatorio 70/3: tres membros dividindo 70% nao perdem centesimo",
 
 test("o centesimo que sobra: caminho PROPORCIONAL com pesos iguais e nao nulos", () => {
   const r = rebalancear(
-    config({ ana: 2500, bia: 1000, cid: 1000, dan: 1000 }),
+    config({ ana: 2500, bel: 1000, cid: 1000, dan: 1000 }),
     "ana",
     6500
   );
   somaFecha(r, "maior resto proporcional");
   // Dois sobem para 1167 e um fica em 1166 -- nao tres em 1167.
-  assert.deepEqual(porMembro(r), { ana: 6500, bia: 1167, cid: 1167, dan: 1166 });
+  assert.deepEqual(porMembro(r), { ana: 6500, bel: 1167, cid: 1167, dan: 1166 });
 });
 
 test("o centesimo que sobra: caminho da DIVISAO IGUAL (outros todos em zero)", () => {
   const r = rebalancear(
-    config({ ana: 0, bia: 0, cid: 0, dan: 0 }),
+    config({ ana: 0, bel: 0, cid: 0, dan: 0 }),
     "ana",
     6500
   );
   somaFecha(r, "maior resto igual");
-  assert.deepEqual(porMembro(r), { ana: 6500, bia: 1167, cid: 1167, dan: 1166 });
+  assert.deepEqual(porMembro(r), { ana: 6500, bel: 1167, cid: 1167, dan: 1166 });
 });
 
 test("o desempate e pelo member_id, nao pela ordem em que a tela montou a lista", () => {
@@ -224,10 +224,10 @@ test("o desempate e pelo member_id, nao pela ordem em que a tela montou a lista"
   // regra, nao a excecao. `sort` do V8 e estavel, entao sem desempate explicito
   // o centesimo extra seguiria a ordem do array: a MESMA configuracao gravaria
   // numeros diferentes conforme a ordem do render. Aqui a lista vem `cid, ana,
-  // bia`, e os dois extras tem que ir para `ana` e `bia` (os menores ids), nao
+  // bel`, e os dois extras tem que ir para `ana` e `bel` (os menores ids), nao
   // para `cid` por estar na frente.
-  const r = rebalancear(config({ zuza: 0, cid: 0, ana: 0, bia: 0 }), "zuza", 6500);
-  assert.deepEqual(porMembro(r), { zuza: 6500, cid: 1166, ana: 1167, bia: 1167 });
+  const r = rebalancear(config({ zuza: 0, cid: 0, ana: 0, bel: 0 }), "zuza", 6500);
+  assert.deepEqual(porMembro(r), { zuza: 6500, cid: 1166, ana: 1167, bel: 1167 });
   somaFecha(r, "desempate por id");
 });
 
@@ -236,17 +236,17 @@ test("o desempate e pelo member_id, nao pela ordem em que a tela montou a lista"
 // ---------------------------------------------------------------------------
 
 test("todos em zero: a sobra se divide IGUAL, e nao vira NaN", () => {
-  const r = rebalancear(config({ ana: 0, bia: 0, cid: 0 }), "ana", 4000);
+  const r = rebalancear(config({ ana: 0, bel: 0, cid: 0 }), "ana", 4000);
   somaFecha(r, "todos em zero");
-  assert.deepEqual(porMembro(r), { ana: 4000, bia: 3000, cid: 3000 });
+  assert.deepEqual(porMembro(r), { ana: 4000, bel: 3000, cid: 3000 });
 });
 
 test("todos em zero e o arrastado tambem em zero: a tela nao mostra NaN%", () => {
   // O caso extremo do degrau: nem o membro mexido tem peso. Os outros dividem
   // 100% igual. Sem o degrau, TODA a lista sai `NaN`.
-  const r = rebalancear(config({ ana: 0, bia: 0, cid: 0 }), "ana", 0);
+  const r = rebalancear(config({ ana: 0, bel: 0, cid: 0 }), "ana", 0);
   somaFecha(r, "tudo em zero");
-  assert.deepEqual(porMembro(r), { ana: 0, bia: 5000, cid: 5000 });
+  assert.deepEqual(porMembro(r), { ana: 0, bel: 5000, cid: 5000 });
   for (const m of r) {
     assert.ok(
       !Number.isNaN(m.centesimos),
@@ -264,14 +264,14 @@ test("peso negativo ou nao numerico cai no degrau em vez de inverter a proporcao
     const r = rebalancear(
       [
         { member_id: "ana", centesimos: 2000 },
-        { member_id: "bia", centesimos: sujo },
+        { member_id: "bel", centesimos: sujo },
         { member_id: "cid", centesimos: 0 },
       ],
       "ana",
       4000
     );
     somaFecha(r, `peso sujo ${String(sujo)}`);
-    assert.deepEqual(porMembro(r), { ana: 4000, bia: 3000, cid: 3000 });
+    assert.deepEqual(porMembro(r), { ana: 4000, bel: 3000, cid: 3000 });
   }
 });
 
@@ -280,22 +280,22 @@ test("peso negativo ou nao numerico cai no degrau em vez de inverter a proporcao
 // ---------------------------------------------------------------------------
 
 test("um membro em 100% zera os outros, e isso e legitimo", () => {
-  const r = rebalancear(config({ ana: 3000, bia: 3000, cid: 4000 }), "ana", 10000);
-  assert.deepEqual(porMembro(r), { ana: 10000, bia: 0, cid: 0 });
+  const r = rebalancear(config({ ana: 3000, bel: 3000, cid: 4000 }), "ana", 10000);
+  assert.deepEqual(porMembro(r), { ana: 10000, bel: 0, cid: 0 });
   somaFecha(r, "um banca o mes");
 });
 
 test("pedir mais de 100% vira 100%, e nao soma 120%", () => {
   // `percentage > 100` e 23514 nas DUAS tabelas, e a tela nao tem como mostrar
   // esse erro de um jeito que explique. O teto mora aqui.
-  const r = rebalancear(config({ ana: 3000, bia: 7000 }), "ana", 12000);
-  assert.deepEqual(porMembro(r), { ana: 10000, bia: 0 });
+  const r = rebalancear(config({ ana: 3000, bel: 7000 }), "ana", 12000);
+  assert.deepEqual(porMembro(r), { ana: 10000, bel: 0 });
   somaFecha(r, "acima do teto");
 });
 
 test("pedir menos de zero vira zero", () => {
-  const r = rebalancear(config({ ana: 3000, bia: 7000 }), "ana", -500);
-  assert.deepEqual(porMembro(r), { ana: 0, bia: 10000 });
+  const r = rebalancear(config({ ana: 3000, bel: 7000 }), "ana", -500);
+  assert.deepEqual(porMembro(r), { ana: 0, bel: 10000 });
   somaFecha(r, "abaixo do piso");
 });
 
@@ -320,10 +320,10 @@ test("pedido nao numerico ou membro fora da lista apenas normaliza", () => {
     ["ana", "4000"],
     ["quem-saiu", 4000],
   ]) {
-    const r = rebalancear(config({ ana: 3000, bia: 1000 }), memberId, pedido);
+    const r = rebalancear(config({ ana: 3000, bel: 1000 }), memberId, pedido);
     somaFecha(r, `normaliza ${memberId}/${String(pedido)}`);
     // Normalizar mantem a proporcao 3:1 que estava la.
-    assert.deepEqual(porMembro(r), { ana: 7500, bia: 2500 });
+    assert.deepEqual(porMembro(r), { ana: 7500, bel: 2500 });
   }
 });
 
@@ -338,9 +338,9 @@ test("pedido fracionario e arredondado antes de entrar na config", () => {
   // mexido fica com 3333,5 centesimos: a config soma 10000,5, `numeric(5,2)`
   // guarda 33,34 e a soma gravada deixa de ser a soma calculada. O mutante que
   // tira esse `Math.round` sobreviveu a primeira versao desta suite.
-  const r = rebalancear(config({ ana: 0, bia: 0, cid: 0 }), "ana", 3333.5);
+  const r = rebalancear(config({ ana: 0, bel: 0, cid: 0 }), "ana", 3333.5);
   somaFecha(r, "pedido fracionario");
-  assert.deepEqual(porMembro(r), { ana: 3334, bia: 3333, cid: 3333 });
+  assert.deepEqual(porMembro(r), { ana: 3334, bel: 3333, cid: 3333 });
 });
 
 // ---------------------------------------------------------------------------
@@ -348,11 +348,11 @@ test("pedido fracionario e arredondado antes de entrar na config", () => {
 // ---------------------------------------------------------------------------
 
 test("igualitario fecha 10000 inclusive quando o numero de membros nao divide", () => {
-  assert.deepEqual(porMembro(igualitario(["ana", "bia"])), { ana: 5000, bia: 5000 });
+  assert.deepEqual(porMembro(igualitario(["ana", "bel"])), { ana: 5000, bel: 5000 });
 
-  const tres = igualitario(["ana", "bia", "cid"]);
+  const tres = igualitario(["ana", "bel", "cid"]);
   somaFecha(tres, "igual entre tres");
-  assert.deepEqual(porMembro(tres), { ana: 3334, bia: 3333, cid: 3333 });
+  assert.deepEqual(porMembro(tres), { ana: 3334, bel: 3333, cid: 3333 });
 
   const sete = igualitario(["a", "b", "c", "d", "e", "f", "g"]);
   somaFecha(sete, "igual entre sete");
@@ -368,15 +368,15 @@ test("igualitario fecha 10000 inclusive quando o numero de membros nao divide", 
 // produz de verdade, e dois deles sao degraus: peso zero e TODOS em zero.
 
 test("proporcional distribui 100% na razao dos pesos", () => {
-  const r = proporcional(["ana", "bia"], [7000, 3000]);
+  const r = proporcional(["ana", "bel"], [7000, 3000]);
   somaFecha(r, "70/30");
-  assert.deepEqual(porMembro(r), { ana: 7000, bia: 3000 });
+  assert.deepEqual(porMembro(r), { ana: 7000, bel: 3000 });
 
   // O peso e RAZAO, nao porcentagem: centavos, reais ou normalizado dao o mesmo.
   for (const escala of [1, 100, 0.001]) {
     assert.deepEqual(
-      porMembro(proporcional(["ana", "bia"], [7000 * escala, 3000 * escala])),
-      { ana: 7000, bia: 3000 },
+      porMembro(proporcional(["ana", "bel"], [7000 * escala, 3000 * escala])),
+      { ana: 7000, bel: 3000 },
       `escala ${escala}`
     );
   }
@@ -385,38 +385,38 @@ test("proporcional distribui 100% na razao dos pesos", () => {
 test("proporcional nao perde centesimo quando a razao nao fecha redondo", () => {
   // Tres rendas iguais: 3333.33 cada. O centesimo que sobra tem de ir para
   // alguem, e para um so.
-  const tres = proporcional(["ana", "bia", "cid"], [1000, 1000, 1000]);
+  const tres = proporcional(["ana", "bel", "cid"], [1000, 1000, 1000]);
   somaFecha(tres, "tres rendas iguais");
-  assert.deepEqual(porMembro(tres), { ana: 3334, bia: 3333, cid: 3333 });
+  assert.deepEqual(porMembro(tres), { ana: 3334, bel: 3333, cid: 3333 });
 
   // E o caso que a semeadura encontra: 4000 / 2000 / 2000.
-  const torto = proporcional(["ana", "bia", "cid"], [4000, 2000, 2000]);
+  const torto = proporcional(["ana", "bel", "cid"], [4000, 2000, 2000]);
   somaFecha(torto, "4000/2000/2000");
-  assert.deepEqual(porMembro(torto), { ana: 5000, bia: 2500, cid: 2500 });
+  assert.deepEqual(porMembro(torto), { ana: 5000, bel: 2500, cid: 2500 });
 });
 
 test("peso ZERO recebe ZERO -- e nao uma fracao de renda inventada", () => {
   // O defeito 3 de `calculate_member_proportions`: ela faz COALESCE(..., 1000)
   // e o membro sem receita sai com uma fatia de mil reais que nao existem,
   // tirando percentual de quem ganhou.
-  const r = proporcional(["ana", "bia"], [9000, 0]);
-  somaFecha(r, "bia sem renda");
-  assert.deepEqual(porMembro(r), { ana: 10000, bia: 0 });
+  const r = proporcional(["ana", "bel"], [9000, 0]);
+  somaFecha(r, "bel sem renda");
+  assert.deepEqual(porMembro(r), { ana: 10000, bel: 0 });
 
   // A sobra do maior resto nunca alcanca o resto zerado: com dois em zero e dois
   // com renda, os zeros continuam em zero mesmo havendo centesimo sobrando.
-  const quatro = proporcional(["ana", "bia", "cid", "dan"], [1000, 1000, 0, 0]);
+  const quatro = proporcional(["ana", "bel", "cid", "dan"], [1000, 1000, 0, 0]);
   somaFecha(quatro, "dois em zero");
-  assert.deepEqual(porMembro(quatro), { ana: 5000, bia: 5000, cid: 0, dan: 0 });
+  assert.deepEqual(porMembro(quatro), { ana: 5000, bel: 5000, cid: 0, dan: 0 });
 });
 
 test("TODOS em zero divide IGUAL -- o degrau do 0/0, e nao NaN", () => {
   // "Ninguem do grupo lancou receita neste mes" e um estado real. A unica saida
   // definida e dividir igual -- e quem chama tem de DIZER na tela que foi isso
   // (`sem_renda_nenhuma`, provado em scripts/test-semeadura-pela-renda.mjs).
-  const r = proporcional(["ana", "bia", "cid"], [0, 0, 0]);
+  const r = proporcional(["ana", "bel", "cid"], [0, 0, 0]);
   somaFecha(r, "ninguem com renda");
-  assert.deepEqual(porMembro(r), { ana: 3334, bia: 3333, cid: 3333 });
+  assert.deepEqual(porMembro(r), { ana: 3334, bel: 3333, cid: 3333 });
 });
 
 test("peso ausente, negativo ou nao numerico vira zero, nao inverte a divisao", () => {
@@ -424,9 +424,9 @@ test("peso ausente, negativo ou nao numerico vira zero, nao inverte a divisao", 
   // negativo nao pode virar percentual negativo e muito menos empurrar a soma
   // dos outros acima de 100%.
   for (const ruim of [undefined, null, -5000, NaN, "muito", Infinity]) {
-    const r = proporcional(["ana", "bia"], [1000, ruim]);
+    const r = proporcional(["ana", "bel"], [1000, ruim]);
     somaFecha(r, `peso ${String(ruim)}`);
-    assert.deepEqual(porMembro(r), { ana: 10000, bia: 0 }, `peso ${String(ruim)}`);
+    assert.deepEqual(porMembro(r), { ana: 10000, bel: 0 }, `peso ${String(ruim)}`);
   }
 });
 
@@ -505,11 +505,11 @@ test("membro em 0% nao entra na divisao da despesa com parte zerada", () => {
   // `group_members.percentage` aceita 0; `expense_splits.percentage` exige
   // `> 0`. Uma linha com 0,00 derruba o INSERT INTEIRO em 23514 -- a despesa
   // nao e gravada, e a mensagem do CHECK nao diz nada a quem lancou.
-  const r = divisaoDaDespesa(config({ ana: 7000, bia: 3000, cid: 0 }));
+  const r = divisaoDaDespesa(config({ ana: 7000, bel: 3000, cid: 0 }));
   assert.equal(r.ok, true);
   assert.deepEqual(r.partes, [
     { member_id: "ana", percentage: 70 },
-    { member_id: "bia", percentage: 30 },
+    { member_id: "bel", percentage: 30 },
   ]);
   assert.ok(
     !r.partes.some((p) => p.member_id === "cid"),
@@ -521,7 +521,7 @@ test("membro em 0% nao entra na divisao da despesa com parte zerada", () => {
 });
 
 test("um membro bancando o mes gera UMA parte de 100%, nao N-1 partes de zero", () => {
-  const so = rebalancear(config({ ana: 3000, bia: 3000, cid: 4000 }), "ana", 10000);
+  const so = rebalancear(config({ ana: 3000, bel: 3000, cid: 4000 }), "ana", 10000);
   const r = divisaoDaDespesa(so);
   assert.equal(r.ok, true);
   assert.deepEqual(r.partes, [{ member_id: "ana", percentage: 100 }]);
@@ -531,7 +531,7 @@ test("a soma das partes da despesa continua 100% depois de tirar os zeros", () =
   // Tirar linha de zero nao muda soma -- mas e aqui que se prova, porque
   // "filtrar" e "filtrar e reescalar" sao indistinguiveis em qualquer teste que
   // so conte linhas.
-  const r = divisaoDaDespesa(config({ ana: 2334, bia: 2333, cid: 2333, dan: 3000, eva: 0 }));
+  const r = divisaoDaDespesa(config({ ana: 2334, bel: 2333, cid: 2333, dan: 3000, eva: 0 }));
   assert.equal(r.ok, true);
   const soma = r.partes.reduce((acc, p) => acc + Math.round(p.percentage * 100), 0);
   assert.equal(soma, CENTESIMOS_TOTAIS);
@@ -544,7 +544,7 @@ test("configuracao que nao soma 100% e RECUSADA, nao usada em silencio", () => {
   // `percentage` pelo PostgREST. Um "eu pago 1%" feito por fora deixa o
   // conjunto somando 96 -- e a despesa fecharia 96% do valor, em silencio.
   // Nao ha CHECK no banco que veja a soma: ela e conferida aqui.
-  const r = divisaoDaDespesa(config({ ana: 100, bia: 9500 }));
+  const r = divisaoDaDespesa(config({ ana: 100, bel: 9500 }));
   assert.equal(r.ok, false);
   assert.match(r.erro, /96,00%/);
   assert.match(r.erro, /100%/);
@@ -554,7 +554,7 @@ test("configuracao toda em zero e recusada pela soma, com o numero na mensagem",
   // O grupo nunca configurado (`DEFAULT 0.00` em todas as linhas) chegando na
   // despesa. Sem a conferencia da soma isto geraria uma despesa com parte
   // nenhuma: dinheiro lancado que nao e de ninguem.
-  const r = divisaoDaDespesa(config({ ana: 0, bia: 0, cid: 0 }));
+  const r = divisaoDaDespesa(config({ ana: 0, bel: 0, cid: 0 }));
   assert.equal(r.ok, false);
   assert.match(r.erro, /0,00%/);
 });
@@ -567,17 +567,17 @@ test("UM centesimo de diferenca na soma ja e recusado", () => {
   // nao aparece em tela nenhuma. Nao ha tolerancia a conceder porque nao ha nada
   // a tolerar: em centesimos inteiros, 100% E atingivel sempre.
   for (const soma of [9999, 10001]) {
-    const r = divisaoDaDespesa(config({ ana: 5000, bia: soma - 5000 }));
+    const r = divisaoDaDespesa(config({ ana: 5000, bel: soma - 5000 }));
     assert.equal(r.ok, false, `soma ${soma} passou`);
   }
   assert.match(
-    divisaoDaDespesa(config({ ana: 5000, bia: 4999 })).erro,
+    divisaoDaDespesa(config({ ana: 5000, bel: 4999 })).erro,
     /99,99%/
   );
 });
 
 test("configuracao que soma MAIS de 100% tambem e recusada", () => {
-  const r = divisaoDaDespesa(config({ ana: 7000, bia: 7000 }));
+  const r = divisaoDaDespesa(config({ ana: 7000, bel: 7000 }));
   assert.equal(r.ok, false);
   assert.match(r.erro, /140,00%/);
 });
@@ -596,16 +596,16 @@ test("arrastar em sequencia mantem a soma em 10000 em todos os passos", () => {
   // por arrasto. Quem mexe no slider mexe dezenas de vezes antes de salvar, e o
   // erro acumulado chegaria no banco sem ninguem ter visto um numero errado na
   // tela.
-  let atual = igualitario(["ana", "bia", "cid", "dan"]);
+  let atual = igualitario(["ana", "bel", "cid", "dan"]);
   somaFecha(atual, "inicial");
 
   const arrastos = [
     ["ana", 6500],
-    ["bia", 3333],
+    ["bel", 3333],
     ["cid", 1],
     ["dan", 9999],
     ["ana", 0],
-    ["bia", 10000],
+    ["bel", 10000],
     ["cid", 2500],
     ["dan", 2500],
     ["ana", 7777],
@@ -621,7 +621,7 @@ test("arrastar em sequencia mantem a soma em 10000 em todos os passos", () => {
     );
     assert.deepEqual(
       atual.map((m) => m.member_id),
-      ["ana", "bia", "cid", "dan"],
+      ["ana", "bel", "cid", "dan"],
       "a ordem da lista mudou no meio do arrasto"
     );
   }
@@ -636,7 +636,7 @@ test("a ida e volta pelo banco nao quebra a divisao da despesa", () => {
   // lanca despesa. Se a conversao perdesse um centesimo, a despesa passaria a
   // ser RECUSADA depois de uma recarga -- um defeito que so aparece na segunda
   // sessao, e que nenhum teste de uma funcao so alcanca.
-  const naTela = rebalancear(config({ ana: 0, bia: 0, cid: 0 }), "ana", 3334);
+  const naTela = rebalancear(config({ ana: 0, bel: 0, cid: 0 }), "ana", 3334);
   const noBanco = naTela.map((m) => paraPercentual(m.centesimos));
   const recarregado = naTela.map((m, i) => ({
     member_id: m.member_id,
@@ -674,19 +674,19 @@ function aprovado(r) {
 
 test("70/30 passa e sai na ordem do BANCO, nao na do corpo", () => {
   const r = conferirConfiguracao(
-    ["ana", "bia"],
-    corpo({ bia: 30, ana: 70 }) // o corpo veio ao contrario de proposito
+    ["ana", "bel"],
+    corpo({ bel: 30, ana: 70 }) // o corpo veio ao contrario de proposito
   );
-  assert.deepEqual(aprovado(r), { ana: 70, bia: 30 });
+  assert.deepEqual(aprovado(r), { ana: 70, bel: 30 });
   // A ordem importa: a rota casa esta lista com as linhas que leu do banco.
   assert.deepEqual(
     r.porMembro.map((m) => m.member_id),
-    ["ana", "bia"]
+    ["ana", "bel"]
   );
 });
 
 test("soma 99,99 e RECUSADA -- o caso que a issue pede por nome", () => {
-  const r = conferirConfiguracao(["ana", "bia"], corpo({ ana: 69.99, bia: 30 }));
+  const r = conferirConfiguracao(["ana", "bel"], corpo({ ana: 69.99, bel: 30 }));
   assert.equal(r.ok, false);
   assert.equal(r.recusa.motivo, "soma");
   // O numero da mensagem e o que foi CONFERIDO, em centesimos: 9999.
@@ -697,7 +697,7 @@ test("soma 99,99 e RECUSADA -- o caso que a issue pede por nome", () => {
 test("soma 100,01 tambem e recusada -- a trava e dos DOIS lados", () => {
   // Sem esta, um `>= 10000` no lugar do `===` passaria em todo teste de 99,99 e
   // gravaria uma configuracao que rateia 100,01% da conta.
-  const r = conferirConfiguracao(["ana", "bia"], corpo({ ana: 70.01, bia: 30 }));
+  const r = conferirConfiguracao(["ana", "bel"], corpo({ ana: 70.01, bel: 30 }));
   assert.equal(r.ok, false);
   assert.equal(r.recusa.motivo, "soma");
   assert.equal(r.recusa.centesimos, 10001);
@@ -708,8 +708,8 @@ test("33,333 x3 e recusado: o que soma 100 em float grava 99,99", () => {
   // 33.333 * 3 = 99.999, que qualquer tolerancia de float aceita como 100 --
   // e `numeric(5,2)` guardaria 33.33 tres vezes, somando 99,99.
   const r = conferirConfiguracao(
-    ["ana", "bia", "cid"],
-    corpo({ ana: 33.333, bia: 33.333, cid: 33.333 })
+    ["ana", "bel", "cid"],
+    corpo({ ana: 33.333, bel: 33.333, cid: 33.333 })
   );
   assert.equal(r.ok, false);
   assert.equal(r.recusa.motivo, "soma");
@@ -718,11 +718,11 @@ test("33,333 x3 e recusado: o que soma 100 em float grava 99,99", () => {
 
 test("33,33 / 33,33 / 33,34 passa, e e exatamente o que vai para a coluna", () => {
   const r = conferirConfiguracao(
-    ["ana", "bia", "cid"],
-    corpo({ ana: 33.33, bia: 33.33, cid: 33.34 })
+    ["ana", "bel", "cid"],
+    corpo({ ana: 33.33, bel: 33.33, cid: 33.34 })
   );
   const p = aprovado(r);
-  assert.deepEqual(p, { ana: 33.33, bia: 33.33, cid: 33.34 });
+  assert.deepEqual(p, { ana: 33.33, bel: 33.33, cid: 33.34 });
   // Duas casas decimais, porque `numeric(5,2)` nao guarda mais que isso sem
   // arredondar calado.
   for (const v of Object.values(p)) {
@@ -737,14 +737,14 @@ test("membro em 0% FICA na configuracao, ao contrario da divisao da despesa", ()
   // Uma pessoa banca o mes. A linha do outro membro existe no banco de
   // qualquer jeito: omiti-la deixaria nela o valor ANTIGO, e a soma GRAVADA
   // deixaria de ser a soma conferida.
-  const r = conferirConfiguracao(["ana", "bia"], corpo({ ana: 100, bia: 0 }));
-  assert.deepEqual(aprovado(r), { ana: 100, bia: 0 });
+  const r = conferirConfiguracao(["ana", "bel"], corpo({ ana: 100, bel: 0 }));
+  assert.deepEqual(aprovado(r), { ana: 100, bel: 0 });
 
   // E o contraste com `divisaoDaDespesa`, que OMITE o zero porque
   // `expense_splits.percentage` exige `> 0`:
   const despesa = divisaoDaDespesa([
     { member_id: "ana", centesimos: CENTESIMOS_TOTAIS },
-    { member_id: "bia", centesimos: 0 },
+    { member_id: "bel", centesimos: 0 },
   ]);
   assert.equal(despesa.ok, true);
   assert.deepEqual(
@@ -758,8 +758,8 @@ test("membro ativo que o corpo esqueceu e recusado, e a recusa DIZ quem", () => 
   // gravada viraria 70+30+x. Este e o caso que um teste de soma sozinho nao
   // pega, porque 70+30 fecha 100 perfeitamente.
   const r = conferirConfiguracao(
-    ["ana", "bia", "cid"],
-    corpo({ ana: 70, bia: 30 })
+    ["ana", "bel", "cid"],
+    corpo({ ana: 70, bel: 30 })
   );
   assert.equal(r.ok, false);
   assert.equal(r.recusa.motivo, "conjunto");
@@ -769,8 +769,8 @@ test("membro ativo que o corpo esqueceu e recusado, e a recusa DIZ quem", () => 
 
 test("membro inativo ou inventado no corpo e recusado como SOBRANDO", () => {
   const r = conferirConfiguracao(
-    ["ana", "bia"],
-    corpo({ ana: 50, bia: 30, fantasma: 20 })
+    ["ana", "bel"],
+    corpo({ ana: 50, bel: 30, fantasma: 20 })
   );
   assert.equal(r.ok, false);
   assert.equal(r.recusa.motivo, "conjunto");
@@ -782,18 +782,18 @@ test("o conjunto e conferido ANTES da soma", () => {
   // acidente. Se a ordem das duas conferencias se invertesse, este caso
   // continuaria sendo recusado -- mas o de cima ("esqueceu o cid"), que soma
   // 100 cravado, passaria.
-  const r = conferirConfiguracao(["ana", "bia"], corpo({ zed: 60, mel: 40 }));
+  const r = conferirConfiguracao(["ana", "bel"], corpo({ zed: 60, mel: 40 }));
   assert.equal(r.ok, false);
   assert.equal(r.recusa.motivo, "conjunto");
-  assert.deepEqual(r.recusa.faltando, ["ana", "bia"]);
+  assert.deepEqual(r.recusa.faltando, ["ana", "bel"]);
   assert.deepEqual(r.recusa.sobrando, ["zed", "mel"]);
 });
 
 test("o mesmo membro duas vezes e recusado", () => {
   // Sem esta guarda o Map colapsa as duas entradas, a ultima vence, e o
-  // conjunto parece completo com `bia` nunca tendo sido mencionada.
+  // conjunto parece completo com `bel` nunca tendo sido mencionada.
   const r = conferirConfiguracao(
-    ["ana", "bia"],
+    ["ana", "bel"],
     corpo([]).concat(
       { member_id: "ana", percentage: 100 },
       { member_id: "ana", percentage: 0 }
@@ -814,9 +814,9 @@ test("o que `rebalancear` produz e sempre aceito por `conferirConfiguracao`", ()
   // O contrato entre a tela (fase 5) e a rota (fase 3). Se ele quebrar, o
   // slider passa a montar corpos que a rota recusa -- e o sintoma seria
   // "salvar nao funciona", sem nada vermelho em lugar nenhum.
-  const ids = ["ana", "bia", "cid"];
+  const ids = ["ana", "bel", "cid"];
   for (const pedido of [0, 1, 3333, 5000, 6667, 9999, 10000]) {
-    const naTela = rebalancear(config({ ana: 0, bia: 0, cid: 0 }), "ana", pedido);
+    const naTela = rebalancear(config({ ana: 0, bel: 0, cid: 0 }), "ana", pedido);
     const r = conferirConfiguracao(
       ids,
       naTela.map((m) => ({
@@ -855,10 +855,10 @@ test("o que sai e o NORMALIZADO, nao o numero que entrou no corpo", () => {
   // o que entrou deixaria o Postgres arredondar calado na hora do INSERT, e o
   // que a conferencia aprovou nao seria o que ficou na coluna.
   const r = conferirConfiguracao(
-    ["ana", "bia"],
-    corpo({ ana: 70.004, bia: 29.996 })
+    ["ana", "bel"],
+    corpo({ ana: 70.004, bel: 29.996 })
   );
-  assert.deepEqual(aprovado(r), { ana: 70, bia: 30 });
+  assert.deepEqual(aprovado(r), { ana: 70, bel: 30 });
 });
 
 // =====================================================
@@ -880,7 +880,7 @@ const membrosCom = (...pares) =>
 const pesosDe = (d) => d.pesos.map((p) => p.peso);
 
 test("modo percentage com soma 100% aplica o peso gravado", () => {
-  const d = divisaoDoPeriodo("percentage", membrosCom(["ana", 70], ["bia", 30]));
+  const d = divisaoDoPeriodo("percentage", membrosCom(["ana", 70], ["bel", 30]));
   assert.equal(d.aplicado, "percentage");
   assert.equal(d.configurado, "percentage");
   assert.equal(d.soma_centesimos, CENTESIMOS_TOTAIS);
@@ -889,7 +889,7 @@ test("modo percentage com soma 100% aplica o peso gravado", () => {
   // A ordem recebida e preservada -- a rota casa `pesos[i]` com `membros[i]`.
   assert.deepEqual(
     d.pesos.map((p) => p.user_id),
-    ["ana", "bia"]
+    ["ana", "bel"]
   );
 });
 
@@ -899,7 +899,7 @@ test("as duas casas decimais chegam inteiras no peso", () => {
   // fecharia 10000 e o grupo cairia em `equal` por um erro de binario.
   const d = divisaoDoPeriodo(
     "percentage",
-    membrosCom(["ana", 33.33], ["bia", 33.33], ["cau", 33.34])
+    membrosCom(["ana", 33.33], ["bel", 33.33], ["cau", 33.34])
   );
   assert.equal(d.soma_centesimos, CENTESIMOS_TOTAIS);
   assert.equal(d.aplicado, "percentage");
@@ -912,7 +912,7 @@ test("soma != 100% NAO rateia a proporcao errada: cai em equal", () => {
   // nao compara OLD com NEW, qualquer membro pode baixar a PROPRIA percentage
   // direto no PostgREST. 70 + 27 continuaria dividindo 100% da conta, em
   // 72,2/27,8 -- numeros que ninguem configurou, com o total fechando.
-  const d = divisaoDoPeriodo("percentage", membrosCom(["ana", 70], ["bia", 27]));
+  const d = divisaoDoPeriodo("percentage", membrosCom(["ana", 70], ["bel", 27]));
   assert.equal(d.configurado, "percentage");
   assert.equal(d.aplicado, "equal");
   assert.equal(d.soma_centesimos, 9700);
@@ -921,7 +921,7 @@ test("soma != 100% NAO rateia a proporcao errada: cai em equal", () => {
   // E passa de 100% tambem: 70 + 40 e config invalida, nao "70/40 normalizado".
   const demais = divisaoDoPeriodo(
     "percentage",
-    membrosCom(["ana", 70], ["bia", 40])
+    membrosCom(["ana", 70], ["bel", 40])
   );
   assert.equal(demais.aplicado, "equal");
   assert.equal(demais.soma_centesimos, 11000);
@@ -933,7 +933,7 @@ test("os quatro zeros do DEFAULT 0.00 caem em equal, e dizem a soma", () => {
   // da conta da casa.
   const d = divisaoDoPeriodo(
     "percentage",
-    membrosCom(["ana", 0], ["bia", 0], ["cau", 0])
+    membrosCom(["ana", 0], ["bel", 0], ["cau", 0])
   );
   assert.equal(d.aplicado, "equal");
   assert.equal(d.soma_centesimos, 0);
@@ -947,7 +947,7 @@ test("equal, custom e proportional nao usam peso -- e `configurado` diz qual era
   // porcentagem que a fase 7 aposenta. Ler os dois aqui e como se chega a duas
   // telas discordando sobre dinheiro.
   for (const modo of ["equal", "custom", "proportional"]) {
-    const d = divisaoDoPeriodo(modo, membrosCom(["ana", 70], ["bia", 30]));
+    const d = divisaoDoPeriodo(modo, membrosCom(["ana", 70], ["bel", 30]));
     assert.equal(d.aplicado, "equal", modo);
     // O que a tela usa para nao mostrar "igual" sobre um grupo configurado de
     // outro jeito.
@@ -969,7 +969,7 @@ test("modo ausente ou nao-string cai em equal sem lancar", () => {
   // "" nao e um estado que o banco produz -- e afirmar o que a funcao faz com
   // ele seria trancar uma escolha arbitraria em vez de um comportamento.
   for (const modo of [undefined, null, 42, {}]) {
-    const d = divisaoDoPeriodo(modo, membrosCom(["ana", 70], ["bia", 30]));
+    const d = divisaoDoPeriodo(modo, membrosCom(["ana", 70], ["bel", 30]));
     assert.equal(d.aplicado, "equal", String(modo));
     assert.equal(d.configurado, "equal", String(modo));
   }
@@ -981,7 +981,7 @@ test("percentage que chega como STRING nao apaga a configuracao", () => {
   // valeria, sem erro, sem log, com um fechamento que parece certo.
   const d = divisaoDoPeriodo(
     "percentage",
-    membrosCom(["ana", "70.00"], ["bia", "30.00"])
+    membrosCom(["ana", "70.00"], ["bel", "30.00"])
   );
   assert.equal(d.aplicado, "percentage");
   assert.deepEqual(pesosDe(d), [7000, 3000]);
@@ -990,9 +990,9 @@ test("percentage que chega como STRING nao apaga a configuracao", () => {
 test("percentage nulo ou lixo vale zero, e nao derruba o fechamento", () => {
   const d = divisaoDoPeriodo(
     "percentage",
-    membrosCom(["ana", 100], ["bia", null], ["cau", "nao-numero"])
+    membrosCom(["ana", 100], ["bel", null], ["cau", "nao-numero"])
   );
-  // Bia e Cau em zero: Ana banca o mes, que e config legitima.
+  // Bel e Cau em zero: Ana banca o mes, que e config legitima.
   assert.equal(d.aplicado, "percentage");
   assert.equal(d.soma_centesimos, CENTESIMOS_TOTAIS);
   assert.deepEqual(pesosDe(d), [10000, 0, 0]);
@@ -1015,9 +1015,9 @@ test("o que `conferirConfiguracao` aprova e o que `divisaoDoPeriodo` aplica", ()
   for (const pedido of [0, 1, 33, 50, 70, 99, 100]) {
     const corpoDoPut = [
       { member_id: "ana", percentage: pedido },
-      { member_id: "bia", percentage: 100 - pedido },
+      { member_id: "bel", percentage: 100 - pedido },
     ];
-    const aprovou = conferirConfiguracao(["ana", "bia"], corpoDoPut).ok;
+    const aprovou = conferirConfiguracao(["ana", "bel"], corpoDoPut).ok;
 
     const d = divisaoDoPeriodo(
       "percentage",

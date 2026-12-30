@@ -2920,7 +2920,7 @@ jobs:
           cp $REGRAS.orig $REGRAS
 
           # 5) O cartao de debito mudando de tela. E a decisao que a issue mandou
-          #    confirmar com o Helio: ela tem que estar escrita em um lugar so, e
+          #    confirmar com o Igor: ela tem que estar escrita em um lugar so, e
           #    mexer nela tem que acender vermelho -- porque move um tipo inteiro
           #    de um total para o outro.
           sed -i 's|{ valor: "debit_card", rotulo: "Cartão de débito", escopo: "conta" },|{ valor: "debit_card", rotulo: "Cartão de débito", escopo: "cartao" },|' $REGRAS
@@ -5926,8 +5926,8 @@ jobs:
       # HMO-411 -- o "pago" passa a ser POR PESSOA
       # =====================================================================
       # `scheduled_transactions` tem UMA coluna `status` e ela e do DONO: o
-      # Helio pagava o aluguel do grupo Casa e a conta DESAPARECIA do «a
-      # pagar» da Lais e da Ana, que ainda deviam a parte delas. A migration
+      # Igor pagava o aluguel do grupo Casa e a conta DESAPARECIA do «a
+      # pagar» da Lara e da Ana, que ainda deviam a parte delas. A migration
       # 055 pos o estado de cada pessoa na view (`my_status`), e estes quatro
       # steps medem as quatro metades do conserto.
 

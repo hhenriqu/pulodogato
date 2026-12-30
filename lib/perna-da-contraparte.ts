@@ -67,7 +67,7 @@
  * Fechar isso de verdade exigiria que um lado LESSE o estado do outro, e nao
  * ha onde: nenhuma coluna de `group_settlements` guarda "quem ja lancou", e
  * `financial_transactions` e invisivel entre usuarios por policy. Seria
- * migration, e e decisao do Helio.
+ * migration, e e decisao do Igor.
  */
 
 import { direcaoDoAcerto, type DirecaoDoAcerto } from "@/lib/acerto-em-lancamento";

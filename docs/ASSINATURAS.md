@@ -1,7 +1,7 @@
 # Assinaturas: quanto custam, quanto pesam e o detalhe de cada uma
 
 Spec escrita no formato `to-spec` (skills de engenharia do Matt Pocock), a
-partir do pedido do Helio em 22/11/2026: "uma melhor maneira de apontar pro
+partir do pedido do Igor em 22/11/2026: "uma melhor maneira de apontar pro
 usuário suas assinaturas, o quanto isso significa do orçamento e a lista de
 visualização de cada uma delas. Já temos isso, mas precisamos melhorar a
 experiência do usuário".

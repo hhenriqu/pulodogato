@@ -2,7 +2,7 @@
 //
 // Um lancamento a mao no razao com a pessoa (091, RN026.3), sem dinheiro na
 // minha conta:
-//   * { tipo: "ela_pagou", valor, data, descricao } -- "a Lais pagou o mercado,
+//   * { tipo: "ela_pagou", valor, data, descricao } -- "a Lara pagou o mercado,
 //     R$ 150 sao meus": eu devo a ela, e abate do que ela me deve;
 //   * { tipo: "eu_paguei", valor, data, descricao } -- o que ela me deve e nao
 //     esta num lancamento meu (o ingresso que paguei em dinheiro).

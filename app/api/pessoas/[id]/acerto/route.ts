@@ -1,7 +1,7 @@
 // POST /api/pessoas/[id]/acerto
 // { sentido: "recebi" | "paguei", valor, data, mes: "AAAA-MM", conta_id, descricao? }
 //
-// "Lais me pagou R$ 500": a receita entra na minha conta e abate o saldo do mes
+// "Lara me pagou R$ 500": a receita entra na minha conta e abate o saldo do mes
 // escolhido (091, RN026.4). Ver lib/services/acerto-com-pessoa.ts.
 
 import { createClient } from "@/utils/supabase/server";

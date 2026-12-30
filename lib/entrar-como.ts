@@ -18,7 +18,7 @@
 export const COOKIE_VOLTA_DO_ADMIN = "pdg_volta_admin";
 
 /**
- * Cookie legivel pela tela, so para o aviso no topo ("Voce esta como Lais").
+ * Cookie legivel pela tela, so para o aviso no topo ("Voce esta como Lara").
  * Nao da acesso a nada: quem decide e o cookie httpOnly acima e a sessao.
  */
 export const COOKIE_ENTROU_COMO = "pdg_entrou_como";

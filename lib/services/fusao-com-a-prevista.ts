@@ -1,16 +1,16 @@
 /**
  * FUNDIR UM LANCAMENTO COM A CONTA PREVISTA QUE ELE PAGOU
  *
- * O caso (Helio, 17/12/2026): o extrato do Mercado Pago trouxe "Associacao de
- * Proprietarios" R$ 325, "Pref. Braganca Paulista" R$ 183,22 e "Pix Tiago
- * Donizete de Moraes" R$ 2.000 em 10/12. Eram o condominio, o IPTU e o aluguel
+ * O caso (Igor, 17/12/2026): o extrato do Mercado Pago trouxe "Associacao de
+ * Proprietarios" R$ 325, "Pref. Braganca Paulista" R$ 183,22 e "Pix Carlos
+ * Pereira Lima" R$ 2.000 em 10/12. Eram o condominio, o IPTU e o aluguel
  * do grupo Casa, que ja estavam na agenda como contas previstas. Viraram tres
  * lancamentos novos, e cada despesa passou a contar duas vezes.
  *
  * O vinculo de antes (`POST /api/scheduled-transactions/{id}/vincular`) ja
  * dava baixa na prevista apontando para o lancamento, mas deixava o lancamento
  * como estava: nome do banco, categoria "Familia", e SEM o grupo -- a parte da
- * Lais e da Leticia no aluguel sumia. A fusao faz as tres coisas de uma vez:
+ * Lara e da Luciana no aluguel sumia. A fusao faz as tres coisas de uma vez:
  *
  *   1. o lancamento fica com o DINHEIRO dele (valor, data, conta) e passa a ter
  *      a IDENTIDADE da prevista (descricao, categoria, subcategoria, grupo e a

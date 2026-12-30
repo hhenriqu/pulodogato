@@ -15,7 +15,7 @@
 //      esta suite mede e que ela CONTINUA sendo a usada.
 //
 //   2. O CASO B INVENTAR DESPESA NO MEU LADO. Eu emprestei R$ 24.000 para a
-//      Lais; se a rota gravar as 24 parcelas em `scheduled_transactions`, o meu
+//      Lara; se a rota gravar as 24 parcelas em `scheduled_transactions`, o meu
 //      safe-to-spend passa a descontar R$ 1.000 por mes de um dinheiro que ELA
 //      paga, Despesas infla, e nenhuma tela diz por que. Nada no caminho
 //      reclama: as linhas sao minhas, a RLS as aceita, o CHECK do destino passa.
@@ -54,7 +54,7 @@ const PARCELA = await import(
 );
 
 const EU = "eu-mesmo";
-const LAIS = "lais";
+const LARA = "lara";
 const INVESTIMENTO = "conta-investimento";
 const CORRENTE = "conta-corrente";
 const SERVICO = "servico-financas";
@@ -171,7 +171,7 @@ test("casoDoEmprestimo: devedor igual ao credor e `auto`; diferente e `conexao`"
     "auto"
   );
   assert.equal(
-    LIB.casoDoEmprestimo({ lenderUserId: EU, borrowerUserId: LAIS }),
+    LIB.casoDoEmprestimo({ lenderUserId: EU, borrowerUserId: LARA }),
     "conexao"
   );
 });
@@ -987,7 +987,7 @@ function tabelas(extra = {}) {
       // A VIZINHA: uma conta de OUTRA pessoa. Sem ela, "esta conta" e "todas as
       // contas" sao o mesmo conjunto e o mutante que apaga o `.eq("user_id")`
       // sobrevive.
-      { id: "conta-da-lais", user_id: LAIS, account_type: "investment" },
+      { id: "conta-da-lara", user_id: LARA, account_type: "investment" },
     ],
     financial_services: [{ id: SERVICO, name: "personal_finance" }],
     transaction_categories: [
@@ -1015,7 +1015,7 @@ function tabelas(extra = {}) {
     mybank_installments: [],
     scheduled_transactions: [],
     financial_transactions: [],
-    profiles: [{ id: LAIS, full_name: "Laís Bernucio", nickname: null }],
+    profiles: [{ id: LARA, full_name: "Lara Souza", nickname: null }],
     ...extra,
   };
 }
@@ -1048,7 +1048,7 @@ const CORPO_AUTO = {
 const CORPO_CONEXAO = {
   descricao: "Moto elétrica",
   conta_credora_id: INVESTIMENTO,
-  devedor_id: LAIS,
+  devedor_id: LARA,
   valor: "1000.00",
   base: "parcela",
   parcelas: 24,
@@ -1057,7 +1057,7 @@ const CORPO_CONEXAO = {
 
 const CONEXAO_ACEITA = {
   user_connections: [
-    { id: "c1", requester_id: EU, requested_id: LAIS, status: "accepted" },
+    { id: "c1", requester_id: EU, requested_id: LARA, status: "accepted" },
   ],
 };
 
@@ -1260,7 +1260,7 @@ test("POST recusa conta credora que nao e de investimento", async () => {
 test("POST recusa conta de OUTRO usuario (ela volta como nao encontrada)", async () => {
   const { status, corpo, sessao } = await criarEmprestimo({
     ...CORPO_AUTO,
-    conta_credora_id: "conta-da-lais",
+    conta_credora_id: "conta-da-lara",
   });
 
   assert.equal(status, 400);
@@ -1279,7 +1279,7 @@ test("POST recusa devedor SEM conexao aceita", async () => {
 test("POST recusa devedor com conexao PENDENTE (o `accepted` e load-bearing)", async () => {
   const { status, sessao } = await criarEmprestimo(CORPO_CONEXAO, {
     user_connections: [
-      { id: "c1", requester_id: EU, requested_id: LAIS, status: "pending" },
+      { id: "c1", requester_id: EU, requested_id: LARA, status: "pending" },
     ],
   });
 
@@ -1292,7 +1292,7 @@ test("POST recusa devedor com conexao PENDENTE (o `accepted` e load-bearing)", a
 test("POST aceita a conexao registrada do OUTRO lado (requested -> requester)", async () => {
   const { status } = await criarEmprestimo(CORPO_CONEXAO, {
     user_connections: [
-      { id: "c1", requester_id: LAIS, requested_id: EU, status: "accepted" },
+      { id: "c1", requester_id: LARA, requested_id: EU, status: "accepted" },
     ],
   });
 
@@ -1392,7 +1392,7 @@ test("CASO B: a rota NAO escreve em `scheduled_transactions` -- nem no meu nome 
   const emprestimos = sessao.escritas.filter(
     (e) => e.tabela === "mybank_loans" && e.verbo === "insert"
   );
-  assert.equal(emprestimos[0].linhas[0].borrower_user_id, LAIS);
+  assert.equal(emprestimos[0].linhas[0].borrower_user_id, LARA);
 });
 
 test("CASO B: mandar `conta_de_pagamento_id` no corpo NAO cria despesa minha", async () => {
@@ -1452,10 +1452,10 @@ test("CASO A: previsao que falha DESFAZ o emprestimo -- nada fica gravado", asyn
 
 test("o aviso filtrado pela RLS NAO responde sucesso", async () => {
   const sessao = criarDuble({
-    user: { id: LAIS },
+    user: { id: LARA },
     tabelas: tabelas({
-      mybank_loans: [EMPRESTIMO_PARA_A_LAIS],
-      mybank_installments: [{ ...PARCELA_DA_LAIS }],
+      mybank_loans: [EMPRESTIMO_PARA_A_LARA],
+      mybank_installments: [{ ...PARCELA_DA_LARA }],
     }),
     // A UNICA resposta que a policy da quando ela nao casa com a linha: HTTP
     // 200, corpo `[]`. A RLS FILTRA em vez de recusar -- entao nao ha erro para
@@ -1521,11 +1521,11 @@ async function lerEmprestimos(extra = {}) {
   return { status: resposta.status, corpo: await resposta.json(), sessao };
 }
 
-const EMPRESTIMO_PARA_A_LAIS = {
-  id: "loan-lais",
+const EMPRESTIMO_PARA_A_LARA = {
+  id: "loan-lara",
   lender_user_id: EU,
   lender_account_id: INVESTIMENTO,
-  borrower_user_id: LAIS,
+  borrower_user_id: LARA,
   description: "Moto elétrica",
   principal: 24000,
   installment_count: 24,
@@ -1537,8 +1537,8 @@ const EMPRESTIMO_PARA_A_LAIS = {
 /** A divida que EU devo a OUTRA pessoa -- a RLS me deixa ve-la. */
 const EMPRESTIMO_QUE_EU_DEVO = {
   id: "loan-eu-devo",
-  lender_user_id: LAIS,
-  lender_account_id: "conta-da-lais",
+  lender_user_id: LARA,
+  lender_account_id: "conta-da-lara",
   borrower_user_id: EU,
   description: "Geladeira",
   principal: 1200,
@@ -1550,11 +1550,11 @@ const EMPRESTIMO_QUE_EU_DEVO = {
 
 test("GET devolve valor, `n de m` e quem deve pagar", async () => {
   const { status, corpo } = await lerEmprestimos({
-    mybank_loans: [EMPRESTIMO_PARA_A_LAIS],
+    mybank_loans: [EMPRESTIMO_PARA_A_LARA],
     mybank_installments: [
       {
         id: "p3",
-        loan_id: "loan-lais",
+        loan_id: "loan-lara",
         installment_number: 3,
         installment_total: 24,
         amount: 1000,
@@ -1570,7 +1570,7 @@ test("GET devolve valor, `n de m` e quem deve pagar", async () => {
   assert.equal(corpo.loans.length, 1);
 
   const [emprestimo] = corpo.loans;
-  assert.equal(emprestimo.quem_deve_pagar, "Laís Bernucio");
+  assert.equal(emprestimo.quem_deve_pagar, "Lara Souza");
   assert.equal(emprestimo.parcelas[0].valor, 1000);
   assert.equal(emprestimo.parcelas[0].rotulo, "3 de 24");
   assert.equal(emprestimo.parcelas[0].a_confirmar, false);
@@ -1578,7 +1578,7 @@ test("GET devolve valor, `n de m` e quem deve pagar", async () => {
 
 test("GET nao mistura o que EU devo com o que me devem", async () => {
   const { corpo } = await lerEmprestimos({
-    mybank_loans: [EMPRESTIMO_PARA_A_LAIS, EMPRESTIMO_QUE_EU_DEVO],
+    mybank_loans: [EMPRESTIMO_PARA_A_LARA, EMPRESTIMO_QUE_EU_DEVO],
     mybank_installments: [],
   });
 
@@ -1587,7 +1587,7 @@ test("GET nao mistura o que EU devo com o que me devem", async () => {
   // "quem deve pagar" diria o MEU nome numa lista chamada "A receber".
   assert.deepEqual(
     corpo.loans.map((l) => l.id),
-    ["loan-lais"]
+    ["loan-lara"]
   );
 });
 
@@ -1609,16 +1609,16 @@ test("GET devolve o emprestimo ENCERRADO junto com o ativo (HMO-398)", async () 
   // HMO-398 veio consertar.
   const { corpo } = await lerEmprestimos({
     mybank_loans: [
-      EMPRESTIMO_PARA_A_LAIS,
-      { ...EMPRESTIMO_PARA_A_LAIS, id: "loan-quitado", status: "settled" },
-      { ...EMPRESTIMO_PARA_A_LAIS, id: "loan-cancelado", status: "cancelled" },
+      EMPRESTIMO_PARA_A_LARA,
+      { ...EMPRESTIMO_PARA_A_LARA, id: "loan-quitado", status: "settled" },
+      { ...EMPRESTIMO_PARA_A_LARA, id: "loan-cancelado", status: "cancelled" },
     ],
     mybank_installments: [],
   });
 
   assert.deepEqual(
     corpo.loans.map((l) => l.id).sort(),
-    ["loan-cancelado", "loan-lais", "loan-quitado"],
+    ["loan-cancelado", "loan-lara", "loan-quitado"],
     JSON.stringify(corpo.loans.map((l) => ({ id: l.id, status: l.status })))
   );
 
@@ -1632,11 +1632,11 @@ test("GET devolve o emprestimo ENCERRADO junto com o ativo (HMO-398)", async () 
 
 test("GET: o devedor que avisou aparece como `a_confirmar` (estado derivado)", async () => {
   const { corpo } = await lerEmprestimos({
-    mybank_loans: [EMPRESTIMO_PARA_A_LAIS],
+    mybank_loans: [EMPRESTIMO_PARA_A_LARA],
     mybank_installments: [
       {
         id: "p3",
-        loan_id: "loan-lais",
+        loan_id: "loan-lara",
         installment_number: 3,
         installment_total: 24,
         amount: 1000,
@@ -1655,7 +1655,7 @@ test("GET: o devedor que avisou aparece como `a_confirmar` (estado derivado)", a
 
 test("GET: perfil ilegivel nao esconde a divida", async () => {
   const { corpo } = await lerEmprestimos({
-    mybank_loans: [EMPRESTIMO_PARA_A_LAIS],
+    mybank_loans: [EMPRESTIMO_PARA_A_LARA],
     mybank_installments: [],
     // Desfazer a conexao depois do emprestimo torna o perfil ilegivel pela
     // `profiles_select_connected`. Com embed, a linha seria DESCARTADA e a
@@ -1670,7 +1670,7 @@ test("GET: perfil ilegivel nao esconde a divida", async () => {
 test("GET: no auto-emprestimo quem deve pagar sou eu, sem ir a `profiles`", async () => {
   const { corpo } = await lerEmprestimos({
     mybank_loans: [
-      { ...EMPRESTIMO_PARA_A_LAIS, id: "loan-auto", borrower_user_id: EU },
+      { ...EMPRESTIMO_PARA_A_LARA, id: "loan-auto", borrower_user_id: EU },
     ],
     mybank_installments: [],
     profiles: [],
@@ -1683,9 +1683,9 @@ test("GET: no auto-emprestimo quem deve pagar sou eu, sem ir a `profiles`", asyn
 // PARTE 6 -- PATCH /api/mybank/installments/[id]
 // ---------------------------------------------------------------------------
 
-const PARCELA_DA_LAIS = {
+const PARCELA_DA_LARA = {
   id: "p3",
-  loan_id: "loan-lais",
+  loan_id: "loan-lara",
   installment_number: 3,
   installment_total: 24,
   amount: 1000,
@@ -1713,11 +1713,11 @@ async function mexerNaParcela(
       // semeadas (`Object.assign(l, patch)`, para a rota reler o que escreveu),
       // e desde a HMO-394 esta rota ESCREVE em `mybank_loans` -- a quitacao.
       // Semear a constante por referencia fazia o `settled` de um teste vazar
-      // para `EMPRESTIMO_PARA_A_LAIS` e, dali, para todos os testes seguintes:
+      // para `EMPRESTIMO_PARA_A_LARA` e, dali, para todos os testes seguintes:
       // dois do cancelamento quebraram com "409" e "settled em vez de active",
       // longe daqui e sem relacao aparente com a parcela.
-      mybank_loans: [{ ...EMPRESTIMO_PARA_A_LAIS }],
-      mybank_installments: [{ ...PARCELA_DA_LAIS }],
+      mybank_loans: [{ ...EMPRESTIMO_PARA_A_LARA }],
+      mybank_installments: [{ ...PARCELA_DA_LARA }],
       ...extra,
     }),
   });
@@ -1737,7 +1737,7 @@ async function mexerNaParcela(
 }
 
 test("o DEVEDOR leva pending -> reported", async () => {
-  const { status, sessao } = await mexerNaParcela(LAIS, { status: "reported" });
+  const { status, sessao } = await mexerNaParcela(LARA, { status: "reported" });
 
   assert.equal(status, 200);
 
@@ -1751,7 +1751,7 @@ test("o DEVEDOR leva pending -> reported", async () => {
 });
 
 test("o DEVEDOR nao consegue mudar o `amount` -- o campo nao chega ao patch", async () => {
-  const { status, sessao } = await mexerNaParcela(LAIS, {
+  const { status, sessao } = await mexerNaParcela(LARA, {
     status: "reported",
     // O ataque da issue: encolher a divida no mesmo UPDATE que avisa.
     amount: 0.01,
@@ -1774,7 +1774,7 @@ test("o DEVEDOR nao consegue mudar o `amount` -- o campo nao chega ao patch", as
 });
 
 test("o DEVEDOR nao consegue levar a parcela a `paid`", async () => {
-  const { status, corpo, sessao } = await mexerNaParcela(LAIS, {
+  const { status, corpo, sessao } = await mexerNaParcela(LARA, {
     status: "paid",
   });
 
@@ -1786,9 +1786,9 @@ test("o DEVEDOR nao consegue levar a parcela a `paid`", async () => {
 
 test("o devedor nao avisa duas vezes (reported -> reported e 409)", async () => {
   const { status, sessao } = await mexerNaParcela(
-    LAIS,
+    LARA,
     { status: "reported" },
-    { mybank_installments: [{ ...PARCELA_DA_LAIS, status: "reported" }] }
+    { mybank_installments: [{ ...PARCELA_DA_LARA, status: "reported" }] }
   );
 
   assert.equal(status, 409);
@@ -1799,7 +1799,7 @@ test("o CREDOR confirma: a parcela vira `paid` e nasce a perna de ENTRADA", asyn
   const { status, corpo, sessao } = await mexerNaParcela(
     EU,
     { status: "paid", data_do_pagamento: "2027-01-12" },
-    { mybank_installments: [{ ...PARCELA_DA_LAIS, status: "reported" }] }
+    { mybank_installments: [{ ...PARCELA_DA_LARA, status: "reported" }] }
   );
 
   assert.equal(status, 200);
@@ -1843,12 +1843,12 @@ test("o CREDOR confirma: a parcela vira `paid` e nasce a perna de ENTRADA", asyn
 // que devolve perna unica. Com as 24 linhas o teste mede o caminho de verdade.
 
 /**
- * As 24 parcelas da Lais. `valor` 1000 e o emprestimo a juro ZERO (24x1000 =
+ * As 24 parcelas da Lara. `valor` 1000 e o emprestimo a juro ZERO (24x1000 =
  * principal 24.000); `valor` 1200 e o mesmo emprestimo a 20% (total 28.800).
  */
-function serieDaLais(valor, statusDaTerceira = "reported") {
+function serieDaLara(valor, statusDaTerceira = "reported") {
   return Array.from({ length: 24 }, (_, i) => ({
-    ...PARCELA_DA_LAIS,
+    ...PARCELA_DA_LARA,
     id: `p${i + 1}`,
     installment_number: i + 1,
     amount: valor,
@@ -1867,7 +1867,7 @@ test("a serie a JURO ZERO continua com UMA perna `transfer` -- nada mudou", asyn
   const { status, corpo, sessao } = await mexerNaParcela(
     EU,
     { status: "paid", data_do_pagamento: "2027-01-12" },
-    { mybank_installments: serieDaLais(1000) }
+    { mybank_installments: serieDaLara(1000) }
   );
 
   assert.equal(status, 200);
@@ -1887,7 +1887,7 @@ test("a serie COM JURO grava DUAS pernas, e SO a de juro e `income`", async () =
   const { status, corpo, sessao } = await mexerNaParcela(
     EU,
     { status: "paid", data_do_pagamento: "2027-01-12" },
-    { mybank_installments: serieDaLais(1200) }
+    { mybank_installments: serieDaLara(1200) }
   );
 
   assert.equal(status, 200);
@@ -1921,7 +1921,7 @@ test("a serie COM JURO grava DUAS pernas, e SO a de juro e `income`", async () =
   );
 
   // A SOMA DAS PERNAS FECHA COM O `amount` DA PARCELA: nao sobra nem falta
-  // centavo. R$ 1.200 e o que a Lais pagou, e e o que entrou na conta.
+  // centavo. R$ 1.200 e o que a Lara pagou, e e o que entrou na conta.
   assert.equal(
     pernas.reduce((a, p) => a + p.amount, 0),
     1200
@@ -1989,7 +1989,7 @@ test("COM JURO: a ULTIMA parcela absorve o centavo da divisao", async () => {
   // metade: nao havia o que conferir com o parametro, so o que apagar.
   const tresParcelas = () =>
     [1, 2, 3].map((n) => ({
-      ...PARCELA_DA_LAIS,
+      ...PARCELA_DA_LARA,
       id: n === 3 ? "p3" : `q${n}`,
       installment_number: n,
       installment_total: 3,
@@ -2002,7 +2002,7 @@ test("COM JURO: a ULTIMA parcela absorve o centavo da divisao", async () => {
     EU,
     { status: "paid" },
     {
-      mybank_loans: [{ ...EMPRESTIMO_PARA_A_LAIS, principal: 1000 }],
+      mybank_loans: [{ ...EMPRESTIMO_PARA_A_LARA, principal: 1000 }],
       mybank_installments: tresParcelas(),
     }
   );
@@ -2035,16 +2035,16 @@ test("COM JURO: a rota ORDENA a serie -- a absorcao nao segue a ordem da tabela"
   // de qualquer forma. Uma assercao sobre o `.order()` ter sido chamado passaria
   // verde com a coluna errada no argumento.
   const foraDeOrdem = [
-    { ...PARCELA_DA_LAIS, id: "p3", installment_number: 3, installment_total: 3, amount: 400, status: "reported" },
-    { ...PARCELA_DA_LAIS, id: "q1", installment_number: 1, installment_total: 3, amount: 400 },
-    { ...PARCELA_DA_LAIS, id: "q2", installment_number: 2, installment_total: 3, amount: 400 },
+    { ...PARCELA_DA_LARA, id: "p3", installment_number: 3, installment_total: 3, amount: 400, status: "reported" },
+    { ...PARCELA_DA_LARA, id: "q1", installment_number: 1, installment_total: 3, amount: 400 },
+    { ...PARCELA_DA_LARA, id: "q2", installment_number: 2, installment_total: 3, amount: 400 },
   ];
 
   const { status, sessao } = await mexerNaParcela(
     EU,
     { status: "paid" },
     {
-      mybank_loans: [{ ...EMPRESTIMO_PARA_A_LAIS, principal: 1000 }],
+      mybank_loans: [{ ...EMPRESTIMO_PARA_A_LARA, principal: 1000 }],
       mybank_installments: foraDeOrdem,
     }
   );
@@ -2072,11 +2072,11 @@ test("COM JURO: a parcela de OUTRO emprestimo nao entra no rateio", async () => 
     { status: "paid" },
     {
       mybank_installments: [
-        ...serieDaLais(1200),
+        ...serieDaLara(1200),
         // 24 parcelas de uma divida que nao e desta: se entrarem na soma, o
         // total vira 57.600 e a parte-principal da parcela 3 cai para R$ 500.
         ...Array.from({ length: 24 }, (_, i) => ({
-          ...PARCELA_DA_LAIS,
+          ...PARCELA_DA_LARA,
           id: `outra-${i + 1}`,
           loan_id: "loan-de-outro",
           installment_number: i + 1,
@@ -2109,8 +2109,8 @@ test("sem `principal` no SELECT a rota RECUSA -- nao grava a perna cheia", async
     {
       // O emprestimo SEM `principal` -- e o que a rota receberia se a coluna
       // saisse do select (ou se o schema nao a tivesse).
-      mybank_loans: [{ ...EMPRESTIMO_PARA_A_LAIS, principal: undefined }],
-      mybank_installments: serieDaLais(1200),
+      mybank_loans: [{ ...EMPRESTIMO_PARA_A_LARA, principal: undefined }],
+      mybank_installments: serieDaLara(1200),
     }
   );
 
@@ -2134,7 +2134,7 @@ test("CASO A: o credor NAO marca `paid` aqui -- a parcela e pagavel em Contas a 
     EU,
     { status: "paid" },
     {
-      mybank_loans: [{ ...EMPRESTIMO_PARA_A_LAIS, borrower_user_id: EU }],
+      mybank_loans: [{ ...EMPRESTIMO_PARA_A_LARA, borrower_user_id: EU }],
     }
   );
 
@@ -2869,7 +2869,7 @@ test("id que colide com emprestimo em que eu sou DEVEDOR volta 409, e nao vaza a
       mybank_loans: [
         {
           id: PEDIDO,
-          lender_user_id: LAIS,
+          lender_user_id: LARA,
           borrower_user_id: EU,
           principal: 99999,
           installment_count: 60,
@@ -2896,7 +2896,7 @@ test("id que colide com emprestimo em que eu sou DEVEDOR volta 409, e nao vaza a
   // serializado, e nao sobre campos escolhidos: `loan_id` ausente nao prova que
   // o `principal` tambem esta, e e o conjunto que a issue exige.
   const serializado = JSON.stringify(corpo);
-  for (const vazamento of [PEDIDO, LAIS, "99999", "60"]) {
+  for (const vazamento of [PEDIDO, LARA, "99999", "60"]) {
     assert.ok(
       !serializado.includes(vazamento),
       `o 409 vazou ${vazamento} da linha alheia: ${serializado}`
@@ -3198,8 +3198,8 @@ test("A ORDEM: o emprestimo sai de `active` ANTES de a previsao ser apagada", as
 
 test("CASO B: NENHUM delete em `scheduled_transactions` -- a guarda da lista vazia", async () => {
   const linhas = tabelasDoCancelamento({
-    mybank_loans: [{ ...EMPRESTIMO_PARA_A_LAIS }],
-    mybank_installments: [{ ...PARCELA_DA_LAIS }],
+    mybank_loans: [{ ...EMPRESTIMO_PARA_A_LARA }],
+    mybank_installments: [{ ...PARCELA_DA_LARA }],
     // A agenda da pessoa, intacta e pendente: e ela que um `.in("notes", [])`
     // levaria embora inteira.
     scheduled_transactions: [
@@ -3209,7 +3209,7 @@ test("CASO B: NENHUM delete em `scheduled_transactions` -- a guarda da lista vaz
   });
 
   const { status, corpo, sessao } = await cancelarEmprestimo({
-    loanId: "loan-lais",
+    loanId: "loan-lara",
     tabelas: linhas,
   });
 
@@ -3233,18 +3233,18 @@ test("CASO B: NENHUM delete em `scheduled_transactions` -- a guarda da lista vaz
   assert.equal(linhas.mybank_installments[0].status, "cancelled");
 
   // A frase diz o que mudou no lado dela, com o nome.
-  assert.match(corpo.message, /Laís Bernucio/);
+  assert.match(corpo.message, /Lara Souza/);
 });
 
 test("quem NAO e o credor recebe recusa explicita, e nada e escrito", async () => {
   const linhas = tabelasDoCancelamento({
-    mybank_loans: [{ ...EMPRESTIMO_PARA_A_LAIS }],
-    mybank_installments: [{ ...PARCELA_DA_LAIS }],
+    mybank_loans: [{ ...EMPRESTIMO_PARA_A_LARA }],
+    mybank_installments: [{ ...PARCELA_DA_LARA }],
   });
 
   const { status, corpo, sessao } = await cancelarEmprestimo({
-    quem: LAIS,
-    loanId: "loan-lais",
+    quem: LARA,
+    loanId: "loan-lara",
     tabelas: linhas,
   });
 
@@ -3258,11 +3258,11 @@ test("quem NAO e o credor recebe recusa explicita, e nada e escrito", async () =
 
 test("a recusa ao devedor nao conta o ESTADO da divida (nem `settled` nem `cancelled`)", async () => {
   const { status, corpo } = await cancelarEmprestimo({
-    quem: LAIS,
-    loanId: "loan-lais",
+    quem: LARA,
+    loanId: "loan-lara",
     tabelas: tabelasDoCancelamento({
-      mybank_loans: [{ ...EMPRESTIMO_PARA_A_LAIS, status: "settled" }],
-      mybank_installments: [{ ...PARCELA_DA_LAIS }],
+      mybank_loans: [{ ...EMPRESTIMO_PARA_A_LARA, status: "settled" }],
+      mybank_installments: [{ ...PARCELA_DA_LARA }],
     }),
   });
 
@@ -3353,7 +3353,7 @@ test("a linha DEVOLVIDA pelo UPDATE e conferida: credor diferente volta 500", as
   const linhas = tabelasDoCancelamento({
     mybank_loans: [
       { ...EMPRESTIMO_DO_AUTO },
-      { ...EMPRESTIMO_DO_AUTO, lender_user_id: LAIS, borrower_user_id: LAIS },
+      { ...EMPRESTIMO_DO_AUTO, lender_user_id: LARA, borrower_user_id: LARA },
     ],
   });
 
@@ -3438,8 +3438,8 @@ test("os NOMES DE COLUNA do banco nao sao campos do corpo -- nem no ajuste", asy
     {},
     { principal: 1 },
     { installment_count: 1 },
-    { borrower_user_id: LAIS, lender_user_id: LAIS },
-    { lender_account_id: "conta-da-lais" },
+    { borrower_user_id: LARA, lender_user_id: LARA },
+    { lender_account_id: "conta-da-lara" },
     { amount: 1, description: "sequestrada" },
   ]) {
     const linhas = tabelasDoCancelamento();
@@ -3467,9 +3467,9 @@ test("o PATCH nunca grava campo nenhum do corpo no emprestimo", async () => {
       status: "cancelled",
       principal: 1,
       installment_count: 1,
-      borrower_user_id: LAIS,
-      lender_user_id: LAIS,
-      lender_account_id: "conta-da-lais",
+      borrower_user_id: LARA,
+      lender_user_id: LARA,
+      lender_account_id: "conta-da-lara",
     },
     tabelas: linhas,
   });
@@ -3532,10 +3532,10 @@ test("no Caso B o aviso diz que a tela que muda e a de OUTRA pessoa", () => {
   const aviso = LIB.avisoDoCancelamento({
     descricao: "Moto elétrica",
     caso: "conexao",
-    nomeDoDevedor: "Laís",
+    nomeDoDevedor: "Lara",
   });
 
-  assert.match(aviso, /tela de Laís/);
+  assert.match(aviso, /tela de Lara/);
   assert.match(aviso, /NÃO registra pagamento/);
 });
 
@@ -3556,11 +3556,11 @@ test("a mensagem do cancelamento conta os DOIS lados, e nomeia quem deixa de ser
     quantasCanceladas: 23,
     quantasPagas: 1,
     previsoesApagadas: 0,
-    nomeDoDevedor: "Laís",
+    nomeDoDevedor: "Lara",
   });
 
   assert.match(doCasoB, /23 parcelas canceladas/);
-  assert.match(doCasoB, /despesas de Laís/);
+  assert.match(doCasoB, /despesas de Lara/);
   assert.match(doCasoB, /já paga continua paga/);
 
   const doCasoA = LIB.mensagemDoCancelamento({
@@ -3613,7 +3613,7 @@ test("`problemaDoCancelamento`: o credor passa, o devedor nao, e o estado vem de
 
   assert.equal(LIB.problemaDoCancelamento({ emprestimo: ativo, meuId: EU }), null);
   assert.equal(
-    LIB.problemaDoCancelamento({ emprestimo: ativo, meuId: LAIS }),
+    LIB.problemaDoCancelamento({ emprestimo: ativo, meuId: LARA }),
     "nao_sou_o_credor"
   );
   assert.equal(
@@ -3634,7 +3634,7 @@ test("`problemaDoCancelamento`: o credor passa, o devedor nao, e o estado vem de
   assert.equal(
     LIB.problemaDoCancelamento({
       emprestimo: { lender_user_id: EU, status: "settled" },
-      meuId: LAIS,
+      meuId: LARA,
     }),
     "nao_sou_o_credor"
   );
@@ -3775,7 +3775,7 @@ test("A ULTIMA PARCELA QUITA O EMPRESTIMO -- o PATCH da parcela fecha o ciclo", 
   const { status, corpo, sessao } = await mexerNaParcela(
     EU,
     { status: "paid", data_do_pagamento: "2027-01-12" },
-    { mybank_installments: [{ ...PARCELA_DA_LAIS, status: "reported" }] }
+    { mybank_installments: [{ ...PARCELA_DA_LARA, status: "reported" }] }
   );
 
   assert.equal(status, 200);
@@ -3787,7 +3787,7 @@ test("A ULTIMA PARCELA QUITA O EMPRESTIMO -- o PATCH da parcela fecha o ciclo", 
   assert.equal(quitacoes[0].patch.status, "settled");
   // O FILTRO E PELO ID DO EMPRESTIMO. Um UPDATE sem ele alcancaria todo
   // emprestimo que a RLS entrega -- os meus outros, todos quitados de uma vez.
-  assert.deepEqual(quitacoes[0].filtros, [["eq", "id", "loan-lais"]]);
+  assert.deepEqual(quitacoes[0].filtros, [["eq", "id", "loan-lara"]]);
 
   assert.equal(corpo.emprestimo_quitado, true);
   assert.match(corpo.message, /quitado/i);
@@ -3808,10 +3808,10 @@ test("parcela paga com OUTRA ainda pendente NAO quita o emprestimo", async () =>
     { status: "paid" },
     {
       mybank_installments: [
-        { ...PARCELA_DA_LAIS, status: "reported" },
+        { ...PARCELA_DA_LARA, status: "reported" },
         // A 4/24, pendente: a divida continua viva.
         {
-          ...PARCELA_DA_LAIS,
+          ...PARCELA_DA_LARA,
           id: "p4",
           installment_number: 4,
           status: "pending",
@@ -3838,16 +3838,16 @@ test("a releitura da serie e SO deste emprestimo -- parcela de outro nao impede 
     { status: "paid" },
     {
       mybank_loans: [
-        { ...EMPRESTIMO_PARA_A_LAIS },
+        { ...EMPRESTIMO_PARA_A_LARA },
         // Um SEGUNDO emprestimo meu, vivo, com parcela pendente. A RLS entrega
         // as duas linhas: `mybank_installments_select` e por emprestimo meu, nao
         // por serie.
-        { ...EMPRESTIMO_PARA_A_LAIS, id: "loan-geladeira" },
+        { ...EMPRESTIMO_PARA_A_LARA, id: "loan-geladeira" },
       ],
       mybank_installments: [
-        { ...PARCELA_DA_LAIS, status: "reported" },
+        { ...PARCELA_DA_LARA, status: "reported" },
         {
-          ...PARCELA_DA_LAIS,
+          ...PARCELA_DA_LARA,
           id: "p-geladeira",
           loan_id: "loan-geladeira",
           status: "pending",
@@ -3867,7 +3867,7 @@ test("a releitura da serie e SO deste emprestimo -- parcela de outro nao impede 
     (e) => e.tabela === "mybank_loans" && e.verbo === "update"
   );
   assert.equal(quitacoes.length, 1);
-  assert.deepEqual(quitacoes[0].filtros, [["eq", "id", "loan-lais"]]);
+  assert.deepEqual(quitacoes[0].filtros, [["eq", "id", "loan-lara"]]);
 });
 
 test("a quitacao filtrada pela RLS NAO desfaz a baixa, e a resposta nao mente", async () => {
@@ -3875,7 +3875,7 @@ test("a quitacao filtrada pela RLS NAO desfaz a baixa, e a resposta nao mente", 
     EU,
     { status: "paid", data_do_pagamento: "2027-01-12" },
     {
-      mybank_installments: [{ ...PARCELA_DA_LAIS, status: "reported" }],
+      mybank_installments: [{ ...PARCELA_DA_LARA, status: "reported" }],
       // `mybank_loans_update` e `lender_user_id = auth.uid()`: UPDATE que a
       // policy filtra volta 200 com ZERO linha neste app, sem erro e sem
       // SQLSTATE. Sem conferir o `.length` a rota diria "quitado".
@@ -4066,12 +4066,12 @@ const ANTECIPA = await import(
   "../.tmp-emprestimo-do-mybank/app/api/mybank/loans/[id]/antecipacao/route.js"
 );
 
-/** 6 x R$ 100 para a Lais -- o emprestimo da medicao em producao. */
+/** 6 x R$ 100 para a Lara -- o emprestimo da medicao em producao. */
 const EMPRESTIMO_A_ANTECIPAR = {
   id: "loan-antecipa",
   lender_user_id: EU,
   lender_account_id: INVESTIMENTO,
-  borrower_user_id: LAIS,
+  borrower_user_id: LARA,
   description: "Notebook",
   principal: 600,
   installment_count: 6,
@@ -4354,7 +4354,7 @@ test("`problemaDaAntecipacao`: o credor passa, e a devedora nao", () => {
 
   assert.equal(LIB.problemaDaAntecipacao({ ...base, meuId: EU }), null);
   assert.equal(
-    LIB.problemaDaAntecipacao({ ...base, meuId: LAIS }),
+    LIB.problemaDaAntecipacao({ ...base, meuId: LARA }),
     "nao_sou_o_credor"
   );
 });
@@ -4368,7 +4368,7 @@ test("`problemaDaAntecipacao`: a pergunta de credor VEM ANTES do estado", () => 
     assert.equal(
       LIB.problemaDaAntecipacao({
         emprestimo: { ...EMPRESTIMO_A_ANTECIPAR, status: estado },
-        meuId: LAIS,
+        meuId: LARA,
         parcelas: PARCELAS_DO_NOTEBOOK,
         quantas: 2,
       }),
@@ -4501,11 +4501,11 @@ test("`problemaDaAntecipacao`: o CASO A PASSA (a F3 derrubou aquela recusa)", ()
 
   // E o Caso A de quem NAO e o credor continua levando a primeira pergunta. (No
   // Caso A de verdade os dois lados sao a mesma pessoa; este fixture e o
-  // emprestimo de OUTRA pessoa para ela mesma, que a RLS deixa a Lais ler.)
+  // emprestimo de OUTRA pessoa para ela mesma, que a RLS deixa a Lara ler.)
   assert.equal(
     LIB.problemaDaAntecipacao({
       emprestimo: auto,
-      meuId: LAIS,
+      meuId: LARA,
       parcelas: PARCELAS_DO_NOTEBOOK,
       quantas: 2,
     }),
@@ -5149,7 +5149,7 @@ test("antecipar 1 com 2 em aberto NAO quita nada", async () => {
 test("A DEVEDORA LEVA 403, e nada e escrito -- o passo 6 da medicao", async () => {
   const linhas = tabelasDaAntecipacao();
   const { status, corpo, sessao } = await antecipar({
-    quem: LAIS,
+    quem: LARA,
     tabelas: linhas,
   });
 
@@ -5473,7 +5473,7 @@ test("CASO A: previsao de OUTRA pessoa com o mesmo elo NAO serve", async () => {
       previsaoDoAutoAAntecipar(1),
       previsaoDoAutoAAntecipar(2),
       previsaoDoAutoAAntecipar(3),
-      previsaoDoAutoAAntecipar(4, { user_id: LAIS }),
+      previsaoDoAutoAAntecipar(4, { user_id: LARA }),
     ],
   });
 
@@ -5674,7 +5674,7 @@ test("CASO A: antecipar as 4 quita o emprestimo e baixa as 4 previsoes", async (
 
 test("CASO B: nenhuma previsao e tocada -- a rota nem procura por elas", async () => {
   const linhas = tabelasDaAntecipacao({
-    // Uma previsao MINHA com o elo de uma parcela da Lais: se a rota procurasse
+    // Uma previsao MINHA com o elo de uma parcela da Lara: se a rota procurasse
     // previsoes no Caso B, esta seria baixada e o dinheiro contaria duas vezes.
     scheduled_transactions: [
       {
@@ -6152,8 +6152,8 @@ const EMPRESTIMO_A_AJUSTAR = {
   installment_count: 4,
 };
 
-const EMPRESTIMO_DA_LAIS_A_AJUSTAR = {
-  ...EMPRESTIMO_PARA_A_LAIS,
+const EMPRESTIMO_DA_LARA_A_AJUSTAR = {
+  ...EMPRESTIMO_PARA_A_LARA,
   principal: 4000,
   installment_count: 4,
 };
@@ -6246,10 +6246,10 @@ function tabelasDoAjuste(extra = {}) {
 }
 
 /** O Caso B: a mesma serie, e uma agenda minha que NADA aqui pode tocar. */
-function tabelasDoAjusteDaLais(extra = {}) {
+function tabelasDoAjusteDaLara(extra = {}) {
   return tabelas({
-    mybank_loans: [{ ...EMPRESTIMO_DA_LAIS_A_AJUSTAR }],
-    mybank_installments: parcelasDoAjuste("loan-lais").map((p) => ({ ...p })),
+    mybank_loans: [{ ...EMPRESTIMO_DA_LARA_A_AJUSTAR }],
+    mybank_installments: parcelasDoAjuste("loan-lara").map((p) => ({ ...p })),
     scheduled_transactions: [
       { ...PREVISAO_DO_AUTO, id: "prev-aluguel", notes: null, status: "pending" },
       { ...PREVISAO_DO_AUTO, id: "prev-luz", notes: null, status: "pending" },
@@ -6433,9 +6433,9 @@ test("CASO A ativo e sem aviso: so as pendentes sao reescritas, e a PAGA fica", 
 });
 
 test("CASO B ativo e sem aviso: NENHUMA escrita em `scheduled_transactions`", async () => {
-  const linhas = tabelasDoAjusteDaLais();
+  const linhas = tabelasDoAjusteDaLara();
   const { status, corpo, sessao } = await ajustarEmprestimo({
-    loanId: "loan-lais",
+    loanId: "loan-lara",
     corpo: { total: 4600 },
     tabelas: linhas,
   });
@@ -6477,8 +6477,8 @@ test("emprestimo ENCERRADO e 409 nos dois casos, com o status na frase", async (
   for (const [rotulo, estado, loanId, linhas] of [
     ["A/settled", "settled", "loan-auto", () => tabelasDoAjuste()],
     ["A/cancelled", "cancelled", "loan-auto", () => tabelasDoAjuste()],
-    ["B/settled", "settled", "loan-lais", () => tabelasDoAjusteDaLais()],
-    ["B/cancelled", "cancelled", "loan-lais", () => tabelasDoAjusteDaLais()],
+    ["B/settled", "settled", "loan-lara", () => tabelasDoAjusteDaLara()],
+    ["B/cancelled", "cancelled", "loan-lara", () => tabelasDoAjusteDaLara()],
   ]) {
     const tabelasDoCaso = linhas();
     tabelasDoCaso.mybank_loans[0].status = estado;
@@ -6504,7 +6504,7 @@ test("emprestimo ENCERRADO e 409 nos dois casos, com o status na frase", async (
 test("parcela `reported` e 409 nos dois casos, NOMEANDO quais, e nada e escrito", async () => {
   for (const [rotulo, loanId, monta] of [
     ["A", "loan-auto", tabelasDoAjuste],
-    ["B", "loan-lais", tabelasDoAjusteDaLais],
+    ["B", "loan-lara", tabelasDoAjusteDaLara],
   ]) {
     const linhas = monta();
     // A 3 AVISADA: o devedor disse que pagou e o credor nao confirmou.
@@ -7769,7 +7769,7 @@ test("o UPDATE que devolve linha de OUTRO credor nao conta como sucesso", async 
     tabelas: linhas,
     tabela: "mybank_loans",
     muda: () => {
-      emprestimo.lender_user_id = LAIS;
+      emprestimo.lender_user_id = LARA;
     },
   });
 

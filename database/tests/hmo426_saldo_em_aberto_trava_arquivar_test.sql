@@ -107,30 +107,30 @@ END $$;
 -- =====================================================
 -- Fixture: uma viagem de duas pessoas, do jeito que o app grava
 -- =====================================================
--- Helio paga o hotel (R$ 200) e Lais nao paga nada. O trigger
+-- Igor paga o hotel (R$ 200) e Lara nao paga nada. O trigger
 -- `auto_create_group_transaction` rateia igualmente entre os ativos, e grava as
 -- duas partes como 'pending' -- que e o unico valor que o app produz desde a
 -- HMO-425.
 --
---   Helio  pagou 200, deve 100  ->  +100
---   Lais   pagou   0, deve 100  ->  -100
+--   Igor  pagou 200, deve 100  ->  +100
+--   Lara   pagou   0, deve 100  ->  -100
 --
 -- E e ESSA a propriedade do fixture que importa: o grupo esta devendo E as
 -- partes estao pendentes. E o unico estado em que os dois criterios podem ser
 -- distinguidos, e e o estado em que todo grupo do app nasce.
 INSERT INTO auth.users (id, email) VALUES
-  ('26000000-0000-0000-0000-0000000000a1', 'helio@hmo426.local'),
-  ('26000000-0000-0000-0000-0000000000b1', 'lais@hmo426.local');
+  ('26000000-0000-0000-0000-0000000000a1', 'igor@hmo426.local'),
+  ('26000000-0000-0000-0000-0000000000b1', 'lara@hmo426.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
-  ('26000000-0000-0000-0000-0000000000a1', 'Helio', FALSE),
-  ('26000000-0000-0000-0000-0000000000b1', 'Lais',  FALSE);
+  ('26000000-0000-0000-0000-0000000000a1', 'Igor', FALSE),
+  ('26000000-0000-0000-0000-0000000000b1', 'Lara',  FALSE);
 
 INSERT INTO public.expense_groups (id, name, created_by) VALUES
   ('26000000-0000-0000-0000-00000000e001', 'Viagem HMO-426',
    '26000000-0000-0000-0000-0000000000a1');
 
--- O trigger `add_group_creator` ja inseriu Helio como admin; falta a Lais.
+-- O trigger `add_group_creator` ja inseriu Igor como admin; falta a Lara.
 INSERT INTO public.group_members (group_id, user_id, role, status) VALUES
   ('26000000-0000-0000-0000-00000000e001', '26000000-0000-0000-0000-0000000000b1',
    'member', 'active');
@@ -141,7 +141,7 @@ SELECT pg_temp.expect('a viagem tem 2 membros ativos',
 
 INSERT INTO public.financial_accounts (id, user_id, name, account_type, current_balance) VALUES
   ('26000000-0000-0000-0000-0000000000c1', '26000000-0000-0000-0000-0000000000a1',
-   'Conta Helio', 'checking', 1000);
+   'Conta Igor', 'checking', 1000);
 
 -- amount NEGATIVO, como o app grava.
 INSERT INTO public.financial_transactions
@@ -175,12 +175,12 @@ SELECT pg_temp.expect('as 2 partes nascem pending',
 -- =====================================================
 -- 1. GRUPO DEVENDO: a travessa recusa, e os dois criterios CONCORDAM
 -- =====================================================
-SELECT pg_temp.expect_num('Helio tem R$ 100 a receber',
+SELECT pg_temp.expect_num('Igor tem R$ 100 a receber',
   (SELECT net_balance FROM public.group_member_balances
     WHERE group_id = '26000000-0000-0000-0000-00000000e001'
       AND user_id = '26000000-0000-0000-0000-0000000000a1'), 100.00);
 
-SELECT pg_temp.expect_num('Lais deve R$ 100',
+SELECT pg_temp.expect_num('Lara deve R$ 100',
   (SELECT net_balance FROM public.group_member_balances
     WHERE group_id = '26000000-0000-0000-0000-00000000e001'
       AND user_id = '26000000-0000-0000-0000-0000000000b1'), -100.00);
@@ -194,7 +194,7 @@ SELECT pg_temp.expect_bool('criterio ANTIGO: ha parte pendente -> tambem recusav
 -- =====================================================
 -- 2. O ACERTO ZERA O SALDO E AS PARTES CONTINUAM 'pending'
 -- =====================================================
--- E a assercao central desta issue. Lais paga os R$ 100 que deve para o Helio,
+-- E a assercao central desta issue. Lara paga os R$ 100 que deve para o Igor,
 -- pelo mesmo caminho que o app usa (`POST /api/expense-groups/{id}/settlements`
 -- grava em `group_settlements`). Depois disso:
 --
@@ -216,12 +216,12 @@ VALUES
    '26000000-0000-0000-0000-0000000000a1',
    100.00, '26000000-0000-0000-0000-0000000000b1', 'Pix da viagem');
 
-SELECT pg_temp.expect_num('Helio recebeu e ZEROU',
+SELECT pg_temp.expect_num('Igor recebeu e ZEROU',
   (SELECT net_balance FROM public.group_member_balances
     WHERE group_id = '26000000-0000-0000-0000-00000000e001'
       AND user_id = '26000000-0000-0000-0000-0000000000a1'), 0.00);
 
-SELECT pg_temp.expect_num('Lais pagou e ZEROU',
+SELECT pg_temp.expect_num('Lara pagou e ZEROU',
   (SELECT net_balance FROM public.group_member_balances
     WHERE group_id = '26000000-0000-0000-0000-00000000e001'
       AND user_id = '26000000-0000-0000-0000-0000000000b1'), 0.00);
@@ -255,16 +255,16 @@ DELETE FROM public.group_settlements
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = '26000000-0000-0000-0000-0000000000b1';
 
-SELECT pg_temp.expect('a Lais enxerga as 2 linhas de saldo do grupo',
+SELECT pg_temp.expect('a Lara enxerga as 2 linhas de saldo do grupo',
   (SELECT count(*) FROM public.group_member_balances
     WHERE group_id = '26000000-0000-0000-0000-00000000e001'), 2);
 
-SELECT pg_temp.expect_num('e enxerga os R$ 100 que o HELIO tem a receber',
+SELECT pg_temp.expect_num('e enxerga os R$ 100 que o IGOR tem a receber',
   (SELECT net_balance FROM public.group_member_balances
     WHERE group_id = '26000000-0000-0000-0000-00000000e001'
       AND user_id = '26000000-0000-0000-0000-0000000000a1'), 100.00);
 
-SELECT pg_temp.expect_bool('a travessa disparada pela Lais ve o saldo em aberto',
+SELECT pg_temp.expect_bool('a travessa disparada pela Lara ve o saldo em aberto',
   pg_temp.ha_saldo_em_aberto('26000000-0000-0000-0000-00000000e001'), TRUE);
 
 RESET ROLE;

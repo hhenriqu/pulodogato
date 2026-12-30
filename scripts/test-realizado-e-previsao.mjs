@@ -478,7 +478,7 @@ test("media negativa vira zero, nao receita", () => {
 // ---------------------------------------------------------------------------
 
 test("sobra do mes e Receitas menos Despesas, dividida pelos dias que faltam", () => {
-  // O caso do Helio: renda de 28 mil, 8 mil de despesa certa, 27 dias.
+  // O caso do Igor: renda de 28 mil, 8 mil de despesa certa, 27 dias.
   const r = sobraDoMes({
     receitas: 28000,
     despesas: 8000,

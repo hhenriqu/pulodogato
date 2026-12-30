@@ -1,6 +1,6 @@
 /**
- * O ACERTO COM UMA PESSOA (091, RN026.4): "Lais me pagou R$ 500" ou "eu paguei
- * R$ 60 a Lais".
+ * O ACERTO COM UMA PESSOA (091, RN026.4): "Lara me pagou R$ 500" ou "eu paguei
+ * R$ 60 a Lara".
  *
  * Duas escritas, nesta ordem:
  *

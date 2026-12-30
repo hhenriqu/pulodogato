@@ -1,9 +1,9 @@
 -- ===========================================================================
 -- 090 -- OS APELIDOS DA CONTA FIXA: O NOME COM QUE ELA CHEGA DO BANCO
 -- ===========================================================================
--- O pedido (Helio, 17/12/2026): o extrato do Mercado Pago chamou o condominio
+-- O pedido (Igor, 17/12/2026): o extrato do Mercado Pago chamou o condominio
 -- de "Associacao de Proprietarios", o IPTU de "Pref. Braganca Paulista" e o
--- aluguel de "Pix Tiago Donizete de Moraes". Como nenhum tinha o nome nem a
+-- aluguel de "Pix Carlos Pereira Lima". Como nenhum tinha o nome nem a
 -- categoria da conta prevista, os tres foram lancados DE NOVO, e as contas
 -- previstas de 10/12 continuaram em aberto: a mesma despesa no realizado e no
 -- previsto.
@@ -27,7 +27,7 @@ ALTER TABLE public.recurring_rules
   ADD COLUMN IF NOT EXISTS aliases text[] NOT NULL DEFAULT '{}'::text[];
 
 COMMENT ON COLUMN public.recurring_rules.aliases IS
-  'Apelidos da conta fixa (090): nomes com que ela chega do banco ou do conector, ex. "Pix Tiago Donizete de Moraes" para o Aluguel. A importacao e o lancamento reconhecem a conta prevista por eles, em palavras inteiras do nome normalizado (lib/vinculo-da-prevista.ts).';
+  'Apelidos da conta fixa (090): nomes com que ela chega do banco ou do conector, ex. "Pix Carlos Pereira Lima" para o Aluguel. A importacao e o lancamento reconhecem a conta prevista por eles, em palavras inteiras do nome normalizado (lib/vinculo-da-prevista.ts).';
 
 COMMIT;
 

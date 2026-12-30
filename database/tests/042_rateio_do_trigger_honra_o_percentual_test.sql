@@ -131,18 +131,18 @@ END $$;
 -- =====================================================
 -- Fixture: quatro pessoas e cinco grupos, um por caso
 -- =====================================================
--- Helio cria todos os grupos (e entra como admin pelo trigger
+-- Igor cria todos os grupos (e entra como admin pelo trigger
 -- add_group_creator, com `percentage` no DEFAULT 0.00 -- cada caso ajusta a
--- dele). Lais entra em todos; Ivo e Nara so onde o caso precisa de um terceiro.
+-- dele). Lara entra em todos; Ivo e Nara so onde o caso precisa de um terceiro.
 INSERT INTO auth.users (id, email) VALUES
-  ('a3040000-0000-0000-0000-0000000000a1', 'helio304@teste.local'),
-  ('a3040000-0000-0000-0000-0000000000b1', 'lais304@teste.local'),
+  ('a3040000-0000-0000-0000-0000000000a1', 'igor304@teste.local'),
+  ('a3040000-0000-0000-0000-0000000000b1', 'lara304@teste.local'),
   ('a3040000-0000-0000-0000-0000000000c1', 'ivo304@teste.local'),
   ('a3040000-0000-0000-0000-0000000000d1', 'nara304@teste.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
-  ('a3040000-0000-0000-0000-0000000000a1', 'Helio-304', FALSE),
-  ('a3040000-0000-0000-0000-0000000000b1', 'Lais-304',  FALSE),
+  ('a3040000-0000-0000-0000-0000000000a1', 'Igor-304', FALSE),
+  ('a3040000-0000-0000-0000-0000000000b1', 'Lara-304',  FALSE),
   ('a3040000-0000-0000-0000-0000000000c1', 'Ivo-304',   FALSE),
   ('a3040000-0000-0000-0000-0000000000d1', 'Nara-304',  FALSE);
 
@@ -154,7 +154,7 @@ INSERT INTO public.expense_groups (id, name, created_by) VALUES
   ('b3040000-0000-0000-0000-000000000005', 'Tres iguais',  'a3040000-0000-0000-0000-0000000000a1');
 
 INSERT INTO public.financial_accounts (id, user_id, name, account_type, current_balance) VALUES
-  ('c3040000-0000-0000-0000-0000000000a1', 'a3040000-0000-0000-0000-0000000000a1', 'Conta Helio', 'checking', 50000);
+  ('c3040000-0000-0000-0000-0000000000a1', 'a3040000-0000-0000-0000-0000000000a1', 'Conta Igor', 'checking', 50000);
 
 -- --- grupo 1: 70/30, o caso da issue ---------------------------------------
 UPDATE public.group_members SET percentage = 70.00
@@ -202,10 +202,10 @@ SELECT pg_temp.expect_txt('a ligacao 70/30 nasce split_type = percentage',
 
 -- O NUMERO DA ISSUE. Antes da 042 isto media 500.00.
 SELECT pg_temp.expect_num('quem tem 30% deve R$ 300, e nao R$ 500',
-  pg_temp.parte('d3040000-0000-0000-0000-000000000001', 'Lais-304'), 300.00);
+  pg_temp.parte('d3040000-0000-0000-0000-000000000001', 'Lara-304'), 300.00);
 
 SELECT pg_temp.expect_num('quem tem 70% deve R$ 700',
-  pg_temp.parte('d3040000-0000-0000-0000-000000000001', 'Helio-304'), 700.00);
+  pg_temp.parte('d3040000-0000-0000-0000-000000000001', 'Igor-304'), 700.00);
 
 SELECT pg_temp.expect_num('e as duas partes somam a despesa inteira',
   pg_temp.soma('d3040000-0000-0000-0000-000000000001'), 1000.00);
@@ -215,7 +215,7 @@ SELECT pg_temp.expect_num('e as duas partes somam a despesa inteira',
 -- (CASO 8c). Gravar o valor certo com a porcentagem de fachada deixaria a
 -- primeira edicao de valor voltar a cobrar 50/50.
 SELECT pg_temp.expect_num('a porcentagem gravada e 30, nao 50',
-  pg_temp.pct('d3040000-0000-0000-0000-000000000001', 'Lais-304'), 30.00);
+  pg_temp.pct('d3040000-0000-0000-0000-000000000001', 'Lara-304'), 30.00);
 
 -- =====================================================
 -- CASO 2: grupo legado, sem divisao configurada -> IGUAL
@@ -231,7 +231,7 @@ SELECT pg_temp.expect_txt('sem divisao configurada a ligacao continua equal',
   pg_temp.tipo('d3040000-0000-0000-0000-000000000002'), 'equal');
 
 SELECT pg_temp.expect_num('e cada um paga metade (o calculate_equal_split fez a conta)',
-  pg_temp.parte('d3040000-0000-0000-0000-000000000002', 'Lais-304'), 500.00);
+  pg_temp.parte('d3040000-0000-0000-0000-000000000002', 'Lara-304'), 500.00);
 
 SELECT pg_temp.expect_num('somando a despesa inteira',
   pg_temp.soma('d3040000-0000-0000-0000-000000000002'), 1000.00);
@@ -251,7 +251,7 @@ SELECT pg_temp.expect_txt('percentage NULL cai no degrau do 0/0 e fica equal',
   pg_temp.tipo('d3040000-0000-0000-0000-000000000003'), 'equal');
 
 SELECT pg_temp.expect_num('com percentage NULL cada um paga metade',
-  pg_temp.parte('d3040000-0000-0000-0000-000000000003', 'Lais-304'), 250.00);
+  pg_temp.parte('d3040000-0000-0000-0000-000000000003', 'Lara-304'), 250.00);
 
 -- =====================================================
 -- CASO 4: a soma que NAO fecha 100 (70 + 27)
@@ -265,10 +265,10 @@ SELECT pg_temp.lancar(
   'Internet', -1000.00);
 
 SELECT pg_temp.expect_num('peso 70 de uma soma 97 da 721,65 (e nao 700)',
-  pg_temp.parte('d3040000-0000-0000-0000-000000000004', 'Helio-304'), 721.65);
+  pg_temp.parte('d3040000-0000-0000-0000-000000000004', 'Igor-304'), 721.65);
 
 SELECT pg_temp.expect_num('peso 27 de uma soma 97 da 278,35 (e nao 270)',
-  pg_temp.parte('d3040000-0000-0000-0000-000000000004', 'Lais-304'), 278.35);
+  pg_temp.parte('d3040000-0000-0000-0000-000000000004', 'Lara-304'), 278.35);
 
 -- A assercao que separa esta decisao da outra: tratar 70 como "70 de 100"
 -- deixaria R$ 30 sem dono e esta soma daria 970.
@@ -338,7 +338,7 @@ SELECT pg_temp.expect_num('com a percentage no piso de 0,01 que o CHECK exige',
   pg_temp.pct('d3040000-0000-0000-0000-000000000006', 'Ivo-304'), 0.01);
 
 SELECT pg_temp.expect_num('e os outros dois dividem os R$ 100 inteiros',
-  pg_temp.parte('d3040000-0000-0000-0000-000000000006', 'Lais-304'), 50.00);
+  pg_temp.parte('d3040000-0000-0000-0000-000000000006', 'Lara-304'), 50.00);
 
 SELECT pg_temp.expect_num('a soma continua exata com um peso zero no meio',
   pg_temp.soma('d3040000-0000-0000-0000-000000000006'), 100.00);
@@ -358,20 +358,20 @@ SELECT pg_temp.expect_num('a soma continua exata com um peso zero no meio',
 DO $$
 DECLARE
   v_total_cents BIGINT := 100000;   -- R$ 1.000,00, a despesa do CASO 1
-  v_previsto_lais BIGINT;
-  v_realizado_lais NUMERIC;
+  v_previsto_lara BIGINT;
+  v_realizado_lara NUMERIC;
 BEGIN
   -- A conta do lado previsto, com os pesos 70 e 30 (soma 100).
-  v_previsto_lais := (v_total_cents * 30) / 100;
+  v_previsto_lara := (v_total_cents * 30) / 100;
 
-  SELECT ROUND(pg_temp.parte('d3040000-0000-0000-0000-000000000001', 'Lais-304') * 100)
-    INTO v_realizado_lais;
+  SELECT ROUND(pg_temp.parte('d3040000-0000-0000-0000-000000000001', 'Lara-304') * 100)
+    INTO v_realizado_lara;
 
-  IF v_realizado_lais IS DISTINCT FROM v_previsto_lais::numeric THEN
+  IF v_realizado_lara IS DISTINCT FROM v_previsto_lara::numeric THEN
     RAISE EXCEPTION 'FALHA: previsto e realizado discordam na mesma conta -> previsto % centavos, realizado %',
-      v_previsto_lais, v_realizado_lais;
+      v_previsto_lara, v_realizado_lara;
   END IF;
-  RAISE NOTICE 'ok: previsto e realizado dizem o mesmo numero (% centavos)', v_previsto_lais;
+  RAISE NOTICE 'ok: previsto e realizado dizem o mesmo numero (% centavos)', v_previsto_lara;
 END $$;
 
 -- =====================================================
@@ -449,10 +449,10 @@ UPDATE public.financial_transactions SET amount = -2000.00
  WHERE id = 'd3040000-0000-0000-0000-000000000007';
 
 SELECT pg_temp.expect_num('dobrar a despesa 70/30 leva a parte de 30% para 600',
-  pg_temp.parte('d3040000-0000-0000-0000-000000000007', 'Lais-304'), 600.00);
+  pg_temp.parte('d3040000-0000-0000-0000-000000000007', 'Lara-304'), 600.00);
 
 SELECT pg_temp.expect_num('e a de 70% para 1400',
-  pg_temp.parte('d3040000-0000-0000-0000-000000000007', 'Helio-304'), 1400.00);
+  pg_temp.parte('d3040000-0000-0000-0000-000000000007', 'Igor-304'), 1400.00);
 
 SELECT pg_temp.expect_num('somando a despesa nova inteira',
   pg_temp.soma('d3040000-0000-0000-0000-000000000007'), 2000.00);

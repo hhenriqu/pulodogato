@@ -123,13 +123,13 @@ test("telefone curto ou longo demais e recusado", () => {
 // ---------------------------------------------------------------------------
 
 test("email vai para minusculas e perde espaco em volta", () => {
-  assert.equal(emailCanonico("  Helio@Example.COM "), "helio@example.com");
+  assert.equal(emailCanonico("  Igor@Example.COM "), "igor@example.com");
 });
 
 test("email sem dominio ou sem arroba e recusado", () => {
-  assert.equal(emailCanonico("helio@example"), null);
-  assert.equal(emailCanonico("helio.example.com"), null);
-  assert.equal(emailCanonico("helio@ example.com"), null);
+  assert.equal(emailCanonico("igor@example"), null);
+  assert.equal(emailCanonico("igor.example.com"), null);
+  assert.equal(emailCanonico("igor@ example.com"), null);
 });
 
 test("email acima de 77 caracteres e recusado", () => {
@@ -206,8 +206,8 @@ test("telefone e formatado com DDD e traco, e copiado em E.164", () => {
 
 test("email e chave aleatoria aparecem como estao", () => {
   assert.equal(
-    formatarChavePix("helio@example.com", "email"),
-    "helio@example.com"
+    formatarChavePix("igor@example.com", "email"),
+    "igor@example.com"
   );
   const uuid = "e7f4b1c2-3a5d-4e6f-8901-23456789abcd";
   assert.equal(formatarChavePix(uuid, "aleatoria"), uuid);
@@ -280,7 +280,7 @@ test("o valor entra no campo 54 e o CRC continua batendo", () => {
   const codigo = codigoPixCopiaECola({
     chave: "52998224725",
     valor: 250,
-    nome: "Helio",
+    nome: "Igor",
   });
   assert.ok(codigo.includes("5406250.00"), codigo);
   // A chave CRUA, como o banco aceita -- nunca a formatada da tela.
@@ -296,8 +296,8 @@ test("o valor entra no campo 54 e o CRC continua batendo", () => {
 });
 
 test("nome com acento e emoji vira ASCII; sem nome vai o rotulo do padrao", () => {
-  const codigo = codigoPixCopiaECola({ chave: "a@b.co", valor: 10, nome: "Letícia 🌸" });
-  assert.ok(codigo.includes("5907Leticia"), codigo);
+  const codigo = codigoPixCopiaECola({ chave: "a@b.co", valor: 10, nome: "Luciana 🌸" });
+  assert.ok(codigo.includes("5907Luciana"), codigo);
   const longo = codigoPixCopiaECola({ chave: "a@b.co", nome: "Maria Aparecida dos Santos Oliveira" });
   assert.ok(longo.includes("5925Maria Aparecida dos Sant"), longo);
   const semNome = codigoPixCopiaECola({ chave: "a@b.co", nome: "  " });

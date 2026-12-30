@@ -46,13 +46,13 @@ SELECT pg_temp.expect('coluna e NOT NULL',
   1);
 
 UPDATE public.recurring_rules
-   SET aliases = ARRAY['Pix Tiago Donizete de Moraes']
+   SET aliases = ARRAY['Pix Carlos Pereira Lima']
  WHERE id = 'e9000000-0000-0000-0000-0000000000a1';
 
 SELECT pg_temp.expect('o apelido foi gravado',
   (SELECT count(*) FROM public.recurring_rules
     WHERE id = 'e9000000-0000-0000-0000-0000000000a1'
-      AND 'Pix Tiago Donizete de Moraes' = ANY (aliases)),
+      AND 'Pix Carlos Pereira Lima' = ANY (aliases)),
   1);
 
 DO $$

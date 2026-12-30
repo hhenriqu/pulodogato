@@ -135,7 +135,7 @@ export interface ContaDaTransferencia {
  *   essa linha entraria na fatura do mes cobrando algo que nao foi comprado.
  * - `destino_e_cartao`: o cartao so recebe dinheiro pelo pagamento da fatura.
  *   "Contas que sao de uma fatura de cartao nao podem ser pagas avulsas,
- *   apenas com pagamento da fatura do cartao" (Helio, 24/10/2026). Ate aqui o
+ *   apenas com pagamento da fatura do cartao" (Igor, 24/10/2026). Ate aqui o
  *   cartao valia como destino ("quem adianta dinheiro para o cartao esta
  *   quitando divida"), e era esse o pagamento POR FORA: a transferencia
  *   avulsa baixava a divida do cartao e a fatura continuava em aberto, sem

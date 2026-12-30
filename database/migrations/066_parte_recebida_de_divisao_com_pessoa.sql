@@ -1,9 +1,9 @@
 -- ===========================================================================
 -- 066 -- A PARTE DA DIVISAO COM PESSOA CHEGA A QUEM A RECEBE
 -- ===========================================================================
--- O sintoma, medido em producao em 22/10/2026: a Lais lancou "Agropecuaria"
--- R$ 79,86 e dividiu com o Helio "como pessoa" (sem grupo), 90% dele. A parte
--- do Helio esta gravada (`expense_splits`, R$ 71,87, `pending`) e ele nao a ve
+-- O sintoma, medido em producao em 22/10/2026: a Lara lancou "Agropecuaria"
+-- R$ 79,86 e dividiu com o Igor "como pessoa" (sem grupo), 90% dele. A parte
+-- do Igor esta gravada (`expense_splits`, R$ 71,87, `pending`) e ele nao a ve
 -- em tela nenhuma nem em total nenhum.
 --
 -- A CAUSA
@@ -14,7 +14,7 @@
 -- `group_id`) era recebido pela tela de aprovacao, que saiu na HMO-425 -- e
 -- nenhuma leitura de realizado le `expense_splits` do lado do participante.
 --
--- Decisao de produto (Helio, 22/10/2026, "A ajustada"): a divisao com pessoa
+-- Decisao de produto (Igor, 22/10/2026, "A ajustada"): a divisao com pessoa
 -- FICA, inclusive entre quem tem grupo em comum (a familia divide coisas entre
 -- os tres no grupo Casa e coisas so em par), e a parte recebida aparece para
 -- quem a recebe, no mesmo formato da parte de grupo, e entra nos totais dele.
@@ -37,9 +37,9 @@
 -- ---------------------------------------------------------
 -- A view e `security_invoker`, e a despesa e uma linha PESSOAL de quem pagou:
 -- a policy de SELECT de `financial_transactions` (002) e `user_id = auth.uid()
--- OR (group_id IS NOT NULL AND is_group_member(group_id))`, entao o Helio nao
--- le a "Agropecuaria" da Lais e o JOIN nao devolveria nada. Abrir a policy
--- para o participante faria a linha INTEIRA da Lais aparecer em toda consulta
+-- OR (group_id IS NOT NULL AND is_group_member(group_id))`, entao o Igor nao
+-- le a "Agropecuaria" da Lara e o JOIN nao devolveria nada. Abrir a policy
+-- para o participante faria a linha INTEIRA da Lara aparecer em toda consulta
 -- de lancamentos que confia na RLS sem filtrar `user_id` -- a despesa dela na
 -- lista dele como se fosse dele. E a policy de `expense_splits` ja le
 -- `financial_transactions`, entao a volta criaria recursao de policy.

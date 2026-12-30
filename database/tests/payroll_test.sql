@@ -85,7 +85,7 @@ INSERT INTO auth.users (id, email) VALUES
   ('22222222-0000-0000-0000-000000000012', 'z@folha.local');
 
 INSERT INTO public.profiles (id, full_name) VALUES
-  ('11111111-0000-0000-0000-000000000012', 'Helio'),
+  ('11111111-0000-0000-0000-000000000012', 'Igor'),
   ('22222222-0000-0000-0000-000000000012', 'Zeca');
 
 INSERT INTO public.financial_accounts (id, user_id, name, account_type) VALUES
@@ -117,7 +117,7 @@ DECLARE
 BEGIN
   v_id := public.register_payroll(
     '2026-03-01'::date,
-    'H. Moraes Tecnologia',
+    'Igor Silva Tecnologia',
     5000.00,
     'aacc0000-0000-0000-0000-000000000012',
     'cc000000-0000-0000-0000-000000000012',
@@ -184,7 +184,7 @@ $sql$); END $$;
 -- Sem o UNIQUE, lancar de novo dobraria a renda de marco.
 DO $$ BEGIN PERFORM pg_temp.expect_erro('mesmo mes + mesmo empregador e barrado', $sql$
   SELECT public.register_payroll(
-    '2026-03-20'::date, 'H. Moraes Tecnologia', 5000.00,
+    '2026-03-20'::date, 'Igor Silva Tecnologia', 5000.00,
     'aacc0000-0000-0000-0000-000000000012',
     'cc000000-0000-0000-0000-000000000012',
     (SELECT id FROM public.financial_services WHERE name = 'personal_finance' LIMIT 1),
@@ -215,7 +215,7 @@ END $$;
 -- zero e um gasto que ninguem fez.
 DO $$ BEGIN PERFORM pg_temp.expect_erro('desconto maior que o bruto e recusado', $sql$
   SELECT public.register_payroll(
-    '2026-05-01'::date, 'H. Moraes Tecnologia', 5000.00,
+    '2026-05-01'::date, 'Igor Silva Tecnologia', 5000.00,
     'aacc0000-0000-0000-0000-000000000012',
     'cc000000-0000-0000-0000-000000000012',
     (SELECT id FROM public.financial_services WHERE name = 'personal_finance' LIMIT 1),

@@ -9,7 +9,7 @@
 // por tras: /dashboard/trading mostra `EmDesenvolvimento`. Nao e divida tecnica
 // comum -- e promessa comercial com preco ao lado, numa pagina publica.
 //
-// A decisao de produto (Helio, 30/09) foi marcar o recurso como "em breve", e
+// A decisao de produto (Igor, 30/09) foi marcar o recurso como "em breve", e
 // NAO construi-lo: recomendacao de compra e venda e atividade regulada pela
 // CVM. Esta lista mexe no rotulo, nunca no recurso.
 //
@@ -31,7 +31,7 @@ import { PlanConfig, PlanFeature } from "@/types/subscription";
  * construido, nao um rotulo mais simpatico.
  *
  * ESCOPO: a HMO-198 tratou `trading_signals`, que era o unico com decisao
- * explicita do Helio. O mesmo mapa anuncia outros recursos que tambem nao
+ * explicita do Igor. O mesmo mapa anuncia outros recursos que tambem nao
  * encontrei construidos (portfolio_analysis, advanced_charts, api_access,
  * investment_alerts, multiple_portfolios, real_time_data, advanced_analytics,
  * white_label). Auditar a lista inteira e outra issue -- nao inclua nada aqui

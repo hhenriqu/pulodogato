@@ -1,6 +1,6 @@
 # Banco de dados
 
-Projeto Supabase: `odxqjvtxsioksguuevqm`.
+Projeto Supabase: `<ref-de-producao>`.
 
 ```
 database/
@@ -292,7 +292,7 @@ esta no baseline.
   O que este caminho ainda **nao** cobre: linha `is_active = FALSE` que nao seja
   a categoria de transferencia fica invisivel para as duas policies de leitura.
   So a opcao 1 da HMO-127 (uma policy `FOR SELECT TO paperclip_ro`, que e DDL do
-  Helio) fecharia tambem esse resto.
+  Igor) fecharia tambem esse resto.
 
 ---
 
@@ -348,7 +348,7 @@ quebrar telas do app. Sequencia segura:
 
 ## Backup
 
-**Nao ha backup automatico deste repositorio.** Decisao do Helio em 18/09/2026
+**Nao ha backup automatico deste repositorio.** Decisao do Igor em 18/09/2026
 (HMO-121): o PITR do Supabase fica desligado e o dump diario em CI foi removido,
 para nao exigir os secrets de producao. O que existe hoje e so o backup diario do
 plano Free do Supabase — retencao curta, e nao e testado por ninguem.

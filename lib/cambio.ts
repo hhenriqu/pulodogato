@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // O CAMBIO DO DIA DA COMPRA (HMO-182, metade de app do item 3 da HMO-138)
 // ---------------------------------------------------------------------------
-// A migration 026 gravou a decisao do Helio no schema. Este modulo e a metade
+// A migration 026 gravou a decisao do Igor no schema. Este modulo e a metade
 // que roda antes do banco, e existe por um motivo concreto: a 026 pos um CHECK
 // que CRUZA duas colunas, e uma delas o app ja escrevia.
 //

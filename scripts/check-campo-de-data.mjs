@@ -120,7 +120,7 @@ const PERMITIDO = "components/ui/campo-de-data.tsx";
  * linha antes de confirmar (issue #447, app/(dashboard)/dashboard/statements).
  *
  * 19 -> 21: a tela de uma pessoa (091, app/(dashboard)/dashboard/pessoas/[id])
- * tem a data do acerto ("Lais me pagou") e a de "Lais pagou por mim".
+ * tem a data do acerto ("Lara me pagou") e a de "Lara pagou por mim".
  */
 const CHAMADAS_ESPERADAS = 21;
 

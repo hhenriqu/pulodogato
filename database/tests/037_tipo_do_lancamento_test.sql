@@ -81,10 +81,10 @@ END $$;
 -- e o que este teste precisa e de uma de cada lado.
 
 INSERT INTO auth.users (id, email) VALUES
-  ('d7000000-0000-0000-0000-000000000181', 'helio-181@teste.local');
+  ('d7000000-0000-0000-0000-000000000181', 'igor-181@teste.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
-  ('d7000000-0000-0000-0000-000000000181', 'Helio 181', FALSE);
+  ('d7000000-0000-0000-0000-000000000181', 'Igor 181', FALSE);
 
 INSERT INTO public.financial_accounts
   (id, user_id, name, account_type, current_balance)

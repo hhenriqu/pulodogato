@@ -150,7 +150,7 @@ interface StatementEntry {
   // Pix de/para o proprio titular, ou dinheiro reservado no mesmo banco:
   // sugere lancar como transferencia entre contas.
   transfer_hint?: "titular" | "reserva" | null;
-  // A conta prevista que a linha parece pagar (090): "Pix Tiago..." e o
+  // A conta prevista que a linha parece pagar (090): "Pix Carlos..." e o
   // Aluguel. `by_alias` quando foi reconhecida pelo nome guardado na conta fixa.
   scheduled_match?: {
     id: string;

@@ -55,13 +55,13 @@ test("a identidade da parte: user_id de quem tem conta, a linha de quem nao tem"
 });
 
 test("o nome na tela: o perfil para quem tem conta, display_name para quem nao tem", () => {
-  assert.equal(nomeDoMembro({ user_id: "u1", display_name: "ignorado" }, "Lais"), "Lais");
+  assert.equal(nomeDoMembro({ user_id: "u1", display_name: "ignorado" }, "Lara"), "Lara");
   assert.equal(nomeDoMembro({ user_id: "u1" }, null), null);
   assert.equal(nomeDoMembro({ user_id: null, display_name: "Joao" }), "Joao");
 });
 
 test("o perfil de fachada tem id nulo, para nenhuma comparacao com o usuario logado dar verdadeiro", () => {
-  const perfil = { id: "u1", full_name: "Lais", avatar_url: null };
+  const perfil = { id: "u1", full_name: "Lara", avatar_url: null };
   assert.equal(membroParaATela({ user_id: "u1" }, perfil), perfil);
   assert.deepEqual(membroParaATela({ user_id: null, display_name: "Joao" }, null), {
     id: null,

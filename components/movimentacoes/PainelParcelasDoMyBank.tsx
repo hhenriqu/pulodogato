@@ -1,7 +1,7 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// A PARCELA CHEIA DO MYBANK NA ABA DESPESAS -- decisao do Helio, 07/11/2026
+// A PARCELA CHEIA DO MYBANK NA ABA DESPESAS -- decisao do Igor, 07/11/2026
 // ---------------------------------------------------------------------------
 // "Em despesas nao aparece como despesa o quanto ela tem que pagar ao mybank."
 // A aba Despesas de quem pegou mostra so o JURO (RN021.6), e um emprestimo sem

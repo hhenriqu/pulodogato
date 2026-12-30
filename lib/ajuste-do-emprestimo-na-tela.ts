@@ -81,7 +81,7 @@
 // ----------------------------------------------------------------------
 // As duas leituras valem o mesmo quando a fiacao esta certa, e e justamente por
 // isso que a previa le a RESPOSTA da funcao: o "emprestado fica parado" e a
-// decisao da HMO-478 (opcao A, confirmada pelo Helio), e quem a cumpre e
+// decisao da HMO-478 (opcao A, confirmada pelo Igor), e quem a cumpre e
 // `juroDepoisDoAjuste`, que recebe o `principal` e o devolve intacto. Lendo
 // `emprestimo.principal` direto, a tela diria "parado" mesmo no dia em que
 // aquela funcao passasse a mover o principal -- a previa viraria uma afirmacao

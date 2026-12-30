@@ -102,7 +102,7 @@
 -- tipo?" sozinha responde 0 tanto quando esta tudo certo quanto quando a sessao
 -- nao enxerga a tabela -- `financial_transactions` tem RLS, e a credencial
 -- `paperclip_ro` le ZERO LINHA dela. A conferencia passa VAZIA, parecendo a
--- resposta boa. Quem roda isto e o Helio, no SQL Editor:
+-- resposta boa. Quem roda isto e o Igor, no SQL Editor:
 --
 --   SELECT count(*) AS total,
 --          count(*) FILTER (WHERE transaction_type IS NULL) AS sem_tipo
@@ -125,7 +125,7 @@ BEGIN;
 -- ---------------------------------------------------------------------------
 -- Nao e desconfianca da 037: e que SET NOT NULL varre a tabela inteira e aborta
 -- a migration se achar UMA linha nula, e o unico lugar do mundo onde isso pode
--- acontecer e o banco do Helio -- onde ninguem pode medir antes por causa da
+-- acontecer e o banco do Igor -- onde ninguem pode medir antes por causa da
 -- RLS (ver a CONFERENCIA acima). A funcao e idempotente pelo
 -- `WHERE transaction_type IS NULL` de dentro dela, entao no caso esperado este
 -- passo e um no-op que custa um scan.
@@ -177,4 +177,4 @@ COMMIT;
 --
 -- Tem de sair 'NO'. Esta consulta funciona pela credencial RO: ela le o
 -- catalogo, nao a tabela, e catalogo nao tem RLS -- diferente da conferencia de
--- `sem_tipo` ali em cima, que precisa do Helio.
+-- `sem_tipo` ali em cima, que precisa do Igor.

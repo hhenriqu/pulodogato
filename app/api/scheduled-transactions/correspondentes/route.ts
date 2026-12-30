@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ scheduled: [], already_linked: true });
     }
 
-    // Com os apelidos da conta fixa (090): o "Pix Tiago..." que ja foi fundido
+    // Com os apelidos da conta fixa (090): o "Pix Carlos..." que ja foi fundido
     // uma vez com o Aluguel e reconhecido pelo nome.
     const previstas = await previstasEmAbertoEmVoltaDe(
       supabase,

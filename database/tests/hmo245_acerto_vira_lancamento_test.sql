@@ -68,9 +68,9 @@ BEGIN
 END $$;
 
 -- =====================================================
--- Fixture: o hotel da Ana, rateado com a Bia
+-- Fixture: o hotel da Ana, rateado com a Bel
 -- =====================================================
--- Ana paga o hotel de R$ 400 na conta dela. O trigger rateia 200/200. A Bia
+-- Ana paga o hotel de R$ 400 na conta dela. O trigger rateia 200/200. A Bel
 -- deve R$ 200 a Ana, e e esse o Pix que as duas secoes seguintes registram.
 --
 -- Cada uma tem DUAS contas correntes e um cartao: a segunda conta prova que o
@@ -78,11 +78,11 @@ END $$;
 -- id), e o cartao e o controle da recusa.
 INSERT INTO auth.users (id, email) VALUES
   ('aaaaaaaa-0000-0000-0000-00000000a001', 'ana@acerto.local'),
-  ('bbbbbbbb-0000-0000-0000-00000000b001', 'bia@acerto.local');
+  ('bbbbbbbb-0000-0000-0000-00000000b001', 'bel@acerto.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
   ('aaaaaaaa-0000-0000-0000-00000000a001', 'Ana', FALSE),
-  ('bbbbbbbb-0000-0000-0000-00000000b001', 'Bia', FALSE);
+  ('bbbbbbbb-0000-0000-0000-00000000b001', 'Bel', FALSE);
 
 INSERT INTO public.expense_groups (id, name, created_by) VALUES
   ('99999999-0000-0000-0000-000000000001', 'Viagem',
@@ -101,9 +101,9 @@ INSERT INTO public.financial_accounts
   ('f0000000-0000-0000-0000-0000000000a2',
    'aaaaaaaa-0000-0000-0000-00000000a001', 'Poupanca Ana', 'savings', 0),
   ('f0000000-0000-0000-0000-0000000000b1',
-   'bbbbbbbb-0000-0000-0000-00000000b001', 'Conta Bia', 'checking', 1000),
+   'bbbbbbbb-0000-0000-0000-00000000b001', 'Conta Bel', 'checking', 1000),
   ('f0000000-0000-0000-0000-0000000000b2',
-   'bbbbbbbb-0000-0000-0000-00000000b001', 'Cartao Bia', 'credit_card', 0);
+   'bbbbbbbb-0000-0000-0000-00000000b001', 'Cartao Bel', 'credit_card', 0);
 
 INSERT INTO public.financial_transactions
   (id, user_id, account_id, service_id, category_id, group_id, description,
@@ -121,7 +121,7 @@ SELECT '70000000-0000-0000-0000-0000000000a1',
 -- ela que a SECAO 6 mede.
 UPDATE public.group_expense_splits SET status = 'approved';
 
-SELECT pg_temp.expect_num('fixture: a Bia deve R$ 200 a Ana',
+SELECT pg_temp.expect_num('fixture: a Bel deve R$ 200 a Ana',
   (SELECT -net_balance FROM public.group_member_balances
     WHERE group_id = '99999999-0000-0000-0000-000000000001'
       AND user_id = 'bbbbbbbb-0000-0000-0000-00000000b001'), 200.00);
@@ -130,14 +130,14 @@ SELECT pg_temp.expect_num('fixture: a conta da Ana ja sentiu o hotel inteiro',
   (SELECT current_balance FROM public.financial_accounts
     WHERE id = 'f0000000-0000-0000-0000-0000000000a1'), 600.00);
 
-SELECT pg_temp.expect_num('fixture: a conta da Bia nao sentiu nada ainda',
+SELECT pg_temp.expect_num('fixture: a conta da Bel nao sentiu nada ainda',
   (SELECT current_balance FROM public.financial_accounts
     WHERE id = 'f0000000-0000-0000-0000-0000000000b1'), 1000.00);
 
 -- =====================================================
--- SECAO 1: a Bia registra que PAGOU -- a conta dela diminui
+-- SECAO 1: a Bel registra que PAGOU -- a conta dela diminui
 -- =====================================================
--- Exatamente o que a rota faz, na sessao da Bia: a quitacao, depois a perna.
+-- Exatamente o que a rota faz, na sessao da Bel: a quitacao, depois a perna.
 -- A categoria reservada nasce aqui tambem (a 036 deu a policy de INSERT por
 -- usuario) -- sem ela, `category_id NOT NULL` barraria a perna, e esse e um dos
 -- modos de falha que so aparecem com RLS de verdade.
@@ -180,13 +180,13 @@ SELECT '70000000-0000-0000-0000-0000000000b1',
 
 RESET ROLE;
 
-SELECT pg_temp.expect_num('DEPOIS: a conta da Bia caiu de 1000 para 800',
+SELECT pg_temp.expect_num('DEPOIS: a conta da Bel caiu de 1000 para 800',
   (SELECT current_balance FROM public.financial_accounts
     WHERE id = 'f0000000-0000-0000-0000-0000000000b1'), 800.00);
 
 -- O outro lado da mesma secao: a divida zerou. Zerar a divida SEM mexer na
 -- conta e o comportamento antigo, e e por isso que as duas medidas vivem juntas.
-SELECT pg_temp.expect_num('DEPOIS: a Bia nao deve mais nada',
+SELECT pg_temp.expect_num('DEPOIS: a Bel nao deve mais nada',
   (SELECT net_balance FROM public.group_member_balances
     WHERE group_id = '99999999-0000-0000-0000-000000000001'
       AND user_id = 'bbbbbbbb-0000-0000-0000-00000000b001'), 0.00);
@@ -194,7 +194,7 @@ SELECT pg_temp.expect_num('DEPOIS: a Bia nao deve mais nada',
 -- A conta NAO escolhida nao se mexeu. Sem esta linha, um `account_id` ignorado
 -- pela rota passaria verde: todas as medidas acima fecham igual se a perna cair
 -- em qualquer conta da pessoa.
-SELECT pg_temp.expect_num('a outra conta da Bia (o cartao) continua em zero',
+SELECT pg_temp.expect_num('a outra conta da Bel (o cartao) continua em zero',
   (SELECT current_balance FROM public.financial_accounts
     WHERE id = 'f0000000-0000-0000-0000-0000000000b2'), 0.00);
 
@@ -235,7 +235,7 @@ SELECT '70000000-0000-0000-0000-0000000000a2',
        (SELECT id FROM public.financial_services WHERE name = 'personal_finance'),
        'c0000000-0000-0000-0000-0000000000a1',
        NULL, FALSE,
-       'Acerto de grupo — Bia me pagou (Viagem)',
+       'Acerto de grupo — Bel me pagou (Viagem)',
        50.00, CURRENT_DATE, 'transfer',
        'acerto:a0000000-0000-0000-0000-0000000000a1';
 
@@ -307,9 +307,9 @@ BEGIN
          'f0000000-0000-0000-0000-0000000000a1',
          (SELECT id FROM public.financial_services WHERE name = 'personal_finance'),
          'c0000000-0000-0000-0000-0000000000b1',
-         'A perna da Ana, escrita pela Bia', 200.00, CURRENT_DATE, 'transfer';
+         'A perna da Ana, escrita pela Bel', 200.00, CURRENT_DATE, 'transfer';
 
-  RAISE EXCEPTION 'FALHA: a Bia conseguiu lancar na conta da Ana -- a RLS de financial_transactions nao esta protegendo a conta alheia';
+  RAISE EXCEPTION 'FALHA: a Bel conseguiu lancar na conta da Ana -- a RLS de financial_transactions nao esta protegendo a conta alheia';
 EXCEPTION
   WHEN insufficient_privilege THEN
     RAISE NOTICE 'ok: a RLS recusou a perna da contraparte (42501) -- e por isso que a F12 e outra fase';
@@ -337,7 +337,7 @@ DELETE FROM public.group_settlements
 
 RESET ROLE;
 
-SELECT pg_temp.expect_num('desfeito: a conta da Bia voltou a 1000',
+SELECT pg_temp.expect_num('desfeito: a conta da Bel voltou a 1000',
   (SELECT current_balance FROM public.financial_accounts
     WHERE id = 'f0000000-0000-0000-0000-0000000000b1'), 1000.00);
 
@@ -397,7 +397,7 @@ SELECT pg_temp.expect_num('com `transfer`, o resultado do mes da Ana e o hotel i
 -- mais --, o painel da Ana passa a somar o reembolso como receita e o mes dela
 -- fecha R$ 50 melhor do que foi. Em cima de um acerto que cobrisse a divida
 -- inteira de 200, o mes dela iria a -200: o hotel de 400 apareceria custando a
--- parte da Bia a menos, e sem nada na tela dizendo que foi reembolso e nao
+-- parte da Bel a menos, e sem nada na tela dizendo que foi reembolso e nao
 -- desconto.
 SAVEPOINT tipo_income;
 
@@ -429,6 +429,6 @@ SELECT pg_temp.expect('a perna esta na lista de lancamentos da Ana',
 SELECT pg_temp.expect_text('e ela diz de quem veio',
   (SELECT description FROM public.financial_transactions
     WHERE notes = 'acerto:a0000000-0000-0000-0000-0000000000a1'),
-  'Acerto de grupo — Bia me pagou (Viagem)');
+  'Acerto de grupo — Bel me pagou (Viagem)');
 
 ROLLBACK;

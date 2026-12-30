@@ -284,8 +284,8 @@ const umd = (pacote, arquivo) =>
 
 // --- os fixtures -------------------------------------------------------------
 
-const LAIS = "22222222-0000-0000-0000-000000000002";
-const BIA = "33333333-0000-0000-0000-000000000003";
+const LARA = "22222222-0000-0000-0000-000000000002";
+const BEL = "33333333-0000-0000-0000-000000000003";
 const CASA = "aaaaaaaa-0000-0000-0000-00000000000a";
 const VIAGEM = "bbbbbbbb-0000-0000-0000-00000000000b";
 
@@ -334,8 +334,8 @@ window.AVISOS = [];
 // literal: eles sao const do .mjs, e la fora a pagina nao os alcanca. As
 // assercoes do lado node montam os seletores com estes mesmos valores, entao uma
 // divergencia aqui apareceria como elemento nao encontrado -- nao como id errado.
-const LAIS = ${JSON.stringify(LAIS)};
-const BIA = ${JSON.stringify(BIA)};
+const LARA = ${JSON.stringify(LARA)};
+const BEL = ${JSON.stringify(BEL)};
 const CASA = ${JSON.stringify(CASA)};
 const VIAGEM = ${JSON.stringify(VIAGEM)};
 
@@ -433,10 +433,10 @@ try {
 // =============================================================================
 // CASO A -- OS 508,42 DA ISSUE: duas pessoas, um grupo, com nome e valor
 // =============================================================================
-// O numero da issue, decomposto: a Lais deve 300,00 e a Bia 208,42 na Casa.
+// O numero da issue, decomposto: a Lara deve 300,00 e a Bel 208,42 na Casa.
 const CREDITO_A = leitura([
-  credito(CASA, "Casa", LAIS, "Laís", 300),
-  credito(CASA, "Casa", BIA, "Bia", 208.42),
+  credito(CASA, "Casa", LARA, "Lara", 300),
+  credito(CASA, "Casa", BEL, "Bel", 208.42),
 ]);
 const a = montar("raiz-a", CREDITO_A);
 
@@ -491,7 +491,7 @@ r.a = {
 // O controle que a classe (1) do cabecalho exige. \`devedor: null\` e o perfil que
 // a RLS nao me deixa ler -- e \`devedorNaLinha\`, que e PRODUCAO, e quem escreve
 // o texto.
-const b = montar("raiz-b", leitura([credito(CASA, "Casa", LAIS, null, 300)]));
+const b = montar("raiz-b", leitura([credito(CASA, "Casa", LARA, null, 300)]));
 const linhaB = b.caixa.querySelector("[data-devedor]");
 
 r.b = {
@@ -511,7 +511,7 @@ r.b = {
 // =============================================================================
 // A classe (2) do cabecalho. "   " e verdadeiro em JavaScript: uma marca
 // calculada no JSX diria "sim" e o texto sairia vazio.
-const c = montar("raiz-c", leitura([credito(CASA, "Casa", BIA, "   ", 208.42)]));
+const c = montar("raiz-c", leitura([credito(CASA, "Casa", BEL, "   ", 208.42)]));
 
 r.c = {
   texto: c.caixa.querySelector("[data-devedor] p").textContent,
@@ -524,8 +524,8 @@ r.c = {
 // A classe (3) do cabecalho. \`creditoAReceber\` agrega por (grupo, devedor),
 // entao isto NAO e duplicata: sao duas dividas legitimas da mesma pessoa.
 const d = montar("raiz-d", leitura([
-  credito(CASA, "Casa", LAIS, "Laís", 300),
-  credito(VIAGEM, "Viagem", LAIS, "Laís", 150)
+  credito(CASA, "Casa", LARA, "Lara", 300),
+  credito(VIAGEM, "Viagem", LARA, "Lara", 150)
 ]));
 
 r.d = {
@@ -555,7 +555,7 @@ r.d = {
 // deixa saldo meu sem a quem cobrar, e o total do cartao continua sendo a soma
 // das linhas.
 const e = montar("raiz-e", leitura(
-  [credito(CASA, "Casa", LAIS, "Laís", 300)],
+  [credito(CASA, "Casa", LARA, "Lara", 300)],
   0.01
 ));
 
@@ -590,7 +590,7 @@ const caixaSemOrfao = document.createElement("div");
 document.body.appendChild(caixaSemOrfao);
 ReactDOM.render(
   React.createElement(PainelQuemMePaga, {
-    credito: leitura([credito(CASA, "Casa", LAIS, "Laís", 300)], 0)
+    credito: leitura([credito(CASA, "Casa", LARA, "Lara", 300)], 0)
   }),
   caixaSemOrfao
 );
@@ -598,14 +598,14 @@ ReactDOM.render(
 // =============================================================================
 // CASO G -- ELA JA ME PAGOU: a linha dela diz quanto, e a do lado NAO diz nada
 // =============================================================================
-// O print que reabriu a HMO-422: "Letícia me pagou (Casa)" num bloco e
-// "Letícia · Casa · R$ 270,62" no outro, sem nada ligando os dois. Aqui a Lais
-// pagou R$ 150,00 do que devia e a Bia nao pagou nada -- os DOIS estados no
+// O print que reabriu a HMO-422: "Luciana me pagou (Casa)" num bloco e
+// "Luciana · Casa · R$ 270,62" no outro, sem nada ligando os dois. Aqui a Lara
+// pagou R$ 150,00 do que devia e a Bel nao pagou nada -- os DOIS estados no
 // MESMO painel, que e o que distingue "escreve o recibo certo" de "escreve
 // recibo para todo mundo".
 const g = montar("raiz-g", leitura([
-  credito(CASA, "Casa", LAIS, "Laís", 300, 150),
-  credito(CASA, "Casa", BIA, "Bia", 208.42, 0)
+  credito(CASA, "Casa", LARA, "Lara", 300, 150),
+  credito(CASA, "Casa", BEL, "Bel", 208.42, 0)
 ]), "outubro de 2026");
 
 r.g = {
@@ -633,11 +633,11 @@ r.g = {
 // =============================================================================
 // CASO H -- DE QUANDO SAO ESTES VALORES
 // =============================================================================
-// A outra metade da 2a volta: "a Laís te deve R$ 300,00" sem data se le como a
+// A outra metade da 2a volta: "a Lara te deve R$ 300,00" sem data se le como a
 // divida INTEIRA dela, e o acerto pago ontem parece nao ter entrado.
 const h = montar(
   "raiz-h",
-  leitura([credito(CASA, "Casa", LAIS, "Laís", 300)]),
+  leitura([credito(CASA, "Casa", LARA, "Lara", 300)]),
   "outubro de 2026"
 );
 
@@ -646,7 +646,7 @@ const h = montar(
 // a mesma classe de defeito do \`full_name\` de espacos do caso C.
 const i = montar(
   "raiz-i",
-  leitura([credito(CASA, "Casa", LAIS, "Laís", 300)]),
+  leitura([credito(CASA, "Casa", LARA, "Lara", 300)]),
   "   "
 );
 
@@ -775,22 +775,22 @@ test("A: o painel montou, com titulo e a nota que diz que o valor NAO e extra", 
 
 test("A: UMA linha por devedor, nomeada, com o grupo e o valor DELA", () => {
   assert.equal(resultado.a.quantas, 2);
-  assert.deepEqual(resultado.a.devedores, [LAIS, BIA]);
+  assert.deepEqual(resultado.a.devedores, [LARA, BEL]);
 
   // Lido linha a linha: o valor de um na linha do outro passaria em qualquer
   // assercao de aritmetica e e justamente o que a tela denuncia.
   assert.deepEqual(resultado.a.por_linha, [
     {
-      devedor: LAIS,
-      nome: "Laís",
+      devedor: LARA,
+      nome: "Lara",
       grupo: "Casa",
       tem_nome: "sim",
       valor_attr: 300,
       valor_texto: "ESBOCO-VALOR:300",
     },
     {
-      devedor: BIA,
-      nome: "Bia",
+      devedor: BEL,
+      nome: "Bel",
       grupo: "Casa",
       tem_nome: "sim",
       valor_attr: 208.42,
@@ -910,8 +910,8 @@ test("F: lista vazia nao desenha painel com R$ 0,00", () => {
 // =============================================================================
 
 test("G: a linha de quem pagou diz QUANTO -- e a de quem nao pagou fica calada", () => {
-  // O defeito que esta assercao fecha e o print da issue: a aba dizia "Letícia
-  // me pagou (Casa)" num bloco e "Letícia · Casa · R$ 270,62" no outro, as duas
+  // O defeito que esta assercao fecha e o print da issue: a aba dizia "Luciana
+  // me pagou (Casa)" num bloco e "Luciana · Casa · R$ 270,62" no outro, as duas
   // frases certas, nenhuma dizendo de que mes falava.
   //
   // A FRASE VEM DE PRODUCAO, chamada com o MESMO marcador que a pagina usou:
@@ -919,14 +919,14 @@ test("G: a linha de quem pagou diz QUANTO -- e a de quem nao pagou fica calada",
   // por "neste período" -- que e o rotulo que mente sobre o recorte.
   assert.deepEqual(resultado.g.por_linha, [
     {
-      devedor: LAIS,
+      devedor: LARA,
       attr: "150",
       texto: FRASE_JA_PAGOU("ESBOCO-VALOR:150"),
       valor: "ESBOCO-VALOR:300",
     },
-    // `ja_pago: 0` NAO escreve nada. "A Bia já te pagou R$ 0,00" embaixo do
+    // `ja_pago: 0` NAO escreve nada. "A Bel já te pagou R$ 0,00" embaixo do
     // nome de quem nunca pagou e um recibo inventado.
-    { devedor: BIA, attr: null, texto: null, valor: "ESBOCO-VALOR:208.42" },
+    { devedor: BEL, attr: null, texto: null, valor: "ESBOCO-VALOR:208.42" },
   ]);
 });
 

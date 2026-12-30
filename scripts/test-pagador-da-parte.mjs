@@ -125,8 +125,8 @@ test("o nome de quem pagou sai DENTRO do selo de pagador", () => {
 test("o selo acompanha o nome, e nao e um texto fixo", () => {
   // Sem esta, um selo que escrevesse "Pago por Ana Souza" cravado no JSX
   // passaria no teste de cima. A sonda tem que reagir ao dado.
-  const selo = seloDoPagador(renderizar({ pagador: "Bia Lima" }));
-  assert.equal(selo.texto, "Pago por Bia Lima");
+  const selo = seloDoPagador(renderizar({ pagador: "Bel Lima" }));
+  assert.equal(selo.texto, "Pago por Bel Lima");
 });
 
 test("o nome do grupo NAO conta como nome de pagador (controle negativo)", () => {
@@ -384,14 +384,14 @@ test("a ponta a ponta: nome do mapa de perfis chega ao HTML da linha", () => {
 // ---------------------------------------------------------------------------
 // A DIVISAO COM PESSOA (066)
 // ---------------------------------------------------------------------------
-// A Lais lanca "Agropecuaria" R$ 79,86 PESSOAL e divide com o Helio, 90%. A
+// A Lara lanca "Agropecuaria" R$ 79,86 PESSOAL e divide com o Igor, 90%. A
 // parte dele chega pela perna de pessoa de `group_share_entries`, com
 // `group_id` nulo -- e a despesa NAO vem na segunda consulta, porque a RLS de
-// `financial_transactions` nao entrega ao Helio uma linha pessoal da Lais. A
+// `financial_transactions` nao entrega ao Igor uma linha pessoal da Lara. A
 // view traz `pago_por`, `descricao` e `valor_total` para cobrir esse buraco.
 // ---------------------------------------------------------------------------
 
-const LAIS = "u-lais";
+const LARA = "u-lara";
 const AGRO = "t-agro";
 
 const parteDePessoa = {
@@ -405,7 +405,7 @@ const parteDePessoa = {
   amount: 71.87,
   split_status: "pending",
   paguei_eu: false,
-  pago_por: LAIS,
+  pago_por: LARA,
   descricao: "Agropecuaria",
   valor_total: "-79.86",
 };
@@ -415,14 +415,14 @@ test("a parte de pessoa entra na lista com a despesa que a view trouxe", () => {
   const { linhas, semDescricao } = partesDeTerceirosNaLista(
     [parteDePessoa],
     despesas,
-    new Map([[LAIS, "Lais"]])
+    new Map([[LARA, "Lara"]])
   );
   assert.equal(semDescricao, 0);
   assert.equal(linhas.length, 1);
   assert.equal(linhas[0].description, "Agropecuaria");
   assert.equal(linhas[0].groupId, null);
-  assert.equal(linhas[0].pagadorId, LAIS);
-  assert.equal(linhas[0].pagador, "Lais");
+  assert.equal(linhas[0].pagadorId, LARA);
+  assert.equal(linhas[0].pagador, "Lara");
   assert.equal(linhas[0].amount, -71.87);
   assert.equal(linhas[0].totalDaDespesa, -79.86);
 });
@@ -455,12 +455,12 @@ test("a linha da parte de pessoa nao linka grupo e diz que foi dividida com voce
   const { linhas } = partesDeTerceirosNaLista(
     [parteDePessoa],
     despesas,
-    new Map([[LAIS, "Lais"]])
+    new Map([[LARA, "Lara"]])
   );
   const html = renderToStaticMarkup(
     h(LinhaDaParteDeGrupo, { parte: linhas[0], nomeDoGrupo: { [GRUPO]: "Praia" } })
   );
-  assert.equal(seloDoPagador(html).texto, "Pago por Lais");
+  assert.equal(seloDoPagador(html).texto, "Pago por Lara");
   assert.ok(html.includes('data-divisao="pessoa"'));
   assert.ok(!html.includes("/dashboard/expense-groups/"));
   assert.ok(html.includes("Dividido com você"));

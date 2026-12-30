@@ -1,10 +1,10 @@
 -- ===========================================================================
 -- 091 -- PESSOAS: DIVIDIR COM QUEM NAO USA O APP, E A CONTA DO MES (RN026)
 -- ===========================================================================
--- O pedido (Helio, 30/12/2026): "Quero poder lancar uma conta, dividir ela por
+-- O pedido (Igor, 30/12/2026): "Quero poder lancar uma conta, dividir ela por
 -- pessoa e ter um resumo de quanto a pessoa me deve naquele mes. Posso atrelar
 -- ou nao a ela: as vezes ela nao tem Pulo do Gato, mas preciso ter essa nocao
--- de valores." Hoje sao tres: Helio, Lais e Leticia, e a Lais nao usa o app.
+-- de valores." Hoje sao tres: Igor, Lara e Luciana, e a Lara nao usa o app.
 --
 -- O QUE FALTAVA
 -- -------------
@@ -29,20 +29,20 @@
 --     uma despesa minha (`eu_paguei` com `transaction_id` e `percentual`) segue
 --     o lancamento: valor, data e mes vem dele (SECAO 5), e apagar o lancamento
 --     apaga a parte (CASCADE).
---   * A CONTA DO MES (decisao do Helio, 30/12/2026: "uma conta por mes por
+--   * A CONTA DO MES (decisao do Igor, 30/12/2026: "uma conta por mes por
 --     pessoa"): `scheduled_transactions` ganha `pessoa_id` e
 --     `competencia_da_pessoa`, e cada par pessoa x mes com saldo tem UMA conta
---     prevista: "A receber de Lais -- dezembro de 2026" (receita) quando ela me
---     deve, "Pagamento a Lais -- dezembro de 2026" (despesa) quando eu devo.
+--     prevista: "A receber de Lara -- dezembro de 2026" (receita) quando ela me
+--     deve, "Pagamento a Lara -- dezembro de 2026" (despesa) quando eu devo.
 --     O valor e o saldo do mes, refeito a cada mudanca no razao (SECAO 6).
 --     Saldo zero: a conta sai.
 --
 -- POR QUE O RESULTADO DO MES FECHA
 -- --------------------------------
--- A mesma regra da RN020.2: quem paga conta a despesa inteira. O Helio paga o
--- aluguel de R$ 2.000 e a parte da Lais e R$ 800: ele tem -2.000 realizado e
--- +800 previsto ("A receber de Lais"). Quando a Lais paga, "Lais me pagou
--- R$ 800" lanca a receita na conta do Helio (+800 realizado) e vira `recebi`
+-- A mesma regra da RN020.2: quem paga conta a despesa inteira. O Igor paga o
+-- aluguel de R$ 2.000 e a parte da Lara e R$ 800: ele tem -2.000 realizado e
+-- +800 previsto ("A receber de Lara"). Quando a Lara paga, "Lara me pagou
+-- R$ 800" lanca a receita na conta do Igor (+800 realizado) e vira `recebi`
 -- no razao; o saldo do mes vai a zero e a conta prevista sai. Nada conta duas
 -- vezes: o previsto e sempre o que AINDA esta em aberto.
 --
@@ -125,7 +125,7 @@ CREATE TABLE IF NOT EXISTS public.pessoas (
 COMMENT ON TABLE public.pessoas IS
   'As pessoas com quem eu divido contas (091, RN026). So um nome; o vinculo com uma conta do app (usuario_id) e opcional. Cada pessoa e de um dono so.';
 
--- O mesmo nome duas vezes na minha lista seria a mesma Lais com dois saldos.
+-- O mesmo nome duas vezes na minha lista seria a mesma Lara com dois saldos.
 CREATE UNIQUE INDEX IF NOT EXISTS pessoas_owner_nome_key
   ON public.pessoas (owner_id, lower(btrim(nome)));
 

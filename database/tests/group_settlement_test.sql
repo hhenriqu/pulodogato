@@ -56,23 +56,23 @@ END $$;
 -- =====================================================
 -- Fixture: uma viagem de tres pessoas
 -- =====================================================
--- Ana paga o hotel (R$ 300), Bia paga a gasolina (R$ 90), Caio nao paga nada.
+-- Ana paga o hotel (R$ 300), Bel paga a gasolina (R$ 90), Caio nao paga nada.
 -- Tudo dividido igualmente por tres, pelo trigger auto_create_group_transaction.
 --   Ana  pagou 300, deve 130  ->  +170
---   Bia  pagou  90, deve 130  ->   -40
+--   Bel  pagou  90, deve 130  ->   -40
 --   Caio pagou   0, deve 130  ->  -130
 -- A soma dos tres tem que ser exatamente zero.
 --
 -- Dora fica FORA do grupo, e existe so para provar o isolamento.
 INSERT INTO auth.users (id, email) VALUES
   ('aaaaaaaa-0000-0000-0000-00000000a001', 'ana@viagem.local'),
-  ('bbbbbbbb-0000-0000-0000-00000000b001', 'bia@viagem.local'),
+  ('bbbbbbbb-0000-0000-0000-00000000b001', 'bel@viagem.local'),
   ('cccccccc-0000-0000-0000-00000000c001', 'caio@viagem.local'),
   ('dddddddd-0000-0000-0000-00000000d001', 'dora@fora.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
   ('aaaaaaaa-0000-0000-0000-00000000a001', 'Ana',  FALSE),
-  ('bbbbbbbb-0000-0000-0000-00000000b001', 'Bia',  FALSE),
+  ('bbbbbbbb-0000-0000-0000-00000000b001', 'Bel',  FALSE),
   ('cccccccc-0000-0000-0000-00000000c001', 'Caio', FALSE),
   ('dddddddd-0000-0000-0000-00000000d001', 'Dora', FALSE);
 
@@ -83,7 +83,7 @@ INSERT INTO public.expense_groups (id, name, created_by) VALUES
    'dddddddd-0000-0000-0000-00000000d001');
 
 -- O trigger add_group_creator ja inseriu Ana (e Dora, no outro grupo) como
--- admin; faltam Bia e Caio.
+-- admin; faltam Bel e Caio.
 INSERT INTO public.group_members (group_id, user_id, role, status) VALUES
   ('99999999-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-00000000b001', 'member', 'active'),
   ('99999999-0000-0000-0000-000000000001', 'cccccccc-0000-0000-0000-00000000c001', 'member', 'active');
@@ -95,7 +95,7 @@ SELECT pg_temp.expect('a viagem tem 3 membros ativos',
 INSERT INTO public.financial_accounts (id, user_id, name, account_type, current_balance) VALUES
   ('f0000000-0000-0000-0000-0000000000a1', 'aaaaaaaa-0000-0000-0000-00000000a001', 'Conta Ana', 'checking', 1000),
   ('f0000000-0000-0000-0000-0000000000a2', 'aaaaaaaa-0000-0000-0000-00000000a001', 'Conta Ana 2', 'checking', 0),
-  ('f0000000-0000-0000-0000-0000000000b1', 'bbbbbbbb-0000-0000-0000-00000000b001', 'Conta Bia', 'checking', 500);
+  ('f0000000-0000-0000-0000-0000000000b1', 'bbbbbbbb-0000-0000-0000-00000000b001', 'Conta Bel', 'checking', 500);
 
 -- As despesas. amount NEGATIVO, como o app grava: a view tem que somar com ABS.
 INSERT INTO public.financial_transactions
@@ -146,7 +146,7 @@ SELECT pg_temp.expect_num('saldo da Ana: +170, tem a receber',
     WHERE group_id = '99999999-0000-0000-0000-000000000001'
       AND user_id = 'aaaaaaaa-0000-0000-0000-00000000a001'), 170.00);
 
-SELECT pg_temp.expect_num('saldo da Bia: -40, deve',
+SELECT pg_temp.expect_num('saldo da Bel: -40, deve',
   (SELECT net_balance FROM public.group_member_balances
     WHERE group_id = '99999999-0000-0000-0000-000000000001'
       AND user_id = 'bbbbbbbb-0000-0000-0000-00000000b001'), -40.00);
@@ -190,7 +190,7 @@ SELECT pg_temp.expect_num('Ana recebeu e caiu de +170 para +40',
     WHERE group_id = '99999999-0000-0000-0000-000000000001'
       AND user_id = 'aaaaaaaa-0000-0000-0000-00000000a001'), 40.00);
 
-SELECT pg_temp.expect_num('a Bia nao foi afetada pelo acerto dos outros',
+SELECT pg_temp.expect_num('a Bel nao foi afetada pelo acerto dos outros',
   (SELECT net_balance FROM public.group_member_balances
     WHERE group_id = '99999999-0000-0000-0000-000000000001'
       AND user_id = 'bbbbbbbb-0000-0000-0000-00000000b001'), -40.00);
@@ -234,7 +234,7 @@ UPDATE public.group_expense_splits es
      SELECT id FROM public.group_transactions
       WHERE transaction_id = '70000000-0000-0000-0000-0000000000a1');
 
-SELECT pg_temp.expect_num('parte recusada do hotel sai da divida da Bia (130 -> 30)',
+SELECT pg_temp.expect_num('parte recusada do hotel sai da divida da Bel (130 -> 30)',
   (SELECT total_owed FROM public.group_member_balances
     WHERE group_id = '99999999-0000-0000-0000-000000000001'
       AND user_id = 'bbbbbbbb-0000-0000-0000-00000000b001'), 30.00);
@@ -254,12 +254,12 @@ UPDATE public.group_expense_splits SET status = 'pending' WHERE status = 'reject
 -- Este e o teste do backfill de group_id. A policy de SELECT de
 -- financial_transactions so libera a transacao de outra pessoa quando
 -- group_id esta preenchido. Com a coluna vazia -- como a rota do grupo gravava
--- ate hoje -- a Bia veria a Ana tendo pago ZERO, e as duas abririam a mesma
+-- ate hoje -- a Bel veria a Ana tendo pago ZERO, e as duas abririam a mesma
 -- viagem com numeros diferentes.
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-00000000b001';
 
-SELECT pg_temp.expect_num('a Bia enxerga os 300 que a Ana pagou',
+SELECT pg_temp.expect_num('a Bel enxerga os 300 que a Ana pagou',
   (SELECT total_paid FROM public.group_member_balances
     WHERE group_id = '99999999-0000-0000-0000-000000000001'
       AND user_id = 'aaaaaaaa-0000-0000-0000-00000000a001'), 300.00);
@@ -269,17 +269,17 @@ SELECT pg_temp.expect_num('e le o saldo da Ana igual ao que a propria Ana le',
     WHERE group_id = '99999999-0000-0000-0000-000000000001'
       AND user_id = 'aaaaaaaa-0000-0000-0000-00000000a001'), 40.00);
 
-SELECT pg_temp.expect('a Bia enxerga os 3 membros da viagem',
+SELECT pg_temp.expect('a Bel enxerga os 3 membros da viagem',
   (SELECT count(*) FROM public.group_member_balances
     WHERE group_id = '99999999-0000-0000-0000-000000000001'), 3);
 
-SELECT pg_temp.expect('a Bia enxerga o acerto entre Caio e Ana',
+SELECT pg_temp.expect('a Bel enxerga o acerto entre Caio e Ana',
   (SELECT count(*) FROM public.group_settlements), 1);
 
 -- =====================================================
 -- 5. Perdoar a divida alheia nao pode
 -- =====================================================
--- A Bia nao e parte no par (Caio -> Ana). Deixar qualquer membro registrar
+-- A Bel nao e parte no par (Caio -> Ana). Deixar qualquer membro registrar
 -- pagamento entre outros dois seria um botao de apagar divida dos outros.
 DO $$
 BEGIN
@@ -289,10 +289,10 @@ BEGIN
           'cccccccc-0000-0000-0000-00000000c001',
           'aaaaaaaa-0000-0000-0000-00000000a001',
           40.00, 'bbbbbbbb-0000-0000-0000-00000000b001');
-  RAISE EXCEPTION 'FALHA: a Bia registrou um acerto entre Caio e Ana';
+  RAISE EXCEPTION 'FALHA: a Bel registrou um acerto entre Caio e Ana';
 EXCEPTION
   WHEN insufficient_privilege THEN
-    RAISE NOTICE 'ok: a Bia nao registra acerto de que nao participa';
+    RAISE NOTICE 'ok: a Bel nao registra acerto de que nao participa';
 END $$;
 
 -- Nem forjando o created_by de outro.
@@ -304,7 +304,7 @@ BEGIN
           'bbbbbbbb-0000-0000-0000-00000000b001',
           'aaaaaaaa-0000-0000-0000-00000000a001',
           40.00, 'cccccccc-0000-0000-0000-00000000c001');
-  RAISE EXCEPTION 'FALHA: a Bia gravou um acerto em nome do Caio';
+  RAISE EXCEPTION 'FALHA: a Bel gravou um acerto em nome do Caio';
 EXCEPTION
   WHEN insufficient_privilege THEN
     RAISE NOTICE 'ok: created_by preso a quem esta logado';
@@ -316,12 +316,12 @@ BEGIN
   DELETE FROM public.group_settlements
    WHERE id = '50000000-0000-0000-0000-000000000001';
   IF FOUND THEN
-    RAISE EXCEPTION 'FALHA: a Bia apagou o acerto registrado pelo Caio';
+    RAISE EXCEPTION 'FALHA: a Bel apagou o acerto registrado pelo Caio';
   END IF;
-  RAISE NOTICE 'ok: a Bia nao apaga o acerto do Caio';
+  RAISE NOTICE 'ok: a Bel nao apaga o acerto do Caio';
 END $$;
 
--- Mas o proprio par pode registrar: a Bia deve 40 para a Ana e paga.
+-- Mas o proprio par pode registrar: a Bel deve 40 para a Ana e paga.
 INSERT INTO public.group_settlements
   (group_id, from_user_id, to_user_id, amount, created_by)
 VALUES ('99999999-0000-0000-0000-000000000001',
@@ -329,7 +329,7 @@ VALUES ('99999999-0000-0000-0000-000000000001',
         'aaaaaaaa-0000-0000-0000-00000000a001',
         40.00, 'bbbbbbbb-0000-0000-0000-00000000b001');
 
-SELECT pg_temp.expect_num('a Bia quitou e zerou',
+SELECT pg_temp.expect_num('a Bel quitou e zerou',
   (SELECT net_balance FROM public.group_member_balances
     WHERE group_id = '99999999-0000-0000-0000-000000000001'
       AND user_id = 'bbbbbbbb-0000-0000-0000-00000000b001'), 0.00);

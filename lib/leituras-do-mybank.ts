@@ -25,7 +25,7 @@
 // O QUE FALTAVA EM TODAS ELAS: O LADO DO DEVEDOR
 // ----------------------------------------------
 // A view `mybank_due_entries` (F1) nasceu sem leitor. Enquanto ela nao for
-// unida as leituras, a Lais abre Contas a Pagar e NAO VE a parcela que ela
+// unida as leituras, a Lara abre Contas a Pagar e NAO VE a parcela que ela
 // deve -- a divida existe no banco, a RLS a entrega para ela, e nenhuma tela
 // pergunta. E o `tabela-sem-leitor-parece-feature-pronta` em forma de dinheiro.
 //

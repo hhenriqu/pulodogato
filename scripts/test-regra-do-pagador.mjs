@@ -8,7 +8,7 @@
 //
 //   eu lancei      -> R$ 1.000  (sai do meu cartao inteiro; os R$ 700 voltam
 //                                como receita prevista, que e a F3)
-//   ela lancou     -> R$   300  ("pagar para Leticia")
+//   ela lancou     -> R$   300  ("pagar para Luciana")
 //
 // `previstasComAMinhaParte`, que esta em producao, responde R$ 300 nos DOIS
 // casos -- ela nunca olha `user_id`. O erro e silencioso e e para baixo: a tela
@@ -20,7 +20,7 @@
 //     plausivel, formatado, e menor que a fatura;
 //   - a linha da OUTRA pessoa contando bruto (o mesmo erro invertido): divida
 //     que nao e minha, para cima;
-//   - o `pagar_para` ausente ou apontando para mim. Sem ele a conta da Leticia
+//   - o `pagar_para` ausente ou apontando para mim. Sem ele a conta da Luciana
 //     se le como conta propria, e a F2 nao tem nome para escrever;
 //   - a linha PESSOAL sendo tocada. `Number(amount)` converteria a string do
 //     PostgREST em number em toda linha da tela, por um caminho que nada mede;
@@ -59,7 +59,7 @@ const { previstasComAMinhaParte, montarParticipantesPorGrupo } = await import(
 );
 
 const EU = "11111111-0000-0000-0000-000000000001";
-const LETICIA = "22222222-0000-0000-0000-000000000002";
+const LUCIANA = "22222222-0000-0000-0000-000000000002";
 const CASA = "44444444-0000-0000-0000-000000000004";
 const OPACO = "99999999-0000-0000-0000-000000000009";
 
@@ -67,7 +67,7 @@ const OPACO = "99999999-0000-0000-0000-000000000009";
 // lib/parte-do-grupo.ts, para os dois arquivos falarem da mesma conta.
 const PESOS = montarParticipantesPorGrupo([
   { group_id: CASA, user_id: EU, id: "a", percentage: 30, status: "active" },
-  { group_id: CASA, user_id: LETICIA, id: "b", percentage: 70, status: "active" },
+  { group_id: CASA, user_id: LUCIANA, id: "b", percentage: 70, status: "active" },
 ]);
 
 /** A conta de R$ 1.000 do grupo, como o PostgREST a entrega: `amount` string. */
@@ -129,21 +129,21 @@ test("a linha que eu lancei NAO ganha pagar_para", () => {
 // 2. A LINHA QUE A OUTRA PESSOA LANCOU: A MINHA PARTE, COM DESTINATARIO
 // =====================================================
 
-test("a conta de grupo que a Leticia lancou vale a MINHA parte", () => {
-  const [linha] = previstasPelaRegraDoPagador([contaDoGrupo(LETICIA)], PESOS, EU);
+test("a conta de grupo que a Luciana lancou vale a MINHA parte", () => {
+  const [linha] = previstasPelaRegraDoPagador([contaDoGrupo(LUCIANA)], PESOS, EU);
 
   assert.equal(linha.amount, 300);
 });
 
-test("a linha da Leticia diz para QUEM eu pago", () => {
-  const [linha] = previstasPelaRegraDoPagador([contaDoGrupo(LETICIA)], PESOS, EU);
+test("a linha da Luciana diz para QUEM eu pago", () => {
+  const [linha] = previstasPelaRegraDoPagador([contaDoGrupo(LUCIANA)], PESOS, EU);
 
-  assert.equal(linha.pagar_para, LETICIA);
+  assert.equal(linha.pagar_para, LUCIANA);
   assert.notEqual(linha.pagar_para, EU, "'pagar para voce' nao e uma frase");
 });
 
-test("a linha da Leticia e um objeto NOVO e a entrada nao e mutada", () => {
-  const entrada = contaDoGrupo(LETICIA);
+test("a linha da Luciana e um objeto NOVO e a entrada nao e mutada", () => {
+  const entrada = contaDoGrupo(LUCIANA);
   const lista = [entrada];
   const [linha] = previstasPelaRegraDoPagador(lista, PESOS, EU);
 
@@ -153,14 +153,14 @@ test("a linha da Leticia e um objeto NOVO e a entrada nao e mutada", () => {
 });
 
 test("o group_id e a descricao sobrevivem na linha rateada", () => {
-  const [linha] = previstasPelaRegraDoPagador([contaDoGrupo(LETICIA)], PESOS, EU);
+  const [linha] = previstasPelaRegraDoPagador([contaDoGrupo(LUCIANA)], PESOS, EU);
 
   // O `group_id` e o ROTULO: uma conta de R$ 300 que a pessoa nao lancou e
   // indistinguivel de bug sem ele. O resto do objeto atravessa pelo spread, e
   // perder um campo ali nao da erro -- da uma linha sem descricao na tela.
   assert.equal(linha.group_id, CASA);
   assert.equal(linha.description, "Aluguel");
-  assert.equal(linha.id, `prev-${LETICIA}`);
+  assert.equal(linha.id, `prev-${LUCIANA}`);
 });
 
 // =====================================================
@@ -215,8 +215,8 @@ test("a linha pessoal de quem NAO trouxe user_id tambem passa intacta", () => {
 // =====================================================
 
 test("sem saber quem sou eu, a lista passa inteira e intacta", () => {
-  const daLeticia = contaDoGrupo(LETICIA);
-  const lista = [PESSOAL, daLeticia];
+  const daLuciana = contaDoGrupo(LUCIANA);
+  const lista = [PESSOAL, daLuciana];
 
   for (const ninguem of [null, undefined, ""]) {
     const saida = previstasPelaRegraDoPagador(lista, PESOS, ninguem);
@@ -224,13 +224,13 @@ test("sem saber quem sou eu, a lista passa inteira e intacta", () => {
     assert.equal(saida[0], PESSOAL);
     // Nem rateada nem rotulada: `pagar_para` apontaria para o dono da linha num
     // contexto em que esse dono pode ser eu mesmo.
-    assert.equal(saida[1], daLeticia);
+    assert.equal(saida[1], daLuciana);
     assert.ok(!("pagar_para" in saida[1]));
   }
 });
 
 test("grupo que eu nao consigo ler mantem o valor CHEIO, e ainda assim diz o destinatario", () => {
-  const opaca = { ...contaDoGrupo(LETICIA), group_id: OPACO };
+  const opaca = { ...contaDoGrupo(LUCIANA), group_id: OPACO };
   const [linha] = previstasPelaRegraDoPagador([opaca], PESOS, EU);
 
   // A RLS de `group_members` pode nao me deixar ler os membros de um grupo cuja
@@ -238,7 +238,7 @@ test("grupo que eu nao consigo ler mantem o valor CHEIO, e ainda assim diz o des
   // custo subestimado alimenta o safe-to-spend e promete dinheiro que nao sobra.
   assert.equal(linha.amount, 1000);
   // E o destinatario continua dito -- o que falta e a FRACAO, nao a pessoa.
-  assert.equal(linha.pagar_para, LETICIA);
+  assert.equal(linha.pagar_para, LUCIANA);
 });
 
 test("linha de grupo sem dono legivel devolve pagar_para NULO, e nao ausente", () => {
@@ -246,9 +246,9 @@ test("linha de grupo sem dono legivel devolve pagar_para NULO, e nao ausente", (
   // nula), `undefined` (chave presente e sem valor) ou AUSENTE (a leitura nao o
   // selecionou). Afirmar so o `null` nao distingue `?? null` de `as string` --
   // `p.user_id` JA e `null` naquele caso, e o mutante sai identico.
-  const comNulo = { ...contaDoGrupo(LETICIA), user_id: null };
-  const comUndefined = { ...contaDoGrupo(LETICIA), user_id: undefined };
-  const comVazio = { ...contaDoGrupo(LETICIA), user_id: "" };
+  const comNulo = { ...contaDoGrupo(LUCIANA), user_id: null };
+  const comUndefined = { ...contaDoGrupo(LUCIANA), user_id: undefined };
+  const comVazio = { ...contaDoGrupo(LUCIANA), user_id: "" };
   const semChave = { id: "z", amount: "1000.00", group_id: CASA };
 
   for (const entrada of [comNulo, comUndefined, comVazio, semChave]) {
@@ -274,7 +274,7 @@ test("a parte sai POSITIVA mesmo se a linha chegar com o sinal do realizado", ()
   // sintetica de proposito. Ela existe porque o defeito e MUDO -- a lista pinta
   // pelo SINAL e formata com Math.abs, entao R$ -300 sai como "R$ 300,00" EM
   // VERDE, como receita, e o total do mes cancela em vez de somar.
-  const comSinalDoRealizado = { ...contaDoGrupo(LETICIA), amount: "-1000.00" };
+  const comSinalDoRealizado = { ...contaDoGrupo(LUCIANA), amount: "-1000.00" };
   const [linha] = previstasPelaRegraDoPagador([comSinalDoRealizado], PESOS, EU);
 
   assert.equal(linha.amount, 300);
@@ -282,7 +282,7 @@ test("a parte sai POSITIVA mesmo se a linha chegar com o sinal do realizado", ()
 });
 
 test("amount nulo vira zero e nao NaN", () => {
-  const nula = { ...contaDoGrupo(LETICIA), amount: null };
+  const nula = { ...contaDoGrupo(LUCIANA), amount: null };
   const [linha] = previstasPelaRegraDoPagador([nula], PESOS, EU);
 
   assert.equal(linha.amount, 0);
@@ -295,7 +295,7 @@ test("amount nulo vira zero e nao NaN", () => {
 
 test("euFrontoAConta so e verdade com os dois ids presentes e iguais", () => {
   assert.equal(euFrontoAConta(EU, EU), true);
-  assert.equal(euFrontoAConta(LETICIA, EU), false);
+  assert.equal(euFrontoAConta(LUCIANA, EU), false);
 });
 
 test("euFrontoAConta recusa o par de ausencias", () => {
@@ -319,7 +319,7 @@ test("euFrontoAConta recusa o par de ausencias", () => {
 // =====================================================
 
 test("Despesas sobe para o bruto, e o reembolso previsto e a diferenca", () => {
-  const mes = [contaDoGrupo(EU), contaDoGrupo(LETICIA)];
+  const mes = [contaDoGrupo(EU), contaDoGrupo(LUCIANA)];
 
   const nova = previstasPelaRegraDoPagador(mes, PESOS, EU);
   const hoje = previstasComAMinhaParte(mes, PESOS, EU);
@@ -344,7 +344,7 @@ test("Despesas sobe para o bruto, e o reembolso previsto e a diferenca", () => {
 });
 
 test("sem a F3, o Previsto de Despesas SOBE -- e e isso que a medicao tem de ver", () => {
-  const mes = [contaDoGrupo(EU), contaDoGrupo(LETICIA)];
+  const mes = [contaDoGrupo(EU), contaDoGrupo(LUCIANA)];
   const soma = (lista) => lista.reduce((t, l) => t + Number(l.amount), 0);
 
   // O controle negativo da F3, no tamanho que cabe nesta fase: a regra nova
@@ -371,7 +371,7 @@ test("previstasComAMinhaParte continua ignorando user_id -- de proposito", () =>
   // resposta certa -- e e por isso que a regra nova e uma funcao NOVA, e nao uma
   // edicao da antiga.
   const minha = previstasComAMinhaParte([contaDoGrupo(EU)], PESOS, EU);
-  const dela = previstasComAMinhaParte([contaDoGrupo(LETICIA)], PESOS, EU);
+  const dela = previstasComAMinhaParte([contaDoGrupo(LUCIANA)], PESOS, EU);
 
   assert.equal(minha[0].amount, 300, "a MINHA linha de grupo continua rateada la");
   assert.equal(dela[0].amount, 300);

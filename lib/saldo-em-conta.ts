@@ -3,7 +3,7 @@
 // -----------------------------------------------------------------------------
 // "Saldo em conta deve ser o quanto eu tenho na minha conta mais receitas ja
 // realizadas menos despesas ja pagas no periodo e considerar o saldo para o mes
-// seguinte." -- Helio, 24/10/2026.
+// seguinte." -- Igor, 24/10/2026.
 //
 // Ate aqui o tile somava `current_balance` de TODA conta ativa, cartao
 // incluido. O cartao guarda a divida de cada compra -- inclusive as parcelas

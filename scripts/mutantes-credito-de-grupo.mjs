@@ -4,8 +4,8 @@
 // POR QUE ISTO EXISTE
 // -------------------
 // `npm run test:credito-de-grupo` passa com 17 blocos verdes nos dois fusos, e
-// o bloco principal afirma que o Helio tem R$ 106,60 a receber da Lais e da
-// Bia. Esse numero sai certo por caminhos errados: o mes do exemplo tem UMA
+// o bloco principal afirma que o Igor tem R$ 106,60 a receber da Lara e da
+// Bel. Esse numero sai certo por caminhos errados: o mes do exemplo tem UMA
 // conta e DOIS devedores com a mesma parte, entao somar o saldo em vez das
 // linhas, ou trocar o lado da transferencia, devolve 106,60 do mesmo jeito.
 // Cada mutante abaixo desfaz UMA decisao; o teste tem que ficar vermelho em
@@ -146,7 +146,7 @@ const MUTANTES = [
   {
     nome: "chave_sem_grupo",
     porque:
-      "agrega so por devedor: a Lais me devendo na Casa e na Viagem vira UMA " +
+      "agrega so por devedor: a Lara me devendo na Casa e na Viagem vira UMA " +
       "linha, com o nome de um grupo so e o valor dos dois",
     de: "      const chave = `${linha.group_id}\\0${linha.devedor_user_id}`;",
     para: "      const chave = `${linha.devedor_user_id}`;",
@@ -154,7 +154,7 @@ const MUTANTES = [
   {
     nome: "chave_sem_devedor",
     porque:
-      "agrega so por grupo: a Lais e a Bia viram UMA linha de R$ 106,60 com o " +
+      "agrega so por grupo: a Lara e a Bel viram UMA linha de R$ 106,60 com o " +
       "nome de uma das duas -- a issue pede por grupo E por devedor",
     de: "      const chave = `${linha.group_id}\\0${linha.devedor_user_id}`;",
     para: "      const chave = `${linha.group_id}`;",
@@ -194,8 +194,8 @@ const MUTANTES = [
   {
     nome: "nota_sem_grupos_distintos",
     porque:
-      "a frase do cartao de Receitas conta LINHAS no lugar de grupos: a Lais e " +
-      "a Bia na mesma Casa se leem como 'em 2 grupos'",
+      "a frase do cartao de Receitas conta LINHAS no lugar de grupos: a Lara e " +
+      "a Bel na mesma Casa se leem como 'em 2 grupos'",
     de: "    grupos: new Set(credito.linhas.map((l) => l.group_id)).size,",
     para: "    grupos: credito.linhas.length,",
   },

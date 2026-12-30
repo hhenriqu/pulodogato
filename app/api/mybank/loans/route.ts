@@ -366,7 +366,7 @@ export async function POST(request: NextRequest) {
     // Se ela faltar, o passo 3 falharia e o emprestimo teria de ser desfeito --
     // uma ida e volta ao banco por um problema de schema que da para descobrir
     // antes. No Caso B nao ha previsao nenhuma, e por isso a leitura esta dentro
-    // do ramo: exigi-la sempre faria "emprestar para a Lais" depender de um seed
+    // do ramo: exigi-la sempre faria "emprestar para a Lara" depender de um seed
     // que o Caso B nao usa.
     let categoriaId: string | null = null;
     if (caso === "auto") {

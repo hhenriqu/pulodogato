@@ -141,7 +141,7 @@ export function esquecerCatalogo(storage: ArmazenamentoSimples): void {
 // =====================================================
 // ABRIR A TELA DE LANCAMENTO QUANDO `getUser()` NAO DEU USUARIO
 // =====================================================
-// Este e o conserto do defeito que o Helio viu em 25/09, com o modo offline
+// Este e o conserto do defeito que o Igor viu em 25/09, com o modo offline
 // ja no ar: "funciona offline mas as categorias nao carregaram".
 //
 // A causa e uma linha que parecia uma guarda trivial:

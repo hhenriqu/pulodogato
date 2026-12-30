@@ -3,7 +3,7 @@
 -- HMO-171, partes 2 e 3: moeda por conta, moeda por lancamento, e resultado
 -- separado por moeda.
 --
--- As duas decisoes do Helio na issue (interaction respondida em 2026-09-29):
+-- As duas decisoes do Igor na issue (interaction respondida em 2026-09-29):
 --
 --   "os-dois"    -- a CONTA define a moeda padrao dela, e o LANCAMENTO pode
 --                   sobrepor. Por isso ha coluna nos dois lugares, e nao num so.

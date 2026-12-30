@@ -20,7 +20,7 @@
  *      -> a cotacao de 12 de marco, gravada na linha. NUNCA muda. Nao passa por
  *         aqui: o banco ja fez essa conta.
  *
- *   2. "eu devo R$ 267,50 ao Helio; quanto e isso em dolar para eu pagar hoje?"
+ *   2. "eu devo R$ 267,50 ao Igor; quanto e isso em dolar para eu pagar hoje?"
  *      -> a cotacao de HOJE, que muda todo dia. E a unica conversao que este
  *         modulo faz, e ela e de APRESENTACAO: o numero que vale continua sendo
  *         R$ 267,50.

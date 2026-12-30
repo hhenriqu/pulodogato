@@ -16,7 +16,7 @@ const { contaParaOrigem, vencimentoPeloNome, fechamentoDoC6 } = await import(
   "../.tmp-conta-do-extrato/conta-do-extrato.js"
 );
 
-// As contas do Helio em 23/11/2026, como o app lista.
+// As contas do Igor em 23/11/2026, como o app lista.
 const contas = [
   { id: "c6-cartao", name: "C6", account_type: "credit_card" },
   { id: "c6-invest", name: "C6 Investimentos", account_type: "investment" },

@@ -55,7 +55,7 @@ import assert from "node:assert/strict";
 const CRON = await import("../.tmp-cron-le-zero/app/api/cron/bill-alerts/route.js");
 
 const SEGREDO = "segredo-de-teste-486";
-const DONO = "user-helio";
+const DONO = "user-igor";
 const CONTA = "sonda-hmo-235";
 /** O ref do projeto de producao -- o valor que `projeto` tem de reproduzir. */
 const REF_DE_PROD = "odxqjvtxsioksguuevqm";

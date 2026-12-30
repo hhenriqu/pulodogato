@@ -5,12 +5,12 @@
 -- 001 -> ... -> 082 constroem do zero.
 --
 -- As datas esperadas foram conferidas no app Minhas Financas em 06/11/2026,
--- nos cartoes do Helio:
---   * C6 Helio (fecha 14, vence 20, dia util ligado): 20/11/2026 (sexta,
+-- nos cartoes do Igor:
+--   * C6 Igor (fecha 14, vence 20, dia util ligado): 20/11/2026 (sexta,
 --     Consciencia Negra) -> 23/11; 20/12/2026 (domingo) -> 21/12;
 --     20/02/2027 (sabado) -> 22/02;
 --   * Riachuelo (fecha 7, vence 13, ligado): 13/02/2027 (sabado) -> 15/02;
---   * C6 Leticia e BRB (desligado): ficam em 20/11 e 15/11.
+--   * C6 Luciana e BRB (desligado): ficam em 20/11 e 15/11.
 --
 -- OS DEFEITOS QUE ESTE ARQUIVO EXISTE PARA PRENDER
 -- -------------------------------------------------
@@ -94,11 +94,11 @@ SELECT pg_temp.expect_date('NULL fica NULL',
 -- =====================================================
 -- SECAO 3: as duas funcoes de vencimento
 -- =====================================================
-SELECT pg_temp.expect_date('C6 Helio, novembro: 20 (feriado) -> 23',
+SELECT pg_temp.expect_date('C6 Igor, novembro: 20 (feriado) -> 23',
   public.card_invoice_due_date(DATE '2026-11-01', 14, 20, TRUE), DATE '2026-11-23');
-SELECT pg_temp.expect_date('C6 Helio, dezembro: 20 (domingo) -> 21',
+SELECT pg_temp.expect_date('C6 Igor, dezembro: 20 (domingo) -> 21',
   public.card_invoice_due_date(DATE '2026-12-01', 14, 20, TRUE), DATE '2026-12-21');
-SELECT pg_temp.expect_date('C6 Helio, fevereiro: 20 (sabado) -> 22',
+SELECT pg_temp.expect_date('C6 Igor, fevereiro: 20 (sabado) -> 22',
   public.card_invoice_due_date(DATE '2027-02-01', 14, 20, TRUE), DATE '2027-02-22');
 SELECT pg_temp.expect_date('Riachuelo, fevereiro: 13 (sabado) -> 15',
   public.card_invoice_due_date(DATE '2027-02-01', 7, 13, TRUE), DATE '2027-02-15');
@@ -106,7 +106,7 @@ SELECT pg_temp.expect_date('Itau, novembro: 24 (terca) nao anda',
   public.card_invoice_due_date(DATE '2026-11-01', 17, 24, TRUE), DATE '2026-11-24');
 SELECT pg_temp.expect_date('vence antes de fechar e anda de mes: 31/01/2027 (domingo) -> 01/02',
   public.card_invoice_due_date(DATE '2027-01-01', 28, 31, TRUE), DATE '2027-02-01');
-SELECT pg_temp.expect_date('C6 Leticia (desligado) fica no feriado',
+SELECT pg_temp.expect_date('C6 Luciana (desligado) fica no feriado',
   public.card_invoice_due_date(DATE '2026-11-01', 14, 20, FALSE), DATE '2026-11-20');
 SELECT pg_temp.expect_date('a de tres argumentos continua o dia nominal',
   public.card_invoice_due_date(DATE '2026-11-01', 14, 20), DATE '2026-11-20');

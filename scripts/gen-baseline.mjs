@@ -165,7 +165,7 @@ function build(dump, seed, stats) {
 -- =====================================================
 -- Migration: 001_baseline
 -- Gerado em: ${hoje}
--- Projeto de origem: Supabase odxqjvtxsioksguuevqm
+-- Projeto de origem: Supabase <ref-de-producao>
 --
 -- NAO EDITE ESTE ARQUIVO A MAO.
 -- Ele e gerado por \`node scripts/gen-baseline.mjs\` a partir de um

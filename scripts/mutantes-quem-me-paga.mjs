@@ -38,7 +38,7 @@
 // -------------------------------
 //   * `rotulo_pelo_nome_cru` -- a tela imprime `linha.devedor` em vez do rotulo
 //     pronto de `devedorNaLinha`. Com o perfil legivel a diferenca e NENHUMA
-//     ("Laís" nos dois casos); com o perfil ILEGIVEL o elemento renderiza nada,
+//     ("Lara" nos dois casos); com o perfil ILEGIVEL o elemento renderiza nada,
 //     e "R$ 300,00 · Casa" sem mencao a outra pessoa se le como receita propria
 //     -- e pior, como receita JA RECEBIDA. Nenhum teste de funcao pura alcanca
 //     "nao aparece";
@@ -149,8 +149,8 @@ const mutantes = [
   // -------------------------------------------------------------------------
   // A 2a VOLTA: DE QUANDO E O VALOR, E QUEM JA PAGOU (casos G e H)
   // -------------------------------------------------------------------------
-  // O print que reabriu a issue tinha «Letícia me pagou (Casa)» num bloco e
-  // «Letícia · Casa · R$ 270,62» no outro, as duas frases CERTAS, nenhuma
+  // O print que reabriu a issue tinha «Luciana me pagou (Casa)» num bloco e
+  // «Luciana · Casa · R$ 270,62» no outro, as duas frases CERTAS, nenhuma
   // dizendo de que mes falava. Os mutantes daqui sao de ROTULO, e por isso
   // nenhum deles muda um numero: eles produzem telas plausiveis e erradas.
   [

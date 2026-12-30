@@ -58,16 +58,16 @@ END $$;
 -- Fixture: a mesma viagem de tres, mais um grupo "Casa"
 -- =====================================================
 -- Ana cria os dois grupos (e entra como admin pelo trigger add_group_creator).
--- Bia e Caio entram na Viagem; Bia tambem entra na Casa. Bia e membro COMUM
+-- Bel e Caio entram na Viagem; Bel tambem entra na Casa. Bel e membro COMUM
 -- nos dois, e e ela quem edita na SECAO 6.
 INSERT INTO auth.users (id, email) VALUES
   ('aaaaaaaa-0000-0000-0000-00000000a001', 'ana@viagem.local'),
-  ('bbbbbbbb-0000-0000-0000-00000000b001', 'bia@viagem.local'),
+  ('bbbbbbbb-0000-0000-0000-00000000b001', 'bel@viagem.local'),
   ('cccccccc-0000-0000-0000-00000000c001', 'caio@viagem.local');
 
 INSERT INTO public.profiles (id, full_name, is_public) VALUES
   ('aaaaaaaa-0000-0000-0000-00000000a001', 'Ana',  FALSE),
-  ('bbbbbbbb-0000-0000-0000-00000000b001', 'Bia',  FALSE),
+  ('bbbbbbbb-0000-0000-0000-00000000b001', 'Bel',  FALSE),
   ('cccccccc-0000-0000-0000-00000000c001', 'Caio', FALSE);
 
 INSERT INTO public.expense_groups (id, name, created_by) VALUES
@@ -81,7 +81,7 @@ INSERT INTO public.group_members (group_id, user_id, role, status) VALUES
 
 INSERT INTO public.financial_accounts (id, user_id, name, account_type, current_balance) VALUES
   ('f0000000-0000-0000-0000-0000000000a1', 'aaaaaaaa-0000-0000-0000-00000000a001', 'Conta Ana', 'checking', 5000),
-  ('f0000000-0000-0000-0000-0000000000b1', 'bbbbbbbb-0000-0000-0000-00000000b001', 'Conta Bia', 'checking', 5000);
+  ('f0000000-0000-0000-0000-0000000000b1', 'bbbbbbbb-0000-0000-0000-00000000b001', 'Conta Bel', 'checking', 5000);
 
 -- Hotel de R$ 300 pago pela Ana, na Viagem. amount NEGATIVO, como o app grava.
 INSERT INTO public.financial_transactions
@@ -175,7 +175,7 @@ SELECT pg_temp.expect('a Viagem nao tem mais nenhuma parte do hotel',
     WHERE gt.group_id = '99999999-0000-0000-0000-000000000001'
       AND gt.transaction_id = '70000000-0000-0000-0000-0000000000a1'), 0);
 
--- A Casa tem 2 membros ativos (Ana e Bia): R$ 150 cada, somando os R$ 300.
+-- A Casa tem 2 membros ativos (Ana e Bel): R$ 150 cada, somando os R$ 300.
 SELECT pg_temp.expect_num('as partes na Casa somam o valor da despesa',
   (SELECT SUM(es.amount) FROM public.group_expense_splits es
      JOIN public.group_transactions gt ON gt.id = es.group_transaction_id
@@ -370,7 +370,7 @@ SELECT pg_temp.expect_num('e a parte recusada NAO foi recalculada nem ressuscita
 -- =====================================================
 -- 6. A edicao pela RLS de um membro COMUM
 -- =====================================================
--- Bia nao e admin de grupo nenhum. Em SECURITY INVOKER, o recalculo dela
+-- Bel nao e admin de grupo nenhum. Em SECURITY INVOKER, o recalculo dela
 -- apagaria ZERO partes (a policy de DELETE de group_expense_splits exige
 -- is_group_admin) e a despesa dela ficaria com as partes velhas -- o bug
 -- original, sobrevivendo so para quem nao e admin, e verde num teste rodado
@@ -388,14 +388,14 @@ SELECT '70000000-0000-0000-0000-0000000000b1',
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-00000000b001';
 
-SELECT pg_temp.expect('Bia nao e admin de nenhum grupo',
+SELECT pg_temp.expect('Bel nao e admin de nenhum grupo',
   (SELECT count(*) FROM public.group_members
     WHERE user_id = 'bbbbbbbb-0000-0000-0000-00000000b001' AND role = 'admin'), 0);
 
 UPDATE public.financial_transactions SET amount = -120.00
  WHERE id = '70000000-0000-0000-0000-0000000000b1';
 
-SELECT pg_temp.expect('Bia, membro comum, refez as 3 partes da gasolina',
+SELECT pg_temp.expect('Bel, membro comum, refez as 3 partes da gasolina',
   (SELECT count(*) FROM public.group_expense_splits es
      JOIN public.group_transactions gt ON gt.id = es.group_transaction_id
     WHERE gt.transaction_id = '70000000-0000-0000-0000-0000000000b1'
@@ -407,7 +407,7 @@ SELECT pg_temp.expect('Bia, membro comum, refez as 3 partes da gasolina',
 UPDATE public.financial_transactions SET group_id = '99999999-0000-0000-0000-000000000003'
  WHERE id = '70000000-0000-0000-0000-0000000000b1';
 
-SELECT pg_temp.expect('a gasolina da Bia ficou em UM grupo so',
+SELECT pg_temp.expect('a gasolina da Bel ficou em UM grupo so',
   (SELECT count(*) FROM public.group_transactions
     WHERE transaction_id = '70000000-0000-0000-0000-0000000000b1'), 1);
 
@@ -415,7 +415,7 @@ SELECT pg_temp.expect('a gasolina da Bia ficou em UM grupo so',
 -- chamavel pelo PostgREST e reescreveria a divisao de qualquer grupo do banco.
 -- Sao DUAS portas, e cada uma fecha um caminho diferente.
 --
--- A primeira: `authenticated` nao tem EXECUTE nenhum. Chamar da sessao da Bia
+-- A primeira: `authenticated` nao tem EXECUTE nenhum. Chamar da sessao da Bel
 -- para de pe, antes de a funcao rodar uma linha.
 DO $$
 DECLARE
@@ -437,7 +437,7 @@ END $$;
 RESET ROLE;
 
 -- A segunda: mesmo para quem TEM o EXECUTE (service_role, psql), refazer o
--- rateio de uma despesa alheia e recusado -- aqui com o claim da Bia e a
+-- rateio de uma despesa alheia e recusado -- aqui com o claim da Bel e a
 -- despesa da Ana. Este e o controle que separa "a porta esta fechada" de "a
 -- primeira porta escondeu a segunda": as duas recusas tem o mesmo SQLSTATE
 -- 42501, e so a mensagem distingue qual delas agiu.
@@ -452,14 +452,14 @@ BEGIN
   END;
 
   IF v_msg IS DISTINCT FROM '42501 so o dono do lancamento pode refazer o rateio dele' THEN
-    RAISE EXCEPTION 'FALHA: refazer o rateio da despesa da Ana com o claim da Bia devia ser recusado, veio %',
+    RAISE EXCEPTION 'FALHA: refazer o rateio da despesa da Ana com o claim da Bel devia ser recusado, veio %',
       COALESCE(v_msg, 'nenhum erro');
   END IF;
   RAISE NOTICE 'ok: nem com EXECUTE da para refazer rateio de despesa alheia';
 END $$;
 -- E o claim junto: RESET ROLE devolve o superusuario, mas o `sub` continua
 -- valendo ate o fim da transacao, e auth.uid() le o claim, nao o role. Sem
--- limpar, as secoes seguintes seriam a Bia mexendo na despesa da Ana -- e a
+-- limpar, as secoes seguintes seriam a Bel mexendo na despesa da Ana -- e a
 -- checagem de dono de refazer_rateio_do_grupo() reprovaria, com razao.
 SET LOCAL request.jwt.claim.sub = '';
 
@@ -523,7 +523,7 @@ SELECT pg_temp.expect('e o split_type continua percentage',
       AND split_type = 'percentage'), 1);
 
 -- E o recorte "so o pendente" vale nos dois caminhos, nao so no igualitario:
--- a Bia recusa os 30% dela, o valor muda de novo, e a parte recusada fica onde
+-- a Bel recusa os 30% dela, o valor muda de novo, e a parte recusada fica onde
 -- estava enquanto a pendente acompanha.
 UPDATE public.group_expense_splits es
    SET status = 'rejected'

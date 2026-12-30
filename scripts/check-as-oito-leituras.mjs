@@ -102,7 +102,7 @@ const LEITURAS = [
   // Realizado do mesmo painel ja conta a minha parte da conta de grupo que o
   // dono pagou (`group_share_entries`, HMO-418), e deixa-la no previsto pelo
   // `my_status` somava a mesma parte duas vezes (R$ 406,73 onde o certo era
-  // R$ 237,81, conta da Lais, 22/10/2026). O guard exige o `status` nela, e
+  // R$ 237,81, conta da Lara, 22/10/2026). O guard exige o `status` nela, e
   // continua recusando-o em todas as outras.
   [
     "app/api/dashboard/previsao/route.ts",

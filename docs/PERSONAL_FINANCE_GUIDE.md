@@ -88,8 +88,8 @@
 
 ```
 Compra: Bolsa - R$ 100,00
-Divisão: Você (60%) + Laís (40%)
-Resultado: Você paga R$ 60,00, Laís deve R$ 40,00
+Divisão: Você (60%) + Lara (40%)
+Resultado: Você paga R$ 60,00, Lara deve R$ 40,00
 ```
 
 ### 🎯 Metas Financeiras

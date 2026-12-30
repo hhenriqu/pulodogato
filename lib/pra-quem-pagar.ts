@@ -13,7 +13,7 @@
  *
  * Ate aqui a tela sabia o VALOR e nao sabia o DESTINATARIO: `pagar_para` morria
  * dentro de `linhasDaTela`, que monta `LinhaDaTela` campo por campo e nao o
- * copia. Entao a linha da Leticia aparecia pela minha parte, certa no numero e
+ * copia. Entao a linha da Luciana aparecia pela minha parte, certa no numero e
  * MUDA sobre a quem eu devo -- que e exatamente o estado que faz a conta do outro
  * se ler como conta propria.
  *
@@ -39,8 +39,8 @@
  * E E POR ISSO QUE O FILTRO DE STATUS ESTA AQUI. `STATUS_QUE_SAI_DO_PREVISTO`
  * (`paid`, `skipped`, `cancelled`) e a MESMA peneira que `linhaPrevista` aplica
  * antes de a linha entrar no cartao «Previsto». Sem ela este painel somaria a
- * conta que a Leticia ja pagou, ou a que ela pulou, e diria "pague R$ 500 para a
- * Leticia" sobre R$ 300 de divida real -- com o cartao de cima, lido da mesma
+ * conta que a Luciana ja pagou, ou a que ela pulou, e diria "pague R$ 500 para a
+ * Luciana" sobre R$ 300 de divida real -- com o cartao de cima, lido da mesma
  * fonte, mostrando outro numero. Importar a constante em vez de repetir a lista
  * e o que impede as duas de divergirem no dia em que um quarto status entrar.
  *
@@ -233,13 +233,13 @@ export interface RotuloDoDestino {
 export const DESTINO_SEM_NOME = "outro membro do grupo";
 
 /**
- * "Pagar para Letícia", ou o rotulo honesto quando o perfil nao e legivel.
+ * "Pagar para Luciana", ou o rotulo honesto quando o perfil nao e legivel.
  *
  * TRES SAIDAS, E A TERCEIRA E O PONTO DO EXERCICIO:
  *
  *   | nome      | grupo   | texto                                |
  *   |-----------|---------|--------------------------------------|
- *   | "Letícia" | *       | `Pagar para Letícia`                 |
+ *   | "Luciana" | *       | `Pagar para Luciana`                 |
  *   | ausente   | "Casa"  | `Pagar para outro membro de Casa`    |
  *   | ausente   | ausente | `Pagar para outro membro do grupo`   |
  *

@@ -278,7 +278,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // A DIVISAO COM CONEXAO (075, RN020.8): o aluguel dividido com a Lais. Ate
+    // A DIVISAO COM CONEXAO (075, RN020.8): o aluguel dividido com a Lara. Ate
     // a 075 a parte de pessoa morria aqui sem erro, e a conta fixa virava so
     // do dono. Com grupo vale o grupo (RN020.4); receita nao se divide.
     const divisao = conferirDivisao(body.divisao, user.id);
