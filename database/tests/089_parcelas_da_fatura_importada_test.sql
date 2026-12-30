@@ -11,8 +11,8 @@ INSERT INTO auth.users (id, email) VALUES
   ('89898989-0000-0000-0000-000000000089', 'parcelas-089@teste.local')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO public.profiles (id, email, full_name) VALUES
-  ('89898989-0000-0000-0000-000000000089', 'parcelas-089@teste.local', 'Parcelas 089')
+INSERT INTO public.profiles (id, email, full_name, is_public) VALUES
+  ('89898989-0000-0000-0000-000000000089', 'parcelas-089@teste.local', 'Parcelas 089', FALSE)
 ON CONFLICT (id) DO NOTHING;
 
 -- O cartao C6: fecha 13, vence 20.
